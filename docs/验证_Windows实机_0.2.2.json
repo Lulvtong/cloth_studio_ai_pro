@@ -1,0 +1,18 @@
+{
+  "test": "Windows QXS host, Blender 5.2.6 LTS background, extracted 0.2.2 windows-x64 zip, real cloth_engine.exe named-pipe IPC",
+  "ok": true,
+  "engine_info": "引擎 0.2.2 | 协议 1.0 | 平台 windows-x64 | 请求 auto / 实际 cpu | 可用 cpu | 设备: 无 CUDA 设备",
+  "engine_self_test": "SELF_TEST_OK",
+  "collider_triangles": 180000,
+  "collider_moves": 12,
+  "full_mesh_upload_called": false,
+  "sync_ms_median": 14.91,
+  "sync_ms_max": 17.1,
+  "sim_advance_frames": 5,
+  "multi_cloth_auto_parts": 2,
+  "multi_cloth_scene_info": "512 顶点 / 900 三角面 | 布料 2 件 | 固定点 32 | 碰撞体 0 | 网格碰撞体 1 (180000 三角面) | 自碰撞 开",
+  "grab_target_y": 1.045,
+  "grab_actual_y": 1.045,
+  "grab_follow_error": 0.0,
+  "not_verified": "实际鼠标在 Blender GUI 中拖拽模态交互未做自动化点按；该路径由 Blender 5.2.6 Linux 安装包测试覆盖操作符/区域映射，Windows 后台测试覆盖 GRAB 协议与引擎跟随。"
+}

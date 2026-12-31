@@ -1,0 +1,12 @@
+# Build output directories (rebuild from engine/ and scripts/)
+engine/build-*/
+build/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Local caches / temporary files
+*.cspc
+*.tmp
+.DS_Store

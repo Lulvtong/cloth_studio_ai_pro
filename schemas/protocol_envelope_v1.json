@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cloth-studio-ai-pro.local/schemas/protocol_envelope_v1.json",
+  "title": "Cloth Studio AI Pro Protocol v1 Envelope (draft)",
+  "type": "object",
+  "required": ["type", "protocol_version", "request_id", "payload"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "HELLO", "CAPABILITIES",
+        "CREATE_SCENE", "SCENE_CREATED",
+        "SET_SIMULATION", "CONFIG_APPLIED",
+        "START", "PAUSE", "RESUME", "STEP", "STOP", "RESET", "COMMAND_ACK",
+        "STATE", "PROGRESS", "FRAME_RESULT",
+        "BAKE", "BAKE_DONE", "BAKE_CANCEL",
+        "WARNING", "ERROR", "SHUTDOWN"
+      ]
+    },
+    "protocol_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+$" },
+    "request_id": { "type": "integer", "minimum": 0 },
+    "job_id": { "type": "string" },
+    "payload": { "type": "object" }
+  },
+  "additionalProperties": false
+}

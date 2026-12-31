@@ -1,0 +1,11 @@
+{
+  "test": "tools/blender_multi_cloth_auto_test.py --installed",
+  "environment": "Linux 2-core cloud VM, Blender 5.2.6 installed extension 0.2.2",
+  "ok": true,
+  "summary": "集合 ClothStudio_Cloth：2 件布料参与模拟（Cloth_Coat、Cloth_Skirt）",
+  "auto_resubmit_parts_after_add": 2,
+  "auto_resubmit_parts_after_remove": 1,
+  "A_z_before_after": [1.1101, 0.6123],
+  "B_z_before_after": [1.1101, 0.6123],
+  "note": "New collection button auto-adds selected meshes; adding/removing collection members while RUNNING re-submits automatically; both parts simulated together."
+}

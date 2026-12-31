@@ -1,0 +1,438 @@
+{
+  "engine": "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/bin/linux-x64/cloth_engine",
+  "backend": "cpu",
+  "frames_requested": 7,
+  "substeps": 1,
+  "iterations": 2,
+  "spacing_m": 0.01,
+  "results": [
+    {
+      "scale": "small",
+      "target_vertices": 10000,
+      "grid": [
+        100,
+        100
+      ],
+      "vertex_count": 10000,
+      "triangle_count": 19602,
+      "backend_requested": "cpu",
+      "config": {
+        "dt": 0.016666666666666666,
+        "substeps": 1,
+        "iterations": 2,
+        "gravity": [
+          0.0,
+          -9.81,
+          0.0
+        ],
+        "damping": 0.01,
+        "preview_every": 1,
+        "seed": 1,
+        "materials": [
+          {
+            "id": "bench",
+            "density_kg_m2": 0.2,
+            "stretch_compliance": 1e-05,
+            "bend_compliance": 0.0001,
+            "shear_compliance": 5e-05,
+            "friction": 0.4,
+            "thickness_m": 0.001
+          }
+        ],
+        "collision": {
+          "thickness_m": 0.002,
+          "iterations": 1,
+          "self_collision": false,
+          "self_thickness_m": 0.01
+        },
+        "output": {
+          "positions": true,
+          "velocities": false,
+          "normals": false
+        },
+        "realtime_priority": false
+      },
+      "ok": true,
+      "launch_s": 0.033247496999820214,
+      "scene_create_s": 0.004928500999994867,
+      "set_sim_start_s": 0.00724608099994839,
+      "first_frame_wall_s": 0.047620089000020016,
+      "frames_collected": 7,
+      "step_ms_samples": [
+        1.656408,
+        1.692261,
+        1.598059,
+        1.599552,
+        1.595766,
+        1.587874,
+        1.630869
+      ],
+      "frame_interval_ms_samples": [
+        4.129651999846828,
+        2.060925000023417,
+        4.123291000041718,
+        2.0600339998964046,
+        4.113928000151645,
+        2.0616859999336157
+      ],
+      "step_ms_median": 1.599552,
+      "step_ms_min": 1.587874,
+      "step_ms_max": 1.692261,
+      "stats_last": {
+        "backend": "cpu",
+        "collision_iterations": 1,
+        "collision_max_depth": 0,
+        "collision_ms": 0.016515,
+        "collisions": 0,
+        "constraint_max_error": 0.0090077148568819,
+        "constraint_ms": 1.340182,
+        "gpu_used": false,
+        "iterations": 2,
+        "quality_level": 0,
+        "realtime_priority": false,
+        "seam_constraint_count": 0,
+        "seam_max_error": 0,
+        "seam_mean_error": 0,
+        "self_collision_max_depth": 0,
+        "self_collisions": 0,
+        "shear_constraint_count": 0,
+        "slice_stride": 1,
+        "stable": true,
+        "step_ms": 1.630869,
+        "stretch_constraint_count": 29601,
+        "stretch_max_ratio": 1.80850074547628,
+        "stretch_mean_ratio": 1.01575737328906,
+        "stretch_min_ratio": 0.612414408187619,
+        "substeps": 1
+      },
+      "scene_response": {
+        "vertex_count": 10000,
+        "triangle_count": 19602,
+        "seam_count": 0,
+        "shear_count": 0
+      },
+      "wall_total_s": 0.06812372899980801
+    },
+    {
+      "scale": "medium",
+      "target_vertices": 50000,
+      "grid": [
+        224,
+        224
+      ],
+      "vertex_count": 50176,
+      "triangle_count": 99458,
+      "backend_requested": "cpu",
+      "config": {
+        "dt": 0.016666666666666666,
+        "substeps": 1,
+        "iterations": 2,
+        "gravity": [
+          0.0,
+          -9.81,
+          0.0
+        ],
+        "damping": 0.01,
+        "preview_every": 1,
+        "seed": 1,
+        "materials": [
+          {
+            "id": "bench",
+            "density_kg_m2": 0.2,
+            "stretch_compliance": 1e-05,
+            "bend_compliance": 0.0001,
+            "shear_compliance": 5e-05,
+            "friction": 0.4,
+            "thickness_m": 0.001
+          }
+        ],
+        "collision": {
+          "thickness_m": 0.002,
+          "iterations": 1,
+          "self_collision": false,
+          "self_thickness_m": 0.01
+        },
+        "output": {
+          "positions": true,
+          "velocities": false,
+          "normals": false
+        },
+        "realtime_priority": false
+      },
+      "ok": true,
+      "launch_s": 0.03284862699979385,
+      "scene_create_s": 0.02130881900006898,
+      "set_sim_start_s": 0.04403157100000499,
+      "first_frame_wall_s": 0.11107177199983198,
+      "frames_collected": 7,
+      "step_ms_samples": [
+        8.705754,
+        8.264751,
+        8.3508,
+        8.391381,
+        8.244721,
+        8.293304,
+        8.289348
+      ],
+      "frame_interval_ms_samples": [
+        12.956146000078661,
+        9.635979999984556,
+        13.256726999998136,
+        10.327518999929453,
+        10.301729000047999,
+        13.366182000027038
+      ],
+      "step_ms_median": 8.293304,
+      "step_ms_min": 8.244721,
+      "step_ms_max": 8.705754,
+      "stats_last": {
+        "backend": "cpu",
+        "collision_iterations": 1,
+        "collision_max_depth": 0,
+        "collision_ms": 0.081752,
+        "collisions": 0,
+        "constraint_max_error": 0.0090077148568819,
+        "constraint_ms": 6.85874,
+        "gpu_used": false,
+        "iterations": 2,
+        "quality_level": 0,
+        "realtime_priority": false,
+        "seam_constraint_count": 0,
+        "seam_max_error": 0,
+        "seam_mean_error": 0,
+        "self_collision_max_depth": 0,
+        "self_collisions": 0,
+        "shear_constraint_count": 0,
+        "slice_stride": 1,
+        "stable": true,
+        "step_ms": 8.289348,
+        "stretch_constraint_count": 149633,
+        "stretch_max_ratio": 1.80850074547628,
+        "stretch_mean_ratio": 1.00729841279196,
+        "stretch_min_ratio": 0.612414408187619,
+        "substeps": 1
+      },
+      "scene_response": {
+        "vertex_count": 50176,
+        "triangle_count": 99458,
+        "seam_count": 0,
+        "shear_count": 0
+      },
+      "wall_total_s": 0.19827174699980787
+    },
+    {
+      "scale": "large",
+      "target_vertices": 150000,
+      "grid": [
+        388,
+        388
+      ],
+      "vertex_count": 150544,
+      "triangle_count": 299538,
+      "backend_requested": "cpu",
+      "config": {
+        "dt": 0.016666666666666666,
+        "substeps": 1,
+        "iterations": 2,
+        "gravity": [
+          0.0,
+          -9.81,
+          0.0
+        ],
+        "damping": 0.01,
+        "preview_every": 1,
+        "seed": 1,
+        "materials": [
+          {
+            "id": "bench",
+            "density_kg_m2": 0.2,
+            "stretch_compliance": 1e-05,
+            "bend_compliance": 0.0001,
+            "shear_compliance": 5e-05,
+            "friction": 0.4,
+            "thickness_m": 0.001
+          }
+        ],
+        "collision": {
+          "thickness_m": 0.002,
+          "iterations": 1,
+          "self_collision": false,
+          "self_thickness_m": 0.01
+        },
+        "output": {
+          "positions": true,
+          "velocities": false,
+          "normals": false
+        },
+        "realtime_priority": false
+      },
+      "ok": true,
+      "launch_s": 0.033077020000064294,
+      "scene_create_s": 0.06740424899999198,
+      "set_sim_start_s": 0.16521158199998354,
+      "first_frame_wall_s": 0.3032437500000924,
+      "frames_collected": 7,
+      "step_ms_samples": [
+        25.643959,
+        26.440615,
+        26.079012,
+        25.805962,
+        26.108416,
+        25.708786,
+        25.577458
+      ],
+      "frame_interval_ms_samples": [
+        34.00680699996883,
+        31.665860999964934,
+        32.99815200011835,
+        33.043990999885864,
+        32.21926300011546,
+        31.802505999849018
+      ],
+      "step_ms_median": 25.805962,
+      "step_ms_min": 25.577458,
+      "step_ms_max": 26.440615,
+      "stats_last": {
+        "backend": "cpu",
+        "collision_iterations": 1,
+        "collision_max_depth": 0,
+        "collision_ms": 0.262874,
+        "collisions": 0,
+        "constraint_max_error": 0.0090077148568819,
+        "constraint_ms": 20.70404,
+        "gpu_used": false,
+        "iterations": 2,
+        "quality_level": 0,
+        "realtime_priority": false,
+        "seam_constraint_count": 0,
+        "seam_max_error": 0,
+        "seam_mean_error": 0,
+        "self_collision_max_depth": 0,
+        "self_collisions": 0,
+        "shear_constraint_count": 0,
+        "slice_stride": 1,
+        "stable": true,
+        "step_ms": 25.577458,
+        "stretch_constraint_count": 450081,
+        "stretch_max_ratio": 1.80850074547628,
+        "stretch_mean_ratio": 1.00426491052242,
+        "stretch_min_ratio": 0.612414408187619,
+        "substeps": 1
+      },
+      "scene_response": {
+        "vertex_count": 150544,
+        "triangle_count": 299538,
+        "seam_count": 0,
+        "shear_count": 0
+      },
+      "wall_total_s": 0.5395106330001909
+    },
+    {
+      "scale": "complex",
+      "target_vertices": 300000,
+      "grid": [
+        548,
+        548
+      ],
+      "vertex_count": 300304,
+      "triangle_count": 598418,
+      "backend_requested": "cpu",
+      "config": {
+        "dt": 0.016666666666666666,
+        "substeps": 1,
+        "iterations": 2,
+        "gravity": [
+          0.0,
+          -9.81,
+          0.0
+        ],
+        "damping": 0.01,
+        "preview_every": 1,
+        "seed": 1,
+        "materials": [
+          {
+            "id": "bench",
+            "density_kg_m2": 0.2,
+            "stretch_compliance": 1e-05,
+            "bend_compliance": 0.0001,
+            "shear_compliance": 5e-05,
+            "friction": 0.4,
+            "thickness_m": 0.001
+          }
+        ],
+        "collision": {
+          "thickness_m": 0.002,
+          "iterations": 1,
+          "self_collision": false,
+          "self_thickness_m": 0.01
+        },
+        "output": {
+          "positions": true,
+          "velocities": false,
+          "normals": false
+        },
+        "realtime_priority": false
+      },
+      "ok": true,
+      "launch_s": 0.033191241999929844,
+      "scene_create_s": 0.12258449000000837,
+      "set_sim_start_s": 0.37102282199998626,
+      "first_frame_wall_s": 0.5975293589999637,
+      "frames_collected": 7,
+      "step_ms_samples": [
+        51.773747,
+        51.374357,
+        52.837634,
+        53.927121,
+        55.306923,
+        62.853384,
+        50.753325
+      ],
+      "frame_interval_ms_samples": [
+        66.01938800008611,
+        66.10767200004375,
+        66.77874899992275,
+        78.8906269999643,
+        71.81815700005245,
+        63.315950000060184
+      ],
+      "step_ms_median": 52.837634,
+      "step_ms_min": 50.753325,
+      "step_ms_max": 62.853384,
+      "stats_last": {
+        "backend": "cpu",
+        "collision_iterations": 1,
+        "collision_max_depth": 0,
+        "collision_ms": 0.57212,
+        "collisions": 0,
+        "constraint_max_error": 0.0090077148568819,
+        "constraint_ms": 41.424535,
+        "gpu_used": false,
+        "iterations": 2,
+        "quality_level": 0,
+        "realtime_priority": false,
+        "seam_constraint_count": 0,
+        "seam_max_error": 0,
+        "seam_mean_error": 0,
+        "self_collision_max_depth": 0,
+        "self_collisions": 0,
+        "shear_constraint_count": 0,
+        "slice_stride": 1,
+        "stable": true,
+        "step_ms": 50.753325,
+        "stretch_constraint_count": 898721,
+        "stretch_max_ratio": 1.80850074547628,
+        "stretch_mean_ratio": 1.00303413927125,
+        "stretch_min_ratio": 0.612414408187619,
+        "substeps": 1
+      },
+      "scene_response": {
+        "vertex_count": 300304,
+        "triangle_count": 598418,
+        "seam_count": 0,
+        "shear_count": 0
+      },
+      "wall_total_s": 1.0799742090000564
+    }
+  ]
+}

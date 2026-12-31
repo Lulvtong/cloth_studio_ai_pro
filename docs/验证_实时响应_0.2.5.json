@@ -1,0 +1,220 @@
+{
+  "version": "0.2.5",
+  "summary": "实时优先自适应质量 + 自碰撞次数修复 + 输入优先处理 + 60Hz 预览定时器",
+  "linux_synthetic": {
+    "command": "python3 tools/bench_realtime_response.py",
+    "scene": "4 cloth sheets 10,000 verts / 19,208 tris + 500x500 mesh collider (500,000 tris), self collision on, substeps=4 iterations=8 collision_iterations=4, collision_thickness=0.1, self_thickness_m=0.01",
+    "full_quality": {
+      "step_ms_median": 126.15,
+      "frame_period_ms_median": 128.2,
+      "effective": {
+        "substeps": 4,
+        "iterations": 8,
+        "collision_iterations": 4
+      },
+      "quality_levels": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "grab_to_frame_ms": [
+        259.5,
+        211.5
+      ]
+    },
+    "realtime_priority_on": {
+      "step_ms_median": 13.87,
+      "frame_period_ms_median": 14.7,
+      "quality_levels": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "effective": {
+        "substeps": 1,
+        "iterations": 3,
+        "collision_iterations": 1,
+        "slice_stride": 2
+      },
+      "grab_ack_ms": [
+        18.2,
+        42.2,
+        32.7,
+        5.0
+      ],
+      "grab_to_frame_ms": [
+        64.8,
+        99.8,
+        69.4,
+        19.0
+      ]
+    },
+    "speedup_frame_period": 8.7
+  },
+  "windows_real_scene": {
+    "command": "blender --background 测试.blend --python tools/blender_realtime_scene_test.py (collections recreated in memory per diagnostic/screenshot: 4 cloth objects + 人体 500,016-tri collider; file not saved)",
+    "engine": "0.2.5 windows-x64 CPU",
+    "scene": "8063 verts / 15555 tris, 4 cloth parts, fixed 0 pins, 1 mesh collider 500,016 tris, self collision on",
+    "physics": {
+      "dt": 0.01666666753590107,
+      "substeps": 4,
+      "iterations": 8,
+      "collision_iterations": 4,
+      "collision_thickness": 0.1,
+      "self_collision_thickness": 0.05
+    },
+    "full_quality_early_frames": {
+      "step_ms_median": 2491.9984,
+      "frame_period_ms_median": 2473.2085,
+      "quality_levels": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "effective": {
+        "substeps": 4,
+        "iterations": 8,
+        "collision_iterations": 4
+      }
+    },
+    "realtime_priority_on": {
+      "step_ms_median": 21.52635,
+      "frame_period_ms_median": 30.61735,
+      "quality_levels_prefix": [
+        4,
+        4,
+        4,
+        5
+      ],
+      "quality_level_final": 5,
+      "effective": {
+        "substeps": 1,
+        "iterations": 3,
+        "collision_iterations": 1,
+        "slice_stride": 4
+      },
+      "grab_to_frame_ms": [
+        44.6,
+        63.9,
+        59.9,
+        57.9
+      ],
+      "stats_text": "帧 45 | 步耗时 17.85 ms | 碰撞 598 | 自碰撞 1125 | 约束误差 0.39611 | 实时5档(子步1/迭代3/碰撞1)"
+    },
+    "before_slicing_build": {
+      "step_ms_median": 81.8282,
+      "frame_period_ms_median": 91.9959,
+      "effective": {
+        "substeps": 1,
+        "iterations": 2,
+        "collision_iterations": 1
+      },
+      "grab_to_frame_ms": [
+        102.3,
+        145.7,
+        115.8,
+        147.3
+      ]
+    },
+    "final_package_recheck": {
+      "package": "ClothStudioAIPro_0.2.5_windows-x64.zip（最终包，含 slice_stride 统计字段）",
+      "engine_info": "引擎 0.2.5 | 协议 1.0 | 平台 windows-x64 | 请求 auto / 实际 cpu | 可用 cpu | 设备: 无 CUDA 设备",
+      "scene_info": "8063 顶点 / 15555 三角面 | 布料 4 件 | 固定点 0（已解除固定） | 碰撞体 1 | 网格碰撞体 1 (500016 三角面) | 自碰撞 开",
+      "realtime_on": {
+        "quality_level_final": 4,
+        "quality_levels_min": 4,
+        "quality_levels_max": 4,
+        "step_ms_median": 24.9437,
+        "period_ms_median": 30.071,
+        "effective": {
+          "substeps": 1,
+          "iterations": 3,
+          "collision_iterations": 1
+        }
+      },
+      "realtime_on_first": {
+        "quality_levels_prefix": [
+          0,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "step_ms_median": 22.79,
+        "period_ms_median": 29.78
+      },
+      "grab_to_frame_ms": [
+        74.7,
+        59.0,
+        61.8,
+        62.7
+      ],
+      "realtime_off": {
+        "quality_levels": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "step_ms_median": 3154.1,
+        "period_ms_median": 3143.8,
+        "effective": {
+          "substeps": 4,
+          "iterations": 8,
+          "collision_iterations": 4
+        }
+      },
+      "stats_text_realtime": "帧 46 | 步耗时 21.66 ms | 碰撞 884 | 自碰撞 1347 | 约束误差 0.39664 | 实时4档(子步1/迭代3/碰撞1)",
+      "stats_text_full": "帧 4 | 步耗时 3130.69 ms | 碰撞 9707 | 自碰撞 5134 | 约束误差 0.13138",
+      "ok": true
+    }
+  },
+  "blender_regressions_linux_0_2_5": {
+    "blender_smoke_test": "SMOKE_OK=True, 引擎 0.2.5",
+    "blender_physics_v2_test": "PHYSICS_V2_BLENDER_OK",
+    "blender_grab_nav_test": "GRAB_NAV_OK",
+    "blender_fps_guard_test": {
+      "ok": true,
+      "playback_tick_ms_median": 0.03,
+      "playback_tick_ms_max": 1.7,
+      "rigid_sync_ms_median": 0.08,
+      "rigid_sync_ms_max": 0.11,
+      "grab_enqueue_ms": 0.024,
+      "grab_follow_err": 0.0,
+      "note": "定时器已提高到 60Hz 后的复测结果"
+    }
+  },
+  "notes": [
+    "实时优先档位只影响实时预览；烘焙和手动单步始终使用面板完整质量参数。",
+    "低档位碰撞按顶点分片轮转（3/4/5 档分别每 2/3/4 帧覆盖全部顶点），极快拖动时个别帧可能有短暂穿插，烘焙/完整质量会修正。",
+    "Windows 真实场景测试使用独立 BLENDER_USER_RESOURCES 临时配置目录，不修改用户原有扩展和 .blend 文件。"
+  ]
+}

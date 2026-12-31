@@ -1,0 +1,115 @@
+{
+  "steps": {
+    "B1_Blender_mesh_generation": {
+      "ok": true,
+      "detail": "256 verts, pins=[0, 1, 2]..."
+    },
+    "engine_path": {
+      "ok": true,
+      "detail": "/home/user/.cache/csp_test/blender_user_v020/extensions/user_default/cloth_studio_ai_pro/bin/linux-x64/cloth_engine"
+    },
+    "B2_handshake": {
+      "ok": true,
+      "detail": "引擎 0.2.1 | 协议 1.0 | 平台 linux-x64 | 请求 auto / 实际 cpu | 可用 cpu | 设备: 无 CUDA 设备"
+    },
+    "B4_scene_submit": {
+      "ok": true,
+      "detail": "state=READY, 256 顶点 / 450 三角面 | 布料 1 件 | 固定点 16 | 碰撞体 1 | 网格碰撞体 0 (0 三角面) | 自碰撞 开"
+    },
+    "B5_B6_live_preview": {
+      "ok": true,
+      "detail": "{'elapsed_s': 0.030755957999872408, 'frames_applied': 18, 'latest_frame_index': 16, 'step_ms': 0.840405}, front_z 1.200->0.846"
+    },
+    "B6_pause_step_resume_stop": {
+      "ok": true,
+      "detail": "PAUSED -> step -> RESUME -> STOPPED (frame 18)"
+    },
+    "B7_bake_cache": {
+      "ok": true,
+      "detail": "{'path': '/tmp/csp_smoke_vrhexeau/smoke_cache.cspc', 'bytes': 31168, 'frame_range': [1, 10], 'frame_count': 10, 'max_delta_f1_f10': 0.13963747024536133, 'particle_sha': '2a9654aff555e816'}"
+    },
+    "B8_playback_offline": {
+      "ok": true,
+      "detail": "{'f1_to_f10_delta': 0.13963747024536133, 'expected_cache_delta': 0.13963747024536133, 'f1_to_f5_offline_delta': 0.03516519069671631, 'status_offline': '已读取缓存帧 5 (t=0.0833s)'}"
+    },
+    "B8_render_cycles_cpu": {
+      "ok": true,
+      "detail": "{'engine': 'CYCLES', 'path': '/tmp/csp_smoke_vrhexeau/cycles_frame10.png', 'bytes': 93774, 'render_s': 0.5702573959999881, 'pixel_spread': 0.8352941870689392}"
+    }
+  },
+  "errors": [],
+  "blender_version": "5.2.6 LTS",
+  "mode": "installed",
+  "tmpdir": "/tmp/csp_smoke_vrhexeau",
+  "addon_name": "bl_ext.user_default.cloth_studio_ai_pro",
+  "engine_path": "/home/user/.cache/csp_test/blender_user_v020/extensions/user_default/cloth_studio_ai_pro/bin/linux-x64/cloth_engine",
+  "engine_info": "引擎 0.2.1 | 协议 1.0 | 平台 linux-x64 | 请求 auto / 实际 cpu | 可用 cpu | 设备: 无 CUDA 设备",
+  "capabilities": {
+    "active_backend": "cpu",
+    "backends": [
+      "cpu"
+    ],
+    "build": {
+      "cuda_enabled": false,
+      "cuda_toolkit": "none",
+      "git": "dev",
+      "platform": "linux-x64"
+    },
+    "devices": [],
+    "engine_version": "0.2.1",
+    "features": [
+      "xpbd.distance",
+      "xpbd.bending",
+      "pins",
+      "collision.sphere",
+      "collision.plane",
+      "collision.mesh",
+      "collision.self",
+      "interaction.grab",
+      "cache.cspc.v1"
+    ],
+    "platform": "linux-x64",
+    "warnings": [
+      "CUDA backend not compiled (build with -DCSP_WITH_CUDA=ON on a machine with CUDA Toolkit)"
+    ]
+  },
+  "scene_info": "256 顶点 / 450 三角面 | 布料 1 件 | 固定点 16 | 碰撞体 1 | 网格碰撞体 0 (0 三角面) | 自碰撞 开",
+  "preview": {
+    "elapsed_s": 0.030755957999872408,
+    "frames_applied": 18,
+    "latest_frame_index": 16,
+    "step_ms": 0.840405
+  },
+  "drop": {
+    "front_z_initial": 1.2000000476837158,
+    "front_z_after": 0.8460744619369507
+  },
+  "cache": {
+    "path": "/tmp/csp_smoke_vrhexeau/smoke_cache.cspc",
+    "bytes": 31168,
+    "frame_range": [
+      1,
+      10
+    ],
+    "frame_count": 10,
+    "max_delta_f1_f10": 0.13963747024536133,
+    "particle_sha": "2a9654aff555e816"
+  },
+  "playback": {
+    "f1_to_f10_delta": 0.13963747024536133,
+    "expected_cache_delta": 0.13963747024536133,
+    "f1_to_f5_offline_delta": 0.03516519069671631,
+    "status_offline": "已读取缓存帧 5 (t=0.0833s)"
+  },
+  "render_cycles": {
+    "engine": "CYCLES",
+    "path": "/tmp/csp_smoke_vrhexeau/cycles_frame10.png",
+    "bytes": 93774,
+    "render_s": 0.5702573959999881,
+    "pixel_spread": 0.8352941870689392
+  },
+  "render_eevee": {
+    "skipped": true
+  },
+  "ok": true
+}

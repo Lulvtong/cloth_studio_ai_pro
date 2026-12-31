@@ -1,0 +1,241 @@
+{
+  "ok": true,
+  "blender_version": "5.2.6 LTS",
+  "panel_count": 11,
+  "panels": [
+    {
+      "id": "CLOTHSTUDIO_PT_engine",
+      "label": "1 · Engine 引擎",
+      "parent": "",
+      "default_closed": false,
+      "prop_count": 2,
+      "props": [
+        "engine_path",
+        "backend"
+      ],
+      "label_count": 1,
+      "operators": [
+        "cloth_studio_ai_pro.engine_connect",
+        "cloth_studio_ai_pro.engine_disconnect"
+      ]
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_setup",
+      "label": "2 · Cloth 布料与场景",
+      "parent": "",
+      "default_closed": false,
+      "prop_count": 7,
+      "props": [
+        "cloth_object",
+        "cloth_collection",
+        "grid_nx",
+        "grid_ny",
+        "cloth_size",
+        "cloth_height",
+        "render_color"
+      ],
+      "label_count": 7,
+      "operators": [
+        "cloth_studio_ai_pro.cloth_coll_add",
+        "cloth_studio_ai_pro.cloth_coll_create",
+        "cloth_studio_ai_pro.cloth_coll_remove",
+        "cloth_studio_ai_pro.create_test_cloth",
+        "cloth_studio_ai_pro.prepare_scene",
+        "cloth_studio_ai_pro.quick_start",
+        "cloth_studio_ai_pro.reset"
+      ]
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_simulation",
+      "label": "3 · Simulation 模拟",
+      "parent": "",
+      "default_closed": false,
+      "prop_count": 1,
+      "props": [
+        "grab_radius"
+      ],
+      "label_count": 6,
+      "operators": [
+        "cloth_studio_ai_pro.grab_cloth",
+        "cloth_studio_ai_pro.pause",
+        "cloth_studio_ai_pro.reset",
+        "cloth_studio_ai_pro.resume",
+        "cloth_studio_ai_pro.step",
+        "cloth_studio_ai_pro.stop",
+        "cloth_studio_ai_pro.toggle_pins"
+      ]
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_sim_physics",
+      "label": "Physics 物理参数",
+      "parent": "CLOTHSTUDIO_PT_simulation",
+      "default_closed": true,
+      "prop_count": 7,
+      "props": [
+        "dt",
+        "substeps",
+        "iterations",
+        "damping",
+        "gravity_z",
+        "preview_every",
+        "realtime_priority"
+      ],
+      "label_count": 2,
+      "operators": []
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_sim_material",
+      "label": "Material 材质预设",
+      "parent": "CLOTHSTUDIO_PT_simulation",
+      "default_closed": true,
+      "prop_count": 8,
+      "props": [
+        "material_preset",
+        "density",
+        "stretch_compliance",
+        "bend_compliance",
+        "shear_compliance",
+        "friction",
+        "thickness",
+        "anisotropic"
+      ],
+      "label_count": 2,
+      "operators": []
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_sim_seams",
+      "label": "Seams 缝线",
+      "parent": "CLOTHSTUDIO_PT_simulation",
+      "default_closed": true,
+      "prop_count": 4,
+      "props": [
+        "seam_object_a",
+        "seam_object_b",
+        "seam_max_distance",
+        "seam_compliance"
+      ],
+      "label_count": 3,
+      "operators": [
+        "cloth_studio_ai_pro.auto_seams",
+        "cloth_studio_ai_pro.clear_seams"
+      ]
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_sim_inverse",
+      "label": "Inverse 逆向拟合",
+      "parent": "CLOTHSTUDIO_PT_simulation",
+      "default_closed": true,
+      "prop_count": 4,
+      "props": [
+        "inverse_target",
+        "inverse_iterations",
+        "inverse_steps",
+        "inverse_learning_rate"
+      ],
+      "label_count": 3,
+      "operators": [
+        "cloth_studio_ai_pro.inverse_fit"
+      ]
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_sim_quality",
+      "label": "Quality 质量诊断",
+      "parent": "CLOTHSTUDIO_PT_simulation",
+      "default_closed": false,
+      "prop_count": 0,
+      "props": [],
+      "label_count": 5,
+      "operators": []
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_collision",
+      "label": "4 · Collision 碰撞",
+      "parent": "",
+      "default_closed": false,
+      "prop_count": 8,
+      "props": [
+        "self_collision",
+        "self_collision_thickness",
+        "collision_thickness",
+        "collision_iterations",
+        "collision_collection",
+        "add_ground",
+        "ground_z",
+        "add_sphere"
+      ],
+      "label_count": 4,
+      "operators": [
+        "cloth_studio_ai_pro.coll_coll_add",
+        "cloth_studio_ai_pro.coll_coll_create",
+        "cloth_studio_ai_pro.coll_coll_remove"
+      ]
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_cache",
+      "label": "5 · Cache 缓存与导出",
+      "parent": "",
+      "default_closed": false,
+      "prop_count": 5,
+      "props": [
+        "cache_path",
+        "frame_end_bake",
+        "use_cache_playback",
+        "export_dir",
+        "export_max_frames"
+      ],
+      "label_count": 6,
+      "operators": [
+        "cloth_studio_ai_pro.apply_cache_frame",
+        "cloth_studio_ai_pro.bake",
+        "cloth_studio_ai_pro.clear_cache",
+        "cloth_studio_ai_pro.export_bundle"
+      ]
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_diagnostics",
+      "label": "6 · Diagnostics 诊断",
+      "parent": "",
+      "default_closed": false,
+      "prop_count": 0,
+      "props": [],
+      "label_count": 6,
+      "operators": [
+        "cloth_studio_ai_pro.export_diagnostics"
+      ]
+    }
+  ],
+  "wrap_checks": [
+    {
+      "width": 50,
+      "line_widths": [
+        50,
+        48
+      ],
+      "lines": [
+        "实时优先：帧率不足时自动降低内部精度保持跟手，性能",
+        "足够后恢复；需要严格按上方参数逐帧计算时请关闭。"
+      ]
+    },
+    {
+      "width": 50,
+      "line_widths": [
+        50,
+        32
+      ],
+      "lines": [
+        "一键准备并开始：提交当前场景并开始模拟。恢复初始状",
+        "态：停止并回到最开始的布料形状。"
+      ]
+    },
+    {
+      "width": 50,
+      "line_widths": [
+        48
+      ],
+      "lines": [
+        "//csp_export/very/long/example/path/pattern.json"
+      ]
+    }
+  ],
+  "errors": []
+}

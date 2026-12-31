@@ -1,0 +1,57 @@
+{
+  "version": "0.5.0",
+  "date": "2026-12-31",
+  "features": [
+    "四边形剪切约束（非三角边对角线，XPBD rest-length 距离约束，并入 stretch 缓冲，CPU/OpenCL 共用内核）",
+    "材质面板新增剪切柔量；新增雪纺/帆布/尼龙估算预设",
+    "每步质量诊断：stretch_max_ratio/stretch_min_ratio/stretch_mean_ratio、seam_max_error/seam_mean_error、约束计数、stable",
+    "资产包导出：pattern.json（版型/缝线/剪切/固定点/材质/质检）+ obj_sequence/frame_*.obj（来自 .cspc 缓存）+ bundle_report.json"
+  ],
+  "engine_test_linux_cpu": {
+    "test": "blender_addon/tests/test_shear_diagnostics.py",
+    "scene": "6x6 grid (25 quads, 85 unique stretch edges, 25 shear diagonals), pins at two corners, 20+ frames",
+    "invalid_zero_rest_shear": "E_INVALID_MESH rejected",
+    "shear_constraint_count": 25,
+    "stretch_constraint_count": 85,
+    "stretch_mean_ratio": 1.0014,
+    "stretch_max_ratio": 1.0224,
+    "seam_max_error": 0.0,
+    "stable": true,
+    "result": "SHEAR_DIAGNOSTICS_TESTS_OK"
+  },
+  "blender_headless_test": {
+    "blender": "5.2.6 LTS",
+    "smoke": "SMOKE_OK=True; 16x16 grid scene_info 剪切 225; bake 10 frames; Cycles render pass",
+    "bundle_export": {
+      "pattern_json": true,
+      "shears_in_pattern": 225,
+      "obj_sequence_frames": 4,
+      "bundle_report": true,
+      "result": "BLENDER_BUNDLE_OK"
+    }
+  },
+  "regression": [
+    "cloth_engine 0.5.0 --self-test: SELF_TEST_OK",
+    "test_physics_v2: PHYSICS_V2_TESTS_OK",
+    "test_moving_collider: MOVING_COLLIDER_TESTS_OK",
+    "test_bridge_e2e: E2E_OK",
+    "test_backend_fallback: BACKEND_FALLBACK_TESTS_OK",
+    "test_protocol_cache: PROTOCOL_CACHE_TESTS_OK",
+    "test_inverse_fit: INVERSE_FIT_TESTS_OK",
+    "test_seams: SEAM_TESTS_OK",
+    "test_shear_diagnostics: SHEAR_DIAGNOSTICS_TESTS_OK",
+    "Blender 5.2.6 headless smoke (source mode): SMOKE_OK=True"
+  ],
+  "not_implemented_yet": [
+    "2D 版型编辑/CLO BOM.xml/DXF-AAMA/SVG 导入导出",
+    "真实 CUDA 求解器（当前 OpenCL 无 CUDA 路径；CUDA 仅探测）",
+    "软选择 Pin、碰撞排除区域、服装结构（拉链/纽扣/省道/口袋等）",
+    "泊松比/经纬各向异性/迟滞真实面料模型与实测标定",
+    "逐帧热力图、Alembic/USD/FBX/glTF 导出、反向导入 pattern.json",
+    "本地 AI 版型生成、自动试穿、AI 碰撞修复、代理求解"
+  ],
+  "windows_gtx970": {
+    "status": "pending",
+    "note": "Windows 桌面环境离线；0.5.0 Windows 二进制由同一源码 Zig 交叉编译生成（PE32+ x86-64，含 0.5.0 版本号），未在实机执行。"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "test": "tools/blender_grab_nav_test.py (Blender 5.2.6 source 0.2.4)",
+  "ok": true,
+  "verified_events": ["MIDDLEMOUSE press/release -> PASS_THROUGH (orbit)", "MOUSEMOVE while not grabbing -> PASS_THROUGH (orbit drag)", "WHEELUPMOUSE/WHEELDOWNMOUSE -> PASS_THROUGH (zoom)", "LEFTMOUSE outside viewport (panel/timeline) -> PASS_THROUGH", "MIDDLEMOUSE while grabbing -> release cloth + PASS_THROUGH", "ESC / RIGHTMOUSE inside viewport -> FINISHED (exit)"],
+  "result": "GRAB_NAV_OK"
+}

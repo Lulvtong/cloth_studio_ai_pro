@@ -1,0 +1,31 @@
+schema_version = "1.0.0"
+
+id = "cloth_studio_ai_pro"
+version = "0.6.3"
+name = "Cloth Studio AI Pro"
+tagline = "Professional cloth simulation with an independent C++ engine"
+maintainer = "Cloth Studio AI Pro <local>"
+type = "add-on"
+
+blender_version_min = "5.2.0"
+
+license = ["SPDX:GPL-3.0-or-later"]
+
+tags = ["Physics", "Bake", "Mesh"]
+
+# The add-on is pure Python and launches the bundled native executable for the
+# current platform. Both platform packages are declared so one manifest works
+# for the Windows x64 primary target and the Linux x64 development/CI target.
+platforms = ["windows-x64", "linux-x64"]
+
+copyright = ["2026 Cloth Studio AI Pro"]
+
+[build]
+paths_exclude_pattern = [
+  "__pycache__/",
+  ".*",
+  "/*.zip",
+  "*.blend[1-9]",
+  "/tests/",
+  "/*.md",
+]

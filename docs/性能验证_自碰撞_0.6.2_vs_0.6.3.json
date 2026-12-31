@@ -1,0 +1,214 @@
+{
+  "benchmark": "tools/bench_self_collision.py scene contract (EngineClient, CPU backend)",
+  "engine_baseline": "v0.6.2 Linux x64 (sha256 102f669f3426b3b1)",
+  "engine_candidate": "v0.6.3 Linux x64 (sha256 9ed0b28e580e506b)",
+  "host": "Linux x64 VM, AMD EPYC 9Y24, 2 vCPU, CPU backend; scenes: single_sheet_74x74 and two_layer_37x74; 30 measured frames per round, warmup 5 frames",
+  "conditions": {
+    "substeps": 4,
+    "iterations": 8,
+    "self_collision": true,
+    "self_thickness_m": 0.004,
+    "collision_thickness_m": 0.002,
+    "dt": 0.02,
+    "rounds": 3,
+    "alternating": "base,cand each round"
+  },
+  "summary": {
+    "single_sheet_74x74": {
+      "base_step_medians": [
+        22.21413,
+        22.248802,
+        22.437335
+      ],
+      "cand_step_medians": [
+        19.7038,
+        19.695778,
+        19.915228
+      ],
+      "base_step_median_of_medians": 22.248802,
+      "cand_step_median_of_medians": 19.7038,
+      "step_pct": -11.43882713325418,
+      "base_col_medians": [
+        12.356238,
+        12.395045,
+        12.518519
+      ],
+      "cand_col_medians": [
+        9.945073,
+        9.959176,
+        10.039047
+      ],
+      "base_col_median_of_medians": 12.395045,
+      "cand_col_median_of_medians": 9.959176,
+      "col_pct": -19.651957697612232,
+      "base_hits_max": 0,
+      "cand_hits_max": 0
+    },
+    "two_layer_37x74": {
+      "base_step_medians": [
+        36.465472,
+        37.009128,
+        36.565842
+      ],
+      "cand_step_medians": [
+        30.357469,
+        30.389187,
+        30.578161
+      ],
+      "base_step_median_of_medians": 36.565842,
+      "cand_step_median_of_medians": 30.389187,
+      "step_pct": -16.89187138094619,
+      "base_col_medians": [
+        26.749931,
+        27.236675,
+        26.789801
+      ],
+      "cand_col_medians": [
+        20.728128,
+        20.777164,
+        20.892675
+      ],
+      "base_col_median_of_medians": 26.789801,
+      "cand_col_median_of_medians": 20.777164,
+      "col_pct": -22.443753874842155,
+      "base_hits_max": 10615,
+      "cand_hits_max": 10615
+    }
+  },
+  "equivalence_25frames_vs_0.6.2": {
+    "single_sheet_74x74": {
+      "frames": 25,
+      "max_position_diff_m": 0.0,
+      "self_collisions": [
+        0,
+        0
+      ],
+      "constraint_max_error": [
+        0.0832747926214542,
+        0.0832747926214542
+      ]
+    },
+    "two_layer_37x74": {
+      "frames": 25,
+      "max_position_diff_m": 0.0,
+      "self_collisions": [
+        885,
+        885
+      ],
+      "constraint_max_error": [
+        0.0144557391461622,
+        0.0144557391461622
+      ]
+    }
+  },
+  "raw_round_medians": [
+    {
+      "round": 1,
+      "scene": "single_sheet_74x74",
+      "engine": "base",
+      "step_med": 22.21413,
+      "col_med": 12.356238,
+      "hits_max": 0,
+      "frames": 112
+    },
+    {
+      "round": 1,
+      "scene": "single_sheet_74x74",
+      "engine": "cand",
+      "step_med": 19.7038,
+      "col_med": 9.945073,
+      "hits_max": 0,
+      "frames": 101
+    },
+    {
+      "round": 1,
+      "scene": "two_layer_37x74",
+      "engine": "base",
+      "step_med": 36.465472,
+      "col_med": 26.749931,
+      "hits_max": 10615,
+      "frames": 179
+    },
+    {
+      "round": 1,
+      "scene": "two_layer_37x74",
+      "engine": "cand",
+      "step_med": 30.357469,
+      "col_med": 20.728128,
+      "hits_max": 10615,
+      "frames": 150
+    },
+    {
+      "round": 2,
+      "scene": "single_sheet_74x74",
+      "engine": "cand",
+      "step_med": 19.695778,
+      "col_med": 9.959176,
+      "hits_max": 0,
+      "frames": 100
+    },
+    {
+      "round": 2,
+      "scene": "single_sheet_74x74",
+      "engine": "base",
+      "step_med": 22.248802,
+      "col_med": 12.395045,
+      "hits_max": 0,
+      "frames": 112
+    },
+    {
+      "round": 2,
+      "scene": "two_layer_37x74",
+      "engine": "cand",
+      "step_med": 30.389187,
+      "col_med": 20.777164,
+      "hits_max": 10615,
+      "frames": 150
+    },
+    {
+      "round": 2,
+      "scene": "two_layer_37x74",
+      "engine": "base",
+      "step_med": 37.009128,
+      "col_med": 27.236675,
+      "hits_max": 10615,
+      "frames": 182
+    },
+    {
+      "round": 3,
+      "scene": "single_sheet_74x74",
+      "engine": "base",
+      "step_med": 22.437335,
+      "col_med": 12.518519,
+      "hits_max": 0,
+      "frames": 114
+    },
+    {
+      "round": 3,
+      "scene": "single_sheet_74x74",
+      "engine": "cand",
+      "step_med": 19.915228,
+      "col_med": 10.039047,
+      "hits_max": 0,
+      "frames": 101
+    },
+    {
+      "round": 3,
+      "scene": "two_layer_37x74",
+      "engine": "base",
+      "step_med": 36.565842,
+      "col_med": 26.789801,
+      "hits_max": 10615,
+      "frames": 181
+    },
+    {
+      "round": 3,
+      "scene": "two_layer_37x74",
+      "engine": "cand",
+      "step_med": 30.578161,
+      "col_med": 20.892675,
+      "hits_max": 10615,
+      "frames": 152
+    }
+  ]
+}

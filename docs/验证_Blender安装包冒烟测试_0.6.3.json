@@ -1,0 +1,129 @@
+{
+  "steps": {
+    "B1_Blender_mesh_generation": {
+      "ok": true,
+      "detail": "256 verts, pins=[0, 1, 2]..."
+    },
+    "engine_path": {
+      "ok": true,
+      "detail": "/tmp/csp_installed_profile/extensions/user_default/cloth_studio_ai_pro/bin/linux-x64/cloth_engine"
+    },
+    "B2_handshake": {
+      "ok": true,
+      "detail": "引擎 0.6.3 | 协议 1.0 | 平台 linux-x64 | 请求 auto / 实际 cpu | 可用 cpu | 设备: 无 GPU 设备"
+    },
+    "B4_scene_submit": {
+      "ok": true,
+      "detail": "state=READY, 256 顶点 / 450 三角面 | 布料 1 件 | 固定点 16 | 缝线 0 | 剪切 225 | 碰撞体 1 | 网格碰撞体 0 (0 三角面) | 自碰撞 开"
+    },
+    "B5_B6_live_preview": {
+      "ok": true,
+      "detail": "{'elapsed_s': 0.03062256700013677, 'frames_applied': 19, 'latest_frame_index': 17, 'step_ms': 0.714573}, front_z 1.200->0.801"
+    },
+    "B6_pause_step_resume_stop": {
+      "ok": true,
+      "detail": "PAUSED -> step -> RESUME -> STOPPED (frame 18)"
+    },
+    "B9_reset_initial": {
+      "ok": true,
+      "detail": "mesh max delta=0, state=READY"
+    },
+    "B9_reset_restart": {
+      "ok": true,
+      "detail": "restart+reset max delta=0"
+    },
+    "B7_bake_cache": {
+      "ok": true,
+      "detail": "{'path': '/tmp/csp_smoke_h5rodlch/smoke_cache.cspc', 'bytes': 31168, 'frame_range': [1, 10], 'frame_count': 10, 'max_delta_f1_f10': 0.13969886302947998, 'particle_sha': '3528ae3c6f3415ae'}"
+    },
+    "B8_playback_offline": {
+      "ok": true,
+      "detail": "{'f1_to_f10_delta': 0.13969886302947998, 'expected_cache_delta': 0.13969886302947998, 'f1_to_f5_offline_delta': 0.035138845443725586, 'status_offline': '已读取缓存帧 5 (t=0.0833s)'}"
+    },
+    "B8_render_cycles_cpu": {
+      "ok": true,
+      "detail": "{'engine': 'CYCLES', 'path': '/tmp/csp_smoke_h5rodlch/cycles_frame10.png', 'bytes': 93791, 'render_s': 0.3610674710002968, 'pixel_spread': 0.8352941870689392}"
+    }
+  },
+  "errors": [],
+  "blender_version": "5.2.6 LTS",
+  "mode": "installed",
+  "tmpdir": "/tmp/csp_smoke_h5rodlch",
+  "addon_name": "bl_ext.user_default.cloth_studio_ai_pro",
+  "engine_path": "/tmp/csp_installed_profile/extensions/user_default/cloth_studio_ai_pro/bin/linux-x64/cloth_engine",
+  "engine_info": "引擎 0.6.3 | 协议 1.0 | 平台 linux-x64 | 请求 auto / 实际 cpu | 可用 cpu | 设备: 无 GPU 设备",
+  "capabilities": {
+    "active_backend": "cpu",
+    "backends": [
+      "cpu"
+    ],
+    "build": {
+      "cuda_enabled": false,
+      "cuda_toolkit": "none",
+      "git": "dev",
+      "platform": "linux-x64"
+    },
+    "devices": [],
+    "engine_version": "0.6.3",
+    "features": [
+      "xpbd.distance",
+      "xpbd.bending",
+      "pins",
+      "collision.sphere",
+      "collision.plane",
+      "collision.mesh",
+      "collision.self",
+      "interaction.grab",
+      "cache.cspc.v1"
+    ],
+    "platform": "linux-x64",
+    "warnings": [
+      "CUDA backend not compiled (build with -DCSP_WITH_CUDA=ON on a machine with CUDA Toolkit); no OpenCL platform found (OpenCL runtime not installed or no driver ICD)"
+    ]
+  },
+  "scene_info": "256 顶点 / 450 三角面 | 布料 1 件 | 固定点 16 | 缝线 0 | 剪切 225 | 碰撞体 1 | 网格碰撞体 0 (0 三角面) | 自碰撞 开",
+  "preview": {
+    "elapsed_s": 0.03062256700013677,
+    "frames_applied": 19,
+    "latest_frame_index": 17,
+    "step_ms": 0.714573
+  },
+  "drop": {
+    "front_z_initial": 1.2000000476837158,
+    "front_z_after": 0.8008350133895874
+  },
+  "reset": {
+    "max_delta_to_initial": 0.0,
+    "state": "READY",
+    "stats": "已恢复初始状态：1 件布料回到最开始的样子（帧 0）",
+    "second_restart_and_reset_delta": 0.0
+  },
+  "cache": {
+    "path": "/tmp/csp_smoke_h5rodlch/smoke_cache.cspc",
+    "bytes": 31168,
+    "frame_range": [
+      1,
+      10
+    ],
+    "frame_count": 10,
+    "max_delta_f1_f10": 0.13969886302947998,
+    "particle_sha": "3528ae3c6f3415ae"
+  },
+  "playback": {
+    "f1_to_f10_delta": 0.13969886302947998,
+    "expected_cache_delta": 0.13969886302947998,
+    "f1_to_f5_offline_delta": 0.035138845443725586,
+    "status_offline": "已读取缓存帧 5 (t=0.0833s)"
+  },
+  "render_cycles": {
+    "engine": "CYCLES",
+    "path": "/tmp/csp_smoke_h5rodlch/cycles_frame10.png",
+    "bytes": 93791,
+    "render_s": 0.3610674710002968,
+    "pixel_spread": 0.8352941870689392
+  },
+  "render_eevee": {
+    "skipped": true
+  },
+  "ok": true
+}

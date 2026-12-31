@@ -1,0 +1,33 @@
+{
+  "version": "0.6.0",
+  "date": "2026-12-31",
+  "round": "V2.0 第一轮研发任务 P0-01 ~ P0-08",
+  "items": {
+    "P0-01_module_audit": "docs/V2_0_第一轮研发审计.md 第 1 节（模块依赖图，基于当前源码）",
+    "P0-02_xpbd_math_unit_audit": "docs/V2_0_第一轮研发审计.md 第 2 节（公式与单位检查、已知简化与风险）",
+    "P0-03_gpu_abstraction": "新增 engine/gpu/include/csp/gpu_backend.h；OpenCLAccel 继承 GpuBackend；Solver 使用 unique_ptr<GpuBackend>；CPU 参考路径保留；CUDA/Vulkan 未实现",
+    "P0-04_opencl_residency": "移除 solve_constraints 内每轮 clFinish；reset_lambdas 优先 clEnqueueFillBuffer 设备端清零并保留主机回退；Linux 无 OpenCL 平台，未实测 GPU 收益",
+    "P0-05_collision_depth": "StepStats 新增 collision_max_depth / self_collision_max_depth，经 FRAME_RESULT.stats 回传 Blender 面板；基础穿透测试得到 collision_max_depth=0.002681 m（18 个顶点接触）",
+    "P0-06_anisotropy": "test_anisotropy.py 通过：warp-X avg_ratio=1.0308 max=1.0776；warp-Z avg_ratio=1.0522 max=1.1980；isotropic avg_ratio=1.0303 max=1.0886；零 warp_dir 被 E_INVALID_CONFIG 拒绝；原型仅拉伸边各向异性",
+    "P0-07_benchmarks": {
+      "harness": "tools/bench_engine_scales.py，10k/50k/150k/300k 顶点，CPU 单线程，substeps=1 iterations=2，自碰撞关闭，preview_every=1",
+      "baseline_0_5_0_step_ms_median": {"small_10k": 1.61, "medium_50k": 8.10, "large_150k": 25.08, "complex_300k": 51.38, "files": "docs/性能基准_0.5.0.json"},
+      "candidate_0_6_0_step_ms_median": {"small_10k": 1.60, "medium_50k": 8.29, "large_150k": 25.81, "complex_300k": 52.84, "files": "docs/性能基准_0.6.0.json"},
+      "repeat_check_large_complex_ms": {"0.5.0": [25.96, 51.16], "0.6.0": [25.23, 51.38]},
+      "conclusion": "差异处于运行波动范围；没有宣称 CPU 提速，也没有观察到可确认的 CPU 回退"
+    },
+    "P0-08_regression": "tools/run_physics_regression.py：cloth_engine --self-test + 9 个 Python 回归测试 + Blender 5.2.6 headless smoke 全部 PASS，记录见 docs/物理回归_0.6.0.json"
+  },
+  "blender_ui_check": "Blender 5.2.6 headless：开启 anisotropic、warp_axis=Y、提交场景并实时模拟 12 帧通过（ANISO_UI_OK）",
+  "not_done_in_this_round": [
+    "OpenCL 改动未在 GPU 实机验证（Windows 桌面离线，Linux 无 OpenCL 平台）",
+    "CUDA/Vulkan 求解后端未实现",
+    "FEM / IPC / C-IPC 未实现",
+    "自适应子步/迭代、面积约束、体积约束、二面角弯曲、自碰撞边-边/CCD、GPU Broad Phase 未实现",
+    "2D 纸样/DXF、拉链纽扣等服装结构、独立 Qt 软件未实现"
+  ],
+  "windows_gtx970": {
+    "status": "pending",
+    "note": "Windows 二进制为同源 Zig 交叉编译（0.6.0），未实机执行；OpenCL 传输/同步改动需在 GTX 970 上复测后再评估收益。"
+  }
+}

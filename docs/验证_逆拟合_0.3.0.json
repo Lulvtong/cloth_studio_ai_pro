@@ -1,0 +1,28 @@
+{
+  "version": "0.3.0",
+  "date": "2026-12-31",
+  "opencl": {
+    "windows_gtx970_self_test": {
+      "ok": true, "backend": "opencl", "frames": 30,
+      "device": "NVIDIA GeForce GTX 970 — OpenCL 3.0 CUDA | NVIDIA Corporation | driver 572.70 | CU 13 | VRAM 4095 MB",
+      "avg_step_ms": 8.67, "constraint_max_error": 0.00205,
+      "note": "OpenCL 负责每子步预测与拉伸/弯曲约束迭代；自碰撞和三角网格碰撞由 CPU 执行。Linux 无 OpenCL 平台时验证了 CPU 回退。"
+    }
+  },
+  "inverse_fit": {
+    "linux_cpu_engine_100_verts": {
+      "iterations": 6, "steps_per_iteration": 8,
+      "initial_rms_mm": 89.9, "final_rms_mm": 2.8, "elapsed_ms": 17.6
+    },
+    "blender_5_2_6_headless_operator": {
+      "iterations": 4, "steps_per_iteration": 4,
+      "initial_rms_mm": 73.2, "final_rms_mm": 9.1
+    }
+  },
+  "tests": [
+    "cloth_engine --self-test: SELF_TEST_OK (0.3.0)",
+    "blender smoke test source mode: SMOKE_OK=True (0.3.0, CPU auto fallback on Linux)",
+    "test_backend_fallback, test_bridge_e2e, test_physics_v2, test_protocol_cache, test_moving_collider, test_windows_pipe_transport_mock: OK",
+    "test_inverse_fit: INVERSE_FIT_TESTS_OK"
+  ]
+}

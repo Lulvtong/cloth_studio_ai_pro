@@ -1,0 +1,38 @@
+{
+  "steps": {
+    "quick_start_pinned": {
+      "ok": true,
+      "detail": "256 顶点 / 450 三角面 | 布料 1 件 | 固定点 16 | 碰撞体 1 | 网格碰撞体 0 (0 三角面) | 自碰撞 开"
+    },
+    "toggle_off_free_fall": {
+      "ok": true,
+      "detail": "scene='256 顶点 / 450 三角面 | 布料 1 件 | 固定点 0（已解除固定） | 碰撞体 1 | 网格碰撞体 0 (0 三角面) | 自碰撞 开' max_y=0.8715 min_y=0.2358"
+    },
+    "toggle_on_repinned": {
+      "ok": true,
+      "detail": "scene='256 顶点 / 450 三角面 | 布料 1 件 | 固定点 16 | 碰撞体 1 | 网格碰撞体 0 (0 三角面) | 自碰撞 开' pins='240,241,242,243,244,245,246,247,248,249,250,251,252,253,254,255'"
+    },
+    "multi_cloth_collection": {
+      "ok": true,
+      "detail": "scene='512 顶点 / 900 三角面 | 布料 2 件 | 固定点 0（已解除固定） | 碰撞体 1 | 网格碰撞体 0 (0 三角面) | 自碰撞 开' A_max_z=0.478 B_max_z=0.478"
+    },
+    "cloth_collection_ops_registered": {
+      "ok": true,
+      "detail": "create/add/remove registered"
+    },
+    "moving_collider_sync": {
+      "ok": true,
+      "detail": "moved object -> 1 engine collider update; unchanged -> 0"
+    },
+    "grab_region_mapping": {
+      "ok": true,
+      "detail": "sidebar button -> WINDOW region + rv3d; event coords mapped to view3d"
+    },
+    "offline_toggle_then_quick_start": {
+      "ok": true,
+      "detail": "256 顶点 / 450 三角面 | 布料 1 件 | 固定点 0（已解除固定） | 碰撞体 1 | 网格碰撞体 0 (0 三角面) | 自碰撞 开"
+    }
+  },
+  "errors": [],
+  "ok": true
+}

@@ -1,0 +1,330 @@
+{
+  "version_compared": {
+    "baseline": "0.6.0",
+    "candidate": "0.6.1"
+  },
+  "date": "2026-12-31",
+  "environment": "Linux x64 VM, AMD EPYC 9Y24 2 vCPU, CPU backend, single-thread",
+  "conditions": {
+    "frames_per_run": 7,
+    "rounds": 3,
+    "substeps": 1,
+    "iterations": 2,
+    "collision": "disabled, self_collision=false",
+    "warmup": "frames 1-2 included (same both sides)"
+  },
+  "binaries": {
+    "baseline": {
+      "path": "/tmp/csp_baseline_060_cloth_engine",
+      "sha256_16": "6d5dab7f33503f1d"
+    },
+    "candidate": {
+      "path": "engine/build-linux/bin/cloth_engine",
+      "sha256_16": "c6a6189b74aa411a"
+    }
+  },
+  "change": "cached alpha/inv_denom per h, compact 16B constraint hot records, split diagnostics loops + precomputed 1/rest, pinned index list, skip lambda store on final iteration, hoisted prediction constants, -fno-math-errno",
+  "scales": {
+    "small": {
+      "vertices": 10000,
+      "triangles": 19602,
+      "baseline_run_medians_ms": [
+        1.603,
+        1.643,
+        1.611
+      ],
+      "candidate_run_medians_ms": [
+        1.301,
+        1.327,
+        1.321
+      ],
+      "baseline_median_of_run_medians_ms": 1.611,
+      "candidate_median_of_run_medians_ms": 1.321,
+      "change_pct": -17.98,
+      "baseline_raw_samples_ms": [
+        [
+          1.603,
+          1.606,
+          1.668,
+          1.593,
+          1.596,
+          1.604,
+          1.603
+        ],
+        [
+          1.758,
+          1.606,
+          1.643,
+          1.603,
+          1.727,
+          1.696,
+          1.61
+        ],
+        [
+          1.61,
+          1.609,
+          1.627,
+          1.6,
+          1.611,
+          1.626,
+          1.617
+        ]
+      ],
+      "candidate_raw_samples_ms": [
+        [
+          1.549,
+          1.298,
+          1.301,
+          1.336,
+          1.298,
+          1.3,
+          1.344
+        ],
+        [
+          1.746,
+          1.33,
+          1.31,
+          1.343,
+          1.313,
+          1.327,
+          1.31
+        ],
+        [
+          1.53,
+          1.312,
+          1.321,
+          1.327,
+          1.296,
+          1.303,
+          1.334
+        ]
+      ]
+    },
+    "medium": {
+      "vertices": 50176,
+      "triangles": 99458,
+      "baseline_run_medians_ms": [
+        8.184,
+        8.168,
+        8.219
+      ],
+      "candidate_run_medians_ms": [
+        6.681,
+        6.702,
+        6.823
+      ],
+      "baseline_median_of_run_medians_ms": 8.184,
+      "candidate_median_of_run_medians_ms": 6.702,
+      "change_pct": -18.12,
+      "baseline_raw_samples_ms": [
+        [
+          8.269,
+          8.184,
+          8.144,
+          8.28,
+          8.384,
+          8.184,
+          8.181
+        ],
+        [
+          8.395,
+          8.249,
+          8.168,
+          8.32,
+          8.142,
+          8.164,
+          8.135
+        ],
+        [
+          8.276,
+          8.354,
+          8.399,
+          8.178,
+          8.206,
+          8.168,
+          8.219
+        ]
+      ],
+      "candidate_raw_samples_ms": [
+        [
+          7.547,
+          6.639,
+          6.638,
+          6.672,
+          6.681,
+          6.709,
+          6.801
+        ],
+        [
+          7.771,
+          6.791,
+          6.723,
+          6.699,
+          6.702,
+          6.641,
+          6.626
+        ],
+        [
+          8.029,
+          7.0,
+          6.823,
+          6.809,
+          6.802,
+          6.751,
+          6.908
+        ]
+      ]
+    },
+    "large": {
+      "vertices": 150544,
+      "triangles": 299538,
+      "baseline_run_medians_ms": [
+        25.099,
+        25.307,
+        25.021
+      ],
+      "candidate_run_medians_ms": [
+        21.177,
+        20.459,
+        20.991
+      ],
+      "baseline_median_of_run_medians_ms": 25.099,
+      "candidate_median_of_run_medians_ms": 20.991,
+      "change_pct": -16.37,
+      "baseline_raw_samples_ms": [
+        [
+          24.991,
+          25.886,
+          25.233,
+          25.001,
+          25.52,
+          25.079,
+          25.099
+        ],
+        [
+          25.309,
+          25.205,
+          25.801,
+          25.626,
+          25.307,
+          25.092,
+          24.851
+        ],
+        [
+          25.088,
+          29.101,
+          25.021,
+          25.792,
+          24.93,
+          25.02,
+          24.856
+        ]
+      ],
+      "candidate_raw_samples_ms": [
+        [
+          25.544,
+          21.178,
+          21.236,
+          21.177,
+          21.131,
+          21.133,
+          21.064
+        ],
+        [
+          23.608,
+          20.643,
+          21.91,
+          20.459,
+          20.409,
+          20.417,
+          20.407
+        ],
+        [
+          24.838,
+          21.093,
+          20.991,
+          20.921,
+          20.916,
+          21.186,
+          20.965
+        ]
+      ]
+    },
+    "complex": {
+      "vertices": 300304,
+      "triangles": 598418,
+      "baseline_run_medians_ms": [
+        49.941,
+        49.885,
+        50.181
+      ],
+      "candidate_run_medians_ms": [
+        42.743,
+        41.343,
+        41.254
+      ],
+      "baseline_median_of_run_medians_ms": 49.941,
+      "candidate_median_of_run_medians_ms": 41.343,
+      "change_pct": -17.22,
+      "baseline_raw_samples_ms": [
+        [
+          49.696,
+          49.969,
+          49.874,
+          49.976,
+          50.679,
+          49.807,
+          49.941
+        ],
+        [
+          51.014,
+          50.283,
+          50.168,
+          49.885,
+          49.732,
+          49.713,
+          49.686
+        ],
+        [
+          52.943,
+          49.951,
+          49.981,
+          50.181,
+          50.098,
+          52.418,
+          50.411
+        ]
+      ],
+      "candidate_raw_samples_ms": [
+        [
+          49.573,
+          42.686,
+          42.743,
+          42.186,
+          45.209,
+          42.374,
+          46.051
+        ],
+        [
+          47.989,
+          41.153,
+          41.961,
+          41.205,
+          41.343,
+          41.205,
+          42.552
+        ],
+        [
+          48.643,
+          41.254,
+          41.03,
+          41.249,
+          42.075,
+          43.037,
+          41.051
+        ]
+      ]
+    }
+  },
+  "conclusion": "All four scales improved with no regression: 10k -18.0%, 50k -18.1%, 150k -16.4%, 300k -17.2% median step_ms. GPU/OpenCL path not measured."
+}

@@ -1,0 +1,38 @@
+{
+  "steps": {
+    "operators_registered": {
+      "ok": true,
+      "detail": "collision collection + grab operators"
+    },
+    "coord_mapping": {
+      "ok": true,
+      "detail": "world->engine->world = (1.0, 2.0, 3.0)"
+    },
+    "collision_collection_add": {
+      "ok": true,
+      "detail": "1 个网格碰撞体 / 集合共 1 个对象"
+    },
+    "collision_collection_remove_roundtrip": {
+      "ok": true,
+      "detail": "1 个网格碰撞体 / 集合共 1 个对象"
+    },
+    "mesh_collider_drape_via_blender": {
+      "ok": true,
+      "detail": "frame=102 interior_min_z=0.7520 overall_min_z=0.6747 collisions=332 scene='256 顶点 / 450 三角面 | 布料 1 件 | 固定点 16 | 碰撞体 0 | 网格碰撞体 1 (12 三角面) | 自碰撞 开'"
+    },
+    "grab_swing_via_blender_timer": {
+      "ok": true,
+      "detail": "max_follow_err=0.00000 moved=0.3279 swing_delta=0.2728 vertices=5"
+    },
+    "stats_text_self_collision": {
+      "ok": true,
+      "detail": "帧 246 | 步耗时 2.22 ms | 碰撞 132 | 自碰撞 0 | 约束误差 0.00925"
+    },
+    "state_after_v2_features": {
+      "ok": true,
+      "detail": "state=RUNNING"
+    }
+  },
+  "errors": [],
+  "ok": true
+}

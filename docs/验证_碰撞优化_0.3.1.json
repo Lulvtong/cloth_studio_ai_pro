@@ -1,0 +1,26 @@
+{
+  "version": "0.3.1",
+  "date": "2026-12-31",
+  "changes": [
+    "网格碰撞投影只在每个子步最后一次约束迭代执行（保留碰撞迭代次数），每帧 BVH 网格查询从 128 遍降为 16 遍",
+    "静态网格碰撞改为 BVH 最近三角面查询（最佳优先剪枝），不再枚举厚度球内全部三角面",
+    "BVH query_point/query_segment 遍历栈改用固定数组，消除逐顶点堆分配",
+    "每个子步首遍碰撞迭代保留扫掠查询防穿透，后续迭代用最近面精修"
+  ],
+  "benchmark_linux_cpu_single_thread": {
+    "scene": "8100 顶点布料网格 + 500000 三角面球体碰撞网格，碰撞厚度 0.1 m，4 子步/8 迭代/4 碰撞迭代，自碰撞关闭，故意让布料贴近碰撞体表面形成密集候选压力场景",
+    "old_0_3_0": {"step_ms_median": null, "note": "等待 180 秒未产出首帧"},
+    "new_0_3_1": {"frame_step_ms": [5168.0, 6891.2, 7557.3, 7798.5], "step_ms_median": 7224.3, "finite_positions": true}
+  },
+  "tests": [
+    "cloth_engine 0.3.1 --self-test: SELF_TEST_OK",
+    "test_physics_v2: PHYSICS_V2_TESTS_OK (网格碰撞/自碰撞/抓取)",
+    "test_moving_collider: MOVING_COLLIDER_TESTS_OK (移动碰撞体/扫掠防穿透)",
+    "test_bridge_e2e: E2E_OK; test_inverse_fit: INVERSE_FIT_TESTS_OK",
+    "Blender 5.2.6 headless smoke (source mode): SMOKE_OK=True"
+  ],
+  "windows_gtx970": {
+    "status": "pending",
+    "note": "用户切换到手机端后 Windows 桌面环境离线，0.3.1 未在 GTX 970 实机复测；0.3.0 实机数据见 验证_OpenCL实机_0.3.0.json（全质量 OpenCL 2.79 s/步、实时优先 21.4 ms/步）。0.3.1 Windows 二进制为同源源码 Zig 交叉编译并通过编译链接，未在实机执行。"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "test": "tools/blender_collider_move_stress.py --installed",
+  "environment": "Linux 2-core cloud VM, Blender 5.2.6 installed extension 0.2.2",
+  "ok": true,
+  "collider_triangles": 405000,
+  "moves": 20,
+  "sync_ms_median": 2.91,
+  "sync_ms_max": 16.21,
+  "full_mesh_upload_called": false,
+  "sim_advanced_frames": 8,
+  "scene_info": "256 顶点 / 450 三角面 | 布料 1 件 | 固定点 16 | 碰撞体 0 | 网格碰撞体 1 (405000 三角面) | 自碰撞 开",
+  "stats": "帧 28 | 步耗时 1.44 ms | 碰撞 0 | 自碰撞 0 | 约束误差 0.00044",
+  "note": "Moving/rotating the collider object never calls update_mesh_colliders; only UPDATE_COLLIDER_TRANSFORMS (16 floats)."
+}

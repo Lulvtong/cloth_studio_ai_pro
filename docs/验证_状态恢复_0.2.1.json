@@ -1,0 +1,74 @@
+{
+  "steps": {
+    "setup": {
+      "ok": true,
+      "detail": "已创建 16×16 网格（256 顶点），后缘固定 16 点"
+    },
+    "quick_start_initial": {
+      "ok": true,
+      "detail": "state=RUNNING"
+    },
+    "quick_start_while_running": {
+      "ok": true,
+      "detail": "state=RUNNING, vertices=256, scene=256 顶点 / 450 三角面 | 布料 1 件 | 固定点 16 | 碰撞体 1 | 网格碰撞体 0 (0 三角面) | 自碰撞 开"
+    },
+    "invalid_object_keeps_running_sim": {
+      "ok": true,
+      "detail": "state=RUNNING, err=[E_NO_CLOTH_OBJECT] 请先选择或创建布料对象/布料集合 | 建议: 点击“创建测试布料”或选择已有网格，或新建布料集合并加入网格"
+    },
+    "quick_start_after_grid_change": {
+      "ok": true,
+      "detail": "state=RUNNING, vertices=256"
+    },
+    "quick_start_repeated": {
+      "ok": true,
+      "detail": "state=RUNNING"
+    },
+    "resume_while_running_idempotent": {
+      "ok": true,
+      "detail": "state=RUNNING"
+    },
+    "pause_idempotent": {
+      "ok": true,
+      "detail": "state=PAUSED, frame=1"
+    },
+    "resume_idempotent": {
+      "ok": true,
+      "detail": "state=RUNNING"
+    },
+    "step_while_running_auto_pause": {
+      "ok": true,
+      "detail": "state=PAUSED, frame 47 -> 50"
+    },
+    "prepare_scene_while_active": {
+      "ok": true,
+      "detail": "state=READY"
+    },
+    "resume_from_ready": {
+      "ok": true,
+      "detail": "state=RUNNING"
+    },
+    "prepare_scene_while_running": {
+      "ok": true,
+      "detail": "state=READY"
+    },
+    "stop_idempotent_resume_from_stopped": {
+      "ok": true,
+      "detail": "state=RUNNING"
+    },
+    "reset_then_resume": {
+      "ok": true,
+      "detail": "state=RUNNING"
+    },
+    "bake_while_running": {
+      "ok": true,
+      "detail": "state=READY, 烘焙完成: 4 帧, 12544 字节 | 版本 0.2.1 / cspc v1"
+    },
+    "resume_after_bake_live_preview": {
+      "ok": true,
+      "detail": "state=RUNNING, playback=False"
+    }
+  },
+  "errors": [],
+  "ok": true
+}

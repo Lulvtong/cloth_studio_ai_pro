@@ -1,0 +1,28 @@
+{
+  "version": "0.3.0",
+  "date": "2026-12-31",
+  "machine": "Windows x64, NVIDIA GeForce GTX 970 4GB, driver 572.70, OpenCL 3.0 CUDA",
+  "scene": "用户测试.blend：4 件布料 8063 顶点 / 15555 三角面，1 个 500016 三角面人体网格碰撞体，无固定点，自碰撞开(0.05)，碰撞厚度 0.1，4 子步/8 迭代/4 碰撞迭代（只读加载，未保存）",
+  "opencl_self_test": {
+    "ok": true, "device": "NVIDIA GeForce GTX 970 — OpenCL 3.0 CUDA | NVIDIA Corporation | driver 572.70 | CU 13 | VRAM 4095 MB",
+    "frames": 30, "avg_step_ms": 8.67, "constraint_max_error": 0.00205
+  },
+  "full_quality_realtime_priority_off": {
+    "cpu": {"step_ms_median": 3476.8, "constraint_max_error": 0.1419, "gpu_used": false},
+    "opencl": {"step_ms_median": 2788.5, "constraint_max_error": 0.0864, "gpu_used": true, "backend": "opencl"},
+    "note": "全质量对比各取 4 帧；OpenCL 实际运行但仅加速预测+拉伸/弯曲约束，碰撞 2.73s 仍在 CPU（自碰撞+50万面人体碰撞占单步 98%），所以整步约快 20%。"
+  },
+  "realtime_priority_on_auto_backend": {
+    "engine_info": "请求 auto / 实际 opencl",
+    "frames": 40,
+    "step_ms_median": 21.4,
+    "frame_period_ms_median": 30.07,
+    "quality_levels": [4, 5],
+    "stats_text": "帧 40 | 步耗时 19.10 ms | 碰撞 682 | 自碰撞 1166 | 约束误差 0.09153 | 实时5档(子步1/迭代3/碰撞1) | GPU(OpenCL)",
+    "gpu_all_frames": true
+  },
+  "limitations": [
+    "OpenCL 加速约束求解；自碰撞和三角网格碰撞仍为 CPU，因此任务管理器 GPU 占用不会很高。",
+    "Marvelous Designer 为闭源算法，未直接复制其源码；本版本提供自研 MD 风格流程（XPBD/弯曲/自碰撞/抓取/逆向拟合），不含 2D 版型、缝纫线 seams、充气压力。"
+  ]
+}

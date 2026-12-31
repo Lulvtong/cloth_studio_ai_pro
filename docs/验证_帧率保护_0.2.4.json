@@ -1,0 +1,13 @@
+{
+  "test": "tools/blender_fps_guard_test.py --installed (Blender 5.2.6 installed 0.2.4, Linux 2-core)",
+  "ok": true,
+  "collider_triangles": 180000,
+  "playback_tick_ms_max": 1.77,
+  "playback_tick_ms_median": 0.03,
+  "rigid_sync_ms_max": 0.14,
+  "rigid_sync_ms_median": 0.1,
+  "grab_enqueue_ms": 0.024,
+  "grab_follow_err": 0.0,
+  "heavy_mesh_extraction_during_playback": false,
+  "note": "Main-thread timer never waits for engine round-trips; worker thread handles transforms/mesh/grab. 405k-tri stress separately: sync max 1.09ms."
+}

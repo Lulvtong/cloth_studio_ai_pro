@@ -1,0 +1,40 @@
+{
+  "version": "0.4.0",
+  "date": "2026-12-31",
+  "feature": "MD 风格缝线 Seams：XPBD 零静止长度距离约束（rest=0），自动边界最近邻配对",
+  "algorithm": {
+    "constraint": "C(x_i,x_j)=||x_i-x_j||, rest=0",
+    "xpbd_update": "alpha=compliance/h^2; dlambda=(-C-alpha*lambda)/(w_i+w_j+alpha); delta_x_i=-w_i*dlambda*n_hat; delta_x_j=+w_j*dlambda*n_hat",
+    "integration": "seams appended to stretch constraint list -> shared by CPU solve_stretch and OpenCL distance-constraint kernel; vertex adjacency includes seam endpoints"
+  },
+  "engine_test_linux_cpu": {
+    "test": "blender_addon/tests/test_seams.py",
+    "scene": "two 8x8 grids, 0.15 m gap, 8 boundary seam pairs, compliance 5e-5, 45+ frames",
+    "invalid_index": "E_INVALID_MESH rejected",
+    "avg_seam_distance_m": 0.0,
+    "result": "SEAM_TESTS_OK"
+  },
+  "blender_headless_test": {
+    "blender": "5.2.6 LTS",
+    "operator": "cloth_studio_ai_pro.auto_seams -> quick_start",
+    "pairs_generated": 8,
+    "scene_info": "128 顶点 / 196 三角面 | 布料 2 件 | 固定点 0（已解除固定） | 缝线 8 | 碰撞体 1 | 网格碰撞体 0 (0 三角面) | 自碰撞 开",
+    "avg_seam_distance_m_after_30_frames": 5.8e-12,
+    "result": "BLENDER_SEAMS_OK"
+  },
+  "regression": [
+    "cloth_engine 0.4.0 --self-test: SELF_TEST_OK",
+    "test_physics_v2: PHYSICS_V2_TESTS_OK",
+    "test_moving_collider: MOVING_COLLIDER_TESTS_OK",
+    "test_bridge_e2e: E2E_OK",
+    "test_backend_fallback: BACKEND_FALLBACK_TESTS_OK",
+    "test_protocol_cache: PROTOCOL_CACHE_TESTS_OK",
+    "test_inverse_fit: INVERSE_FIT_TESTS_OK",
+    "test_seams: SEAM_TESTS_OK",
+    "Blender 5.2.6 headless smoke (source mode): SMOKE_OK=True"
+  ],
+  "windows_gtx970": {
+    "status": "pending",
+    "note": "用户切换到手机端后 Windows 桌面环境离线；0.4.0 Windows 二进制由同一源码 Zig 交叉编译生成（PE32+ x86-64），未在实机执行。OpenCL 缝线路径未在 GPU 实机复测，标记实验性；Linux 无 OpenCL 平台。"
+  }
+}

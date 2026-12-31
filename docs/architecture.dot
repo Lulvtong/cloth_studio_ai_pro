@@ -1,0 +1,41 @@
+digraph ClothStudioAIPro {
+  graph [rankdir=TB, fontname="Noto Sans CJK SC", fontsize=14, label="Cloth Studio AI Pro · 阶段 1 架构（Blender 插件 + 独立 C++/CUDA 引擎）", labelloc=t, nodesep=0.35, ranksep=0.55, bgcolor="white", pad=0.25];
+  node  [shape=box, style="rounded,filled", fontname="Noto Sans CJK SC", fontsize=11, color="#4a5568", fillcolor="#f7fafc", margin="0.14,0.08"];
+  edge  [fontname="Noto Sans CJK SC", fontsize=9, color="#4a5568", arrowsize=0.7];
+
+  subgraph cluster_blender {
+    label="Blender 5.2+（用户侧，纯 Python 扩展）";
+    style="rounded,filled"; color="#3182ce"; fillcolor="#ebf8ff"; fontsize=12;
+    UI      [label="插件 UI / 面板 / 操作器\n(Engine · Simulation · Physics · Collision · Cache · Diagnostics)"];
+    MAIN    [label="主线程 + bpy.app.timers\n场景读取 → foreach_set 更新网格"];
+    BRIDGE  [label="Engine Bridge（后台线程）\n管道客户端 · 帧编解码 · 最新帧槽"];
+    CACHER  [label="缓存读取器 .cspc v1\n按帧号直接定位 / CRC32 校验"];
+    REND    [label="视口 / EEVEE / Cycles\n材质 · 灯光 · 相机由 Blender 管理", fillcolor="#fefcbf", color="#b7791f"];
+    UI -> MAIN [label="准备场景 / 模拟控制"];
+    MAIN -> BRIDGE [label="CREATE_SCENE / SET_SIMULATION\nSTART / PAUSE / STEP / STOP"];
+    BRIDGE -> MAIN [label="FRAME_RESULT（最新帧）", style=dashed];
+    CACHER -> MAIN [label="烘焙帧（随机访问）", style=dashed];
+    MAIN -> REND [label="帧变化时更新 / 渲染"];
+  }
+
+  subgraph cluster_engine {
+    label="cloth_engine 独立进程（C++20，可单独启动/调试）";
+    style="rounded,filled"; color="#38a169"; fillcolor="#f0fff4"; fontsize=12;
+    IPC   [label="IPC Server\n命名管道 / Unix Domain Socket\n32B 帧头 + JSON + 二进制体"];
+    SCHED [label="任务调度 / 作业状态机\nIDLE · READY · RUNNING · PAUSED · STOPPED · ERROR"];
+    CORE  [label="Cloth Core\n网格 · 单位(米/千克/秒) · 时间步进 · 材料/碰撞配置 · 日志"];
+    CPU   [label="CPU XPBD 参考后端\n拉伸/弯曲/固定点 · 球/平面碰撞\n用于正确性基准与开发/CI", fillcolor="#c6f6d5", color="#2f855a"];
+    GPU   [label="CUDA GPU 后端（可选编译）\n设备探测 · 显存预算 · 积分/约束 kernel\nRTX 4060 8GB 目标", fillcolor="#c6f6d5", color="#2f855a"];
+    CACHEW[label="缓存写入 .cspc\n临时文件 + 完成标记 + CRC32"];
+  }
+
+  BRIDGE -> IPC [dir=both, label="本地 IPC：控制消息 + FRAME_RESULT\n(binary float32 positions)"];
+  IPC -> SCHED;
+  SCHED -> CORE;
+  CORE -> CPU [dir=both];
+  CORE -> GPU [dir=both];
+  SCHED -> CACHEW;
+  CACHEW -> CACHER [label="烘焙缓存文件（无需引擎在线即可渲染）", style=dashed, color="#b7791f"];
+  REF [label="NVIDIA Warp / Newton\n（仅调研参考，不进入核心依赖）", shape=note, fillcolor="#edf2f7", color="#718096"];
+  GPU -> REF [style=dotted, label="可选对照 / 研究参考（非必须依赖）"];
+}

@@ -1,0 +1,39 @@
+{
+  "version": "0.6.1",
+  "date": "2026-12-31",
+  "type": "CPU performance optimization A/B + correctness guards",
+  "baseline_version": "0.6.0",
+  "benchmark": {
+    "report": "docs/性能优化_对比_0.6.0_vs_0.6.1.json",
+    "conditions": "Linux x64 VM, AMD EPYC 9Y24 2 vCPU, CPU single-thread, frames=7, rounds=3 interleaved, substeps=1, iterations=2, no collision/self-collision",
+    "median_of_run_medians_ms": {
+      "small_10k": {"baseline": 1.611, "candidate": 1.321, "change_pct": -17.98},
+      "medium_50k": {"baseline": 8.184, "candidate": 6.702, "change_pct": -18.12},
+      "large_150k": {"baseline": 25.099, "candidate": 20.991, "change_pct": -16.37},
+      "complex_300k": {"baseline": 49.941, "candidate": 41.343, "change_pct": -17.22}
+    },
+    "raw_samples_included": true
+  },
+  "optimizations": [
+    "cache alpha=compliance/h^2 and inv_denom=1/(wsum+alpha) per h",
+    "move static compliance out of 16-byte hot constraint records",
+    "split diagnostics edge/shear loops and precompute 1/rest",
+    "pinned vertex index list instead of full scan",
+    "skip lambda write-back on final iteration",
+    "hoist gravity*h and 1/h",
+    "-fno-math-errno for GCC/Clang (removes sqrt errno branch)"
+  ],
+  "regression": {
+    "report": "docs/物理回归_0.6.1.json",
+    "all_ok": true,
+    "checks_passed": 12,
+    "new_test": "test_diagnostics_exact.py (independent diagnostics recompute + deterministic two-run positions, max diff 0)"
+  },
+  "semantic_note": "alpha unchanged bitwise; inv_denom reciprocal changes at most ~1 ulp (constraint_max_error 9.0077148568819e-3 -> 9.00771485688182e-3 on complex benchmark); all regression tests pass.",
+  "not_verified": [
+    "GPU/OpenCL path not benchmarked (Linux no OpenCL platform; Windows GTX 970 offline)",
+    "Windows 0.6.1 binary cross-compiled with Zig, not executed on Windows",
+    "only CPU single-thread, substeps=1, iterations=2, no-collision benchmark measured",
+    "multi-thread/broadphase/adaptive solver not implemented"
+  ]
+}

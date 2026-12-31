@@ -1,0 +1,181 @@
+{
+  "engine": "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/bin/linux-x64/cloth_engine",
+  "all_ok": true,
+  "checks": [
+    {
+      "name": "cloth_engine_self_test",
+      "cmd": [
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/bin/linux-x64/cloth_engine",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.027,
+      "tail": [
+        "[PASS] solver: deterministic repeat run",
+        "[PASS] cache: 21 frames written, random reads (0,7,20) exact, CRC verified",
+        "[PASS] cache: aborted write leaves only .tmp, not readable cache",
+        "SELF_TEST_OK"
+      ]
+    },
+    {
+      "name": "test_physics_v2.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_physics_v2.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 2.215,
+      "tail": [
+        "[DEBUG] self on: frame=126 top_min=0.0045 top_max=0.0105 max_self=426",
+        "[PASS] self-collision on: frame=126 top_min_y=0.0045 top_max_y=0.0105 self_contacts=426",
+        "[PASS] grab/swing: follow_err=0.00000 post_release_dx=0.5018 frames 795->1079",
+        "PHYSICS_V2_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_moving_collider.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_moving_collider.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.312,
+      "tail": [
+        "[PASS] moving collider: before_min_y=0.4020 after_min_y=0.5520 frame=45",
+        "[PASS] transform-only collider update: 0.24 ms, before=0.4020 after=0.5520",
+        "[PASS] swept mesh collision: frame=23 min_y=0.0020",
+        "MOVING_COLLIDER_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_bridge_e2e.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_bridge_e2e.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.266,
+      "tail": [
+        "[PASS] cspc: frame0 bottom_y=1.0000, frame5 bottom_y=0.9642, header=0.6.0/1",
+        "[PASS] invalid mesh rejected: E_INVALID_MESH_INDEX",
+        "[PASS] shutdown clean",
+        "E2E_OK"
+      ]
+    },
+    {
+      "name": "test_backend_fallback.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_backend_fallback.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.222,
+      "tail": [
+        "[PASS] backend=cuda falls back to CPU without exiting",
+        "[PASS] invalid backend fails fast (0.12s) with E_ENGINE_EXIT + log tail",
+        "BACKEND_FALLBACK_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_protocol_cache.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_protocol_cache.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.106,
+      "tail": [
+        "[PASS] protocol python: roundtrip, streaming, CRC/magic/limit/type rejection",
+        "[PASS] cspc python: random read, missing frame, CRC, incomplete flag, .tmp rejection",
+        "PROTOCOL_CACHE_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_inverse_fit.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_inverse_fit.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.109,
+      "tail": [
+        "[PASS] inverse fit: 6 iters, rms 89.9 -> 2.8 mm, rest mean y=1.0871, 9.6 ms",
+        "INVERSE_FIT_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_seams.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_seams.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.197,
+      "tail": [
+        "[PASS] invalid seam index rejected",
+        "[PASS] seams stitch 8 boundary pairs: avg distance after 46 frames = 0.000000 m",
+        "SEAM_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_shear_diagnostics.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_shear_diagnostics.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.169,
+      "tail": [
+        "[PASS] shear constraints active: shear=25, stretch_mean_ratio=1.0009, stretch_max=1.0130, stable=True",
+        "SHEAR_DIAGNOSTICS_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_anisotropy.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_anisotropy.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.333,
+      "tail": [
+        "[PASS] warp-X avg_ratio=1.0308 max=1.0774; warp-Z avg_ratio=1.0522 max=1.1980; isotropic avg_ratio=1.0303 max=1.0886",
+        "ANISOTROPY_TESTS_OK"
+      ]
+    },
+    {
+      "name": "blender_smoke_test",
+      "cmd": [
+        "/home/user/.cache/csp_test/blender-5.2.6-linux-x64/blender",
+        "--background",
+        "--python",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/tools/blender_smoke_test.py",
+        "--",
+        "--mode",
+        "source",
+        "--out",
+        "/tmp/csp_regression_smoke.json"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 5.82,
+      "tail": [
+        "[SMOKE] PASS B5_B6_live_preview: {'elapsed_s': 0.03252782599997772, 'frames_applied': 17, 'latest_frame_index': 15, 'step_ms': 0.987072}, front_z 1.200->0.889",
+        "[SMOKE] PASS B6_pause_step_resume_stop: PAUSED -> step -> RESUME -> STOPPED (frame 18)",
+        "[SMOKE] PASS B7_bake_cache: {'path': '/tmp/csp_smoke_ov3xzqtp/smoke_cache.cspc', 'bytes': 31168, 'frame_range': [1, 10], 'frame_count': 10, 'max_delta_f1_f10': 0.13969886302947998, 'particle_sha': '3528ae3c6f3415ae'}",
+        "[SMOKE] PASS B8_playback_offline: {'f1_to_f10_delta': 0.13969886302947998, 'expected_cache_delta': 0.13969886302947998, 'f1_to_f5_offline_delta': 0.035138845443725586, 'status_offline': '已读取缓存帧 5 (t=0.0833s)'}",
+        "[SMOKE] PASS B8_render_cycles_cpu: {'engine': 'CYCLES', 'path': '/tmp/csp_smoke_ov3xzqtp/cycles_frame10.png', 'bytes': 93791, 'render_s': 0.4990826539999489, 'pixel_spread': 0.8352941870689392}"
+      ]
+    }
+  ]
+}
