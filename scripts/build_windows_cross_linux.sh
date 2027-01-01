@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Cross-compile Windows x64 cloth_engine.exe from Linux with mingw-w64 (optional CI path).
 # The primary Windows build remains scripts/build_windows.ps1 with MSVC + optional CUDA.
+# When system mingw-w64 is unavailable, use scripts/build_windows_zig_linux.sh instead.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"

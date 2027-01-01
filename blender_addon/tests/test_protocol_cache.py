@@ -110,6 +110,14 @@ def test_cspc_errors():
             arr, t = r.read_frame(1)
             assert abs(t - 1 / 60) < 1e-12 and arr[0] == 1.0 and arr[-1] == positions[-1] + 1.0
             assert not r.has_frame(2)
+            before = good.read_bytes()
+            progress_seen = []
+            summary = r.verify_all(progress=lambda done, total: progress_seen.append((done, total)))
+            assert summary["ok"] is True and summary["frame_count"] == 2, summary
+            assert summary["frames_checked"] == 2, summary
+            assert summary["first_bad_frame"] is None and summary["first_bad_error"] == ""
+            assert progress_seen == [(1, 2), (2, 2)], progress_seen
+            assert good.read_bytes() == before, "verify_all must be read-only"
             try:
                 r.read_frame(2)
                 raise AssertionError("missing frame accepted")
@@ -122,11 +130,33 @@ def test_cspc_errors():
         b[-1] ^= 0xFF
         corrupt.write_bytes(bytes(b))
         with CspcReader(str(corrupt)) as r:
+            # Deep verification finds the bad last frame before any frame is read
+            # into the Blender mesh.
+            bad = r.verify_all()
+            assert bad["ok"] is False, bad
+            assert bad["frame_count"] == 2 and bad["frames_checked"] == 1, bad
+            assert bad["first_bad_frame"] == 1, bad
+            assert bad["first_bad_code"] == "E_CACHE_CRC", bad
+            assert "[E_CACHE_CRC]" in bad["first_bad_error"]
+            assert "frame 1" in bad["first_bad_error"]
             try:
                 r.read_frame(1)
                 raise AssertionError("corrupt frame accepted")
             except CspcError as exc:
                 assert exc.code == "E_CACHE_CRC"
+        # A missing frame in the index order is refused at open time (E_CACHE_INVALID).
+        # A bad frame in the middle must report the earlier good frames as checked.
+        with tempfile.TemporaryDirectory() as td2:
+            bad_mid = Path(td2) / "bad_mid.cspc"
+            b2 = bytearray(good.read_bytes())
+            # Corrupt frame 0's last byte; frame 1 stays valid.
+            frame0_last = 128 + 2 * 32 + frame_bytes - 1
+            b2[frame0_last] ^= 0x01
+            bad_mid.write_bytes(bytes(b2))
+            with CspcReader(str(bad_mid)) as r:
+                res = r.verify_all()
+                assert res["ok"] is False and res["first_bad_frame"] == 0, res
+                assert res["frames_checked"] == 0 and res["first_bad_code"] == "E_CACHE_CRC", res
 
         # Incomplete header -> refused.
         incomplete = Path(td) / "incomplete.cspc"
@@ -147,7 +177,7 @@ def test_cspc_errors():
             raise AssertionError("tmp accepted")
         except CspcError as exc:
             assert exc.code == "E_CACHE_INCOMPLETE", exc.code
-    print("[PASS] cspc python: random read, missing frame, CRC, incomplete flag, .tmp rejection")
+    print("[PASS] cspc python: random read, missing frame, CRC, incomplete flag, .tmp rejection, verify_all (good + corrupt middle/last frame)")
 
 
 if __name__ == "__main__":

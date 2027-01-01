@@ -379,6 +379,10 @@ class CLOTHSTUDIO_PT_cache(_BasePanel, bpy.types.Panel):
         row = box.row(align=True)
         row.operator("cloth_studio_ai_pro.apply_cache_frame", icon="FILE_REFRESH")
         row.operator("cloth_studio_ai_pro.clear_cache", icon="TRASH")
+        verify_row = box.row(align=True)
+        verify_row.enabled = not bool(getattr(props, "cache_busy", False))
+        verify_row.operator("cloth_studio_ai_pro.verify_cache", text="校验缓存", icon="CHECKMARK")
+        _wrap(box, "校验缓存：逐帧核对帧号、大小与 CRC，只读不删文件；缓存很大时可能短暂停顿。")
         if props.progress_text:
             _wrap(box, props.progress_text, icon="INFO")
         if props.cache_status:
@@ -409,6 +413,21 @@ class CLOTHSTUDIO_PT_diagnostics(_BasePanel, bpy.types.Panel):
             _wrap(box, props.last_error)
         else:
             box.label(text="无")
+        if props.last_warning:
+            warn_box = layout.box()
+            warn_box.label(text="最近告警", icon="INFO")
+            _wrap(warn_box, props.last_warning)
+        box = layout.box()
+        box.label(text="引擎内存（进程 RSS，不含 Blender）", icon="INFO")
+        rss = float(props.diag_engine_rss_mb)
+        peak = float(props.diag_engine_peak_mb)
+        if rss > 0.0:
+            if peak > 0.0:
+                _wrap(box, f"引擎内存：当前 {rss:.1f} MB / 峰值 {peak:.1f} MB（进程 RSS，不含 Blender）")
+            else:
+                _wrap(box, f"引擎内存：当前 {rss:.1f} MB / 峰值 未知（进程 RSS，不含 Blender）")
+        else:
+            _wrap(box, "引擎内存：未知（旧引擎未提供，或进程内存读取失败）")
         box = layout.box()
         box.label(text="日志路径", icon="TEXT")
         if props.log_path:

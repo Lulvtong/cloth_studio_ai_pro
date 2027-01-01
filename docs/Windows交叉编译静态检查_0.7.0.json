@@ -1,0 +1,29 @@
+{
+  "file": "blender_addon/bin/windows-x64/cloth_engine.exe",
+  "size_bytes": 1499136,
+  "sha256": "60f487945e94e9e3477afe0793385b5d8e3974e9259066315b756e81d5451c66",
+  "format": "blender_addon/bin/windows-x64/cloth_engine.exe: PE32+ executable (console) x86-64, for MS Windows",
+  "toolchain": "Zig 0.17.1 c++ -target x86_64-windows-gnu -static -O2 (scripts/build_windows_zig_linux.sh)",
+  "version_strings_0_7_0": true,
+  "dll_imports": [
+    "KERNEL32.dll",
+    "api-ms-win-crt-convert-l1-1-0.dll",
+    "api-ms-win-crt-environment-l1-1-0.dll",
+    "api-ms-win-crt-heap-l1-1-0.dll",
+    "api-ms-win-crt-locale-l1-1-0.dll",
+    "api-ms-win-crt-math-l1-1-0.dll",
+    "api-ms-win-crt-multibyte-l1-1-0.dll",
+    "api-ms-win-crt-private-l1-1-0.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll",
+    "api-ms-win-crt-string-l1-1-0.dll",
+    "api-ms-win-crt-time-l1-1-0.dll"
+  ],
+  "extra_runtime_dlls": [],
+  "psapi_dll_imported": false,
+  "avx_instructions_detected": false,
+  "avx_hits_sample": [],
+  "static_check_ok": true,
+  "runtime_tested_on_windows": false,
+  "note": "PE32+ 静态/导入表检查通过；未在 Windows 实机运行，内存 API 通过 kernel32!GetProcessMemoryInfo 动态解析，不引入 psapi.dll。"
+}

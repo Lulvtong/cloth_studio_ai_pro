@@ -1,5 +1,6 @@
 #include "csp/solver.h"
 
+#include "csp/float_test_gpu.h"
 #include "csp/gpu_backend.h"
 #include "csp/opencl_accel.h"
 
@@ -182,7 +183,6 @@ bool Solver::init(const Scene& scene, const SimConfig& config, std::string& erro
     backend_name_ = "cpu";
     backend_note_.clear();
     if (backend == "opencl" || backend == "auto") {
-        auto accel = std::make_unique<OpenCLAccel>();
         std::vector<GpuEdgeConstraint> gs, gb;
         gs.reserve(stretch_.size());
         gb.reserve(bend_.size());
@@ -195,6 +195,18 @@ bool Solver::init(const Scene& scene, const SimConfig& config, std::string& erro
             const auto& c = bend_[ci];
             gb.push_back({c.a, c.b, static_cast<float>(c.rest),
                           static_cast<float>(bend_compliance_[ci])});
+        }
+        std::unique_ptr<GpuBackend> accel;
+        // Test-only hook used by the M1 runtime fault-injection regression.
+        // It is never enabled by the Blender add-on or normal CLI usage.
+        if (const char* sim = std::getenv("CSP_TEST_GPU_SIM"); sim && std::string(sim) == "1") {
+            auto test_accel = std::make_unique<FloatCpuGpuBackend>();
+            if (const char* spec = std::getenv("CSP_TEST_GPU_FAULT")) {
+                test_accel->configure_fault_from_string(spec);
+            }
+            accel = std::move(test_accel);
+        } else {
+            accel = std::make_unique<OpenCLAccel>();
         }
         std::string gerr;
         int dev_index = -1;
@@ -211,6 +223,42 @@ bool Solver::init(const Scene& scene, const SimConfig& config, std::string& erro
         }
     }
     reset();
+    return true;
+}
+
+bool Solver::init_with_gpu_backend(const Scene& scene, const SimConfig& config,
+                                   std::unique_ptr<GpuBackend> backend, std::string& error) {
+    if (!init(scene, config, error, "cpu")) return false;
+    gpu_.reset();
+    gpu_ready_ = false;
+    backend_name_ = "cpu";
+    backend_note_.clear();
+    if (!backend) {
+        backend_note_ = "null GPU backend";
+        return true;
+    }
+    std::vector<GpuEdgeConstraint> gs, gb;
+    gs.reserve(stretch_.size());
+    gb.reserve(bend_.size());
+    for (size_t ci = 0; ci < stretch_.size(); ++ci) {
+        const auto& c = stretch_[ci];
+        gs.push_back({c.a, c.b, static_cast<float>(c.rest),
+                      static_cast<float>(stretch_compliance_[ci])});
+    }
+    for (size_t ci = 0; ci < bend_.size(); ++ci) {
+        const auto& c = bend_[ci];
+        gb.push_back({c.a, c.b, static_cast<float>(c.rest),
+                      static_cast<float>(bend_compliance_[ci])});
+    }
+    std::string gerr;
+    if (backend->init(scene.vertex_count(), gs, gb, gerr, -1)) {
+        backend_note_ = backend->device_name() + " — " + backend->device_info();
+        backend_name_ = backend->backend_kind();
+        gpu_ = std::move(backend);
+        gpu_ready_ = true;
+    } else {
+        backend_note_ = gerr;
+    }
     return true;
 }
 
@@ -1256,6 +1304,8 @@ bool Solver::run_gpu_step(int substeps, int iterations, int col_iters, double h,
             return false;
         }
         if (!gpu_->reset_lambdas(error)) return false;
+        bool local_pos_prev_synced = false;
+        bool local_vel_synced = false;
         for (int it = 0; it < iterations; ++it) {
             const auto t_c0 = Clock::now();
             if (!gpu_->solve_constraints(static_cast<float>(h), error)) return false;
@@ -1272,7 +1322,17 @@ bool Solver::run_gpu_step(int substeps, int iterations, int col_iters, double h,
             const bool run_colliders = final_iteration;
             if (run_colliders || run_self) {
                 // Bring GPU positions/prev back to the CPU for BVH mesh/self collision.
-                if (!gpu_->download_state(pos3, prev3, vel3, error)) return false;
+                // The optional partial read skips velocity; if the backend does
+                // not implement it (returns false with empty error) use the full read.
+                if (gpu_->download_collision_state(pos3, prev3, error)) {
+                    local_pos_prev_synced = true;
+                    local_vel_synced = false;
+                } else {
+                    if (!error.empty()) return false;
+                    if (!gpu_->download_state(pos3, prev3, vel3, error)) return false;
+                    local_pos_prev_synced = true;
+                    local_vel_synced = true;
+                }
                 from_f3(pos3, pos_);
                 from_f3(prev3, prev_);
                 if (run_colliders) {
@@ -1290,9 +1350,20 @@ bool Solver::run_gpu_step(int substeps, int iterations, int col_iters, double h,
             }
             stats_.collision_ms += ms_between(t_col0, Clock::now());
         }
-        // Download state, run the same velocity/friction update as CPU, then
-        // upload motion for the next substep.
-        if (!gpu_->download_state(pos3, prev3, vel3, error)) return false;
+        // Fetch only velocities after the final collision pass. Positions were
+        // just uploaded and prev was received above; fetching them again was a
+        // redundant full-state roundtrip every substep.
+        if (!local_pos_prev_synced) return false;
+        if (!local_vel_synced) {
+            if (gpu_->download_velocities(vel3, error)) {
+                // vel3 now holds device velocities.
+            } else {
+                if (!error.empty()) return false;
+                if (!gpu_->download_state(pos3, prev3, vel3, error)) return false;
+                from_f3(pos3, pos_);
+                from_f3(prev3, prev_);
+            }
+        }
         from_f3(pos3, pos_);
         from_f3(prev3, prev_);
         from_f3(vel3, vel_);
@@ -1316,9 +1387,16 @@ bool Solver::run_gpu_step(int substeps, int iterations, int col_iters, double h,
             vel_[i] = v;
         }
         if (s + 1 < substeps) {
-            to_f3(pos_, pos3);
+            // Positions were uploaded after the final collision pass; only
+            // velocities changed here, so avoid re-uploading positions.
             to_f3(vel_, vel3);
-            if (!gpu_->upload_motion(pos3, vel3, error)) return false;
+            if (gpu_->upload_velocities(vel3, error)) {
+                // done
+            } else {
+                if (!error.empty()) return false;
+                to_f3(pos_, pos3);
+                if (!gpu_->upload_motion(pos3, vel3, error)) return false;
+            }
         }
     }
     return true;

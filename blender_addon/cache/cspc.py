@@ -170,6 +170,75 @@ class CspcReader:
             arr.byteswap()
         return arr, entry.sim_time
 
+    def verify_all(self, progress=None) -> Dict[str, object]:
+        """Read every frame once and validate frame number, size and CRC32.
+
+        Read-only: never writes the Blender mesh and never deletes the file.
+        Each frame buffer is released before the next frame, so memory use stays
+        bounded by one frame. Returns a summary dict; a corrupt frame is
+        reported (not raised) with its frame number and CRC/code details.
+        """
+        if self._file is None:
+            raise CspcError("E_CACHE_IO", "cache is closed")
+        total = len(self.index)
+        frame_bytes = int(self.header["frame_bytes"])
+        frame_start = int(self.header["frame_start"])
+        result: Dict[str, object] = {
+            "frame_count": total,
+            "frames_checked": 0,
+            "ok": True,
+            "first_bad_frame": None,
+            "first_bad_error": "",
+            "first_bad_code": "",
+            "first_bad_message": "",
+        }
+        fh = self._file
+        for pos, entry in enumerate(self.index):
+            expected_frame = frame_start + pos
+            code = ""
+            message = ""
+            if entry.frame_index != expected_frame:
+                code = "E_CACHE_INVALID"
+                message = (
+                    f"non-sequential frame index in cache: expected {expected_frame}, "
+                    f"got {entry.frame_index}"
+                )
+            elif entry.data_size != frame_bytes:
+                code = "E_CACHE_INVALID"
+                message = f"frame {entry.frame_index} data size mismatch"
+            else:
+                raw = b""
+                try:
+                    fh.seek(entry.data_offset)
+                    raw = fh.read(entry.data_size)
+                except OSError as exc:
+                    code = "E_CACHE_IO"
+                    message = f"cannot read frame {entry.frame_index}: {exc}"
+                if not code:
+                    if len(raw) != entry.data_size:
+                        code = "E_CACHE_IO"
+                        message = f"truncated frame {entry.frame_index}"
+                    else:
+                        actual_crc = zlib.crc32(raw) & 0xFFFFFFFF
+                        if actual_crc != entry.crc32:
+                            code = "E_CACHE_CRC"
+                            message = (
+                                f"CRC mismatch for frame {entry.frame_index}: "
+                                f"expected 0x{entry.crc32:08x}, got 0x{actual_crc:08x}"
+                            )
+                del raw
+            if code:
+                result["ok"] = False
+                result["first_bad_frame"] = entry.frame_index
+                result["first_bad_error"] = f"[{code}] {message}"
+                result["first_bad_code"] = code
+                result["first_bad_message"] = message
+                return result
+            result["frames_checked"] = pos + 1
+            if progress is not None:
+                progress(pos + 1, total)
+        return result
+
     def close(self) -> None:
         fh = self._file
         self._file = None

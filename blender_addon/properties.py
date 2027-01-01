@@ -200,6 +200,12 @@ class ClothStudioProperties(bpy.types.PropertyGroup):
     diag_stretch_count: bpy.props.IntProperty(name="拉伸边约束数", default=0, options={"SKIP_SAVE"})
     diag_stable: bpy.props.BoolProperty(name="数值稳定", default=True, options={"SKIP_SAVE"})
     diag_status: bpy.props.StringProperty(name="诊断摘要", default="尚未运行模拟", options={"SKIP_SAVE"})
+    diag_engine_rss_mb: bpy.props.FloatProperty(
+        name="引擎当前内存 (MB)", default=0.0, min=0.0, options={"SKIP_SAVE"},
+        description="引擎进程当前 RSS（不含 Blender）；0 表示尚未取得或读取失败")
+    diag_engine_peak_mb: bpy.props.FloatProperty(
+        name="引擎峰值内存 (MB)", default=0.0, min=0.0, options={"SKIP_SAVE"},
+        description="引擎进程启动以来的峰值 RSS（不含 Blender）")
     export_dir: bpy.props.StringProperty(
         name="导出目录", default="//csp_export", subtype="DIR_PATH",
         description="导出资产包（版型/缝线/材质 JSON、缓存 OBJ 序列、质检报告）的目录")
@@ -212,6 +218,10 @@ class ClothStudioProperties(bpy.types.PropertyGroup):
     stats_text: bpy.props.StringProperty(name="统计", default="", options={"SKIP_SAVE"})
     progress_text: bpy.props.StringProperty(name="进度", default="", options={"SKIP_SAVE"})
     last_error: bpy.props.StringProperty(name="最近错误", default="", options={"SKIP_SAVE"})
+    last_error_detail: bpy.props.StringProperty(name="最近错误技术详情", default="", options={"SKIP_SAVE"})
+    last_warning: bpy.props.StringProperty(
+        name="最近告警", default="", options={"SKIP_SAVE"},
+        description="引擎推送的非致命告警（例如 OpenCL 运行时失败已自动回退 CPU）")
     log_path: bpy.props.StringProperty(name="日志", default="", options={"SKIP_SAVE"})
 
     # --- Cloth object / generator ---
@@ -339,6 +349,7 @@ class ClothStudioProperties(bpy.types.PropertyGroup):
         default=False,
     )
     cache_status: bpy.props.StringProperty(name="缓存状态", default="", options={"SKIP_SAVE"})
+    cache_busy: bpy.props.BoolProperty(name="缓存校验进行中", default=False, options={"SKIP_SAVE"})
 
 
 CLASSES = (ClothStudioProperties,)

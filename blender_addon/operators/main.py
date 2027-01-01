@@ -13,6 +13,7 @@ from mathutils import Vector
 
 from .. import runtime
 from ..bridge import EngineError
+from ..cache import CspcError
 from ..properties import MATERIAL_PRESETS
 
 
@@ -23,6 +24,7 @@ def _props(context):
 def _report_error(op, props, exc: Exception) -> None:
     text = runtime.format_error(exc)
     props.last_error = text
+    props.last_error_detail = runtime.error_record(exc)["detail"]
     op.report({"ERROR"}, text)
 
 
@@ -124,6 +126,7 @@ def ensure_collision_helpers(context, props):
 
 def _apply_state_text(props, client):
     props.state_text = runtime.STATE_LABELS.get(client.state, client.state)
+    runtime.apply_engine_memory(props, client)
 
 
 def _engine_info_text(props, caps) -> str:
@@ -223,6 +226,7 @@ class CLOTHSTUDIO_OT_engine_disconnect(bpy.types.Operator):
         props.state_text = "未启动"
         props.engine_info = ""
         props.progress_text = ""
+        runtime.reset_engine_memory_props(props)
         self.report({"INFO"}, "引擎已断开")
         return {"FINISHED"}
 
@@ -501,6 +505,56 @@ class CLOTHSTUDIO_OT_apply_cache_frame(bpy.types.Operator):
             return {"CANCELLED"}
         self.report({"INFO"}, props.cache_status)
         return {"FINISHED"}
+
+
+class CLOTHSTUDIO_OT_verify_cache(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.verify_cache"
+    bl_label = "校验缓存"
+    bl_description = "逐帧校验当前 .cspc 缓存的帧号、大小与 CRC32；只读检查，不删除缓存文件"
+
+    def execute(self, context):
+        props = _props(context)
+        if props.cache_busy:
+            self.report({"WARNING"}, "缓存校验正在进行，请等待完成")
+            return {"CANCELLED"}
+        path = bpy.path.abspath(props.cache_path) if props.cache_path else ""
+        if not path:
+            exc = EngineError("E_CACHE_IO", "尚未指定缓存文件路径", "先烘焙生成缓存，或在缓存面板选择已有 .cspc 文件")
+            _report_error(self, props, exc)
+            props.cache_status = "校验失败：未指定缓存文件"
+            return {"CANCELLED"}
+        props.cache_busy = True
+        props.cache_status = "正在校验缓存…"
+        try:
+            result = runtime.verify_cache_file(path)
+            if result.get("ok"):
+                n = int(result.get("frame_count", 0) or 0)
+                props.cache_status = f"缓存完整：{n} 帧校验通过"
+                props.last_error = ""
+                props.last_error_detail = ""
+                self.report({"INFO"}, props.cache_status)
+                return {"FINISHED"}
+            bad_frame = result.get("first_bad_frame")
+            code = str(result.get("first_bad_code") or "E_CACHE_INVALID")
+            message = str(result.get("first_bad_message") or result.get("first_bad_error") or "缓存帧校验失败")
+            if bad_frame is not None:
+                message = f"首个损坏帧 {bad_frame}：{message}"
+            exc = CspcError(code, message)
+            props.last_error = runtime.format_error(exc)
+            props.last_error_detail = runtime.error_record(exc)["detail"]
+            if bad_frame is not None:
+                props.cache_status = f"校验失败：首个损坏帧 {bad_frame}（{code}）"
+            else:
+                props.cache_status = f"校验失败（{code}）"
+            self.report({"ERROR"}, props.cache_status)
+            return {"CANCELLED"}
+        except Exception as exc:
+            _report_error(self, props, exc)
+            record = runtime.error_record(exc)
+            props.cache_status = f"校验失败：{record['summary']}"
+            return {"CANCELLED"}
+        finally:
+            props.cache_busy = False
 
 
 class CLOTHSTUDIO_OT_clear_cache(bpy.types.Operator):
@@ -1291,6 +1345,12 @@ class CLOTHSTUDIO_OT_export_diagnostics(bpy.types.Operator):
             "stats": props.stats_text,
             "progress": props.progress_text,
             "last_error": props.last_error,
+            "last_error_detail": props.last_error_detail if props.last_error else "",
+            "last_warning": props.last_warning,
+            "engine_memory": {
+                "rss_mb": float(props.diag_engine_rss_mb) if props.diag_engine_rss_mb > 0.0 else None,
+                "peak_rss_mb": float(props.diag_engine_peak_mb) if props.diag_engine_peak_mb > 0.0 else None,
+            },
             "cache_path": props.cache_path,
             "cache_status": props.cache_status,
             "material_preset": props.material_preset,
@@ -1473,6 +1533,7 @@ CLASSES = (
     CLOTHSTUDIO_OT_reset,
     CLOTHSTUDIO_OT_bake,
     CLOTHSTUDIO_OT_apply_cache_frame,
+    CLOTHSTUDIO_OT_verify_cache,
     CLOTHSTUDIO_OT_clear_cache,
     CLOTHSTUDIO_OT_create_cloth_collection,
     CLOTHSTUDIO_OT_add_selected_to_cloth_collection,

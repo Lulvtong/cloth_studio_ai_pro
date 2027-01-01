@@ -1,0 +1,108 @@
+{
+  "schema": "csp.garment/v1",
+  "garment_id": "rect_two_piece_demo",
+  "name": "M1 最小样衣：两片矩形+侧缝+固定点",
+  "mode": "pro",
+  "topology_version": 1,
+  "units": {"length": "m", "mass": "kg", "time": "s"},
+  "body": {
+    "body_id": "body_m",
+    "measurements_m": {"height": 1.72, "chest": 0.94, "waist": 0.78},
+    "collider_ref": "avatar_default"
+  },
+  "fabrics": [
+    {
+      "fabric_id": "cotton_01",
+      "name": "M1 测试棉布",
+      "provenance": "estimated",
+      "params": {
+        "density_kg_m2": 0.2,
+        "stretch_compliance": 1e-5,
+        "bend_compliance": 1e-4,
+        "shear_compliance": 5e-5,
+        "friction": 0.6,
+        "thickness_m": 0.001
+      }
+    }
+  ],
+  "pieces": [
+    {
+      "piece_id": "front",
+      "name": "前片",
+      "layer": 1,
+      "fabric_id": "cotton_01",
+      "pattern": {
+        "outline": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]],
+        "seam_allowance_m": 0.01,
+        "notches": [{"id": "n_top", "xy": [0.5, 1.0]}],
+        "grainline": [[0.5, 0.0], [0.5, 1.0]],
+        "internal_lines": [[[0.0, 0.5], [1.0, 0.5]]]
+      },
+      "mesh": {
+        "vertices_rest": [[0.0, 0.0, 1.5], [1.0, 0.0, 1.5], [1.0, 1.0, 1.5], [0.0, 1.0, 1.5]],
+        "triangles": [0, 1, 2, 0, 2, 3],
+        "boundary_loops": [
+          {"loop_id": "hems", "vertex_indices": [0, 1, 2, 3]}
+        ],
+        "uv": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]
+      }
+    },
+    {
+      "piece_id": "back",
+      "name": "后片",
+      "layer": 0,
+      "fabric_id": "cotton_01",
+      "pattern": {
+        "outline": [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]],
+        "seam_allowance_m": 0.01,
+        "notches": [{"id": "n_top", "xy": [0.5, 1.0]}],
+        "grainline": [[0.5, 0.0], [0.5, 1.0]]
+      },
+      "mesh": {
+        "vertices_rest": [[0.0, 0.0, 1.5], [1.0, 0.0, 1.5], [1.0, 1.0, 1.5], [0.0, 1.0, 1.5]],
+        "triangles": [0, 1, 2, 0, 2, 3],
+        "boundary_loops": [
+          {"loop_id": "hems", "vertex_indices": [0, 1, 2, 3]}
+        ]
+      }
+    }
+  ],
+  "seams": [
+    {
+      "seam_id": "side_seam_demo",
+      "type": "multi_segment",
+      "segments": 4,
+      "stiffness": 0.9,
+      "compliance": 1e-6,
+      "rest_length_m": 4.0,
+      "notch_pairs": [["n_top", "n_top"]],
+      "side_a": {"piece_id": "front", "loop_id": "hems", "param_range": [0.0, 1.0]},
+      "side_b": {"piece_id": "back", "loop_id": "hems", "param_range": [0.0, 1.0]}
+    }
+  ],
+  "pins": [
+    {
+      "pin_id": "pin_top_front",
+      "piece_id": "front",
+      "mode": "fixed",
+      "vertex_indices": [2, 3]
+    }
+  ],
+  "trims": [
+    {"trim_id": "thread_01", "type": "stitch"}
+  ],
+  "simulation": {
+    "backend": "auto",
+    "dt": 0.016666666666666666,
+    "substeps": 4,
+    "iterations": 8,
+    "gravity": [0.0, 0.0, -9.81],
+    "damping": 0.01,
+    "self_collision": false,
+    "self_thickness_m": 0.002,
+    "collision_iterations": 1,
+    "collision_thickness_m": 0.002,
+    "rollback_on_unstable": true,
+    "output": {"positions": true, "normals": true, "velocities": false, "collision_flags": false}
+  }
+}

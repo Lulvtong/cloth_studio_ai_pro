@@ -1,0 +1,25 @@
+{
+  "tool": "tools/opencl_semantic_compare.py",
+  "engine": "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/engine/build-linux/bin/cloth_engine",
+  "steps": 30,
+  "substeps": 4,
+  "iterations": 8,
+  "threshold_m": 0.05,
+  "device_index": null,
+  "status": "skipped",
+  "reason": "no OpenCL device/runtime found (--probe-gpu exit 3); real OpenCL vs CPU semantic comparison skipped; FloatCpuGpuBackend test harness is NOT a substitute for real OpenCL",
+  "probe": {
+    "cuda_compiled": false,
+    "available": false,
+    "error": "CUDA backend not compiled (build with -DCSP_WITH_CUDA=ON on a machine with CUDA Toolkit); no OpenCL platform found (OpenCL runtime not installed or no driver ICD)",
+    "devices": []
+  },
+  "results": {
+    "cpu": {
+      "status": "not_run"
+    },
+    "opencl": {
+      "status": "not_run"
+    }
+  }
+}

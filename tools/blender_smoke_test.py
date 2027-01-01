@@ -202,6 +202,16 @@ def main():
         RESULTS["capabilities"] = client.capabilities
         record("B2_handshake", True, props.engine_info)
 
+        # v0.7.0 engine memory observation (STATE/CAPABILITIES/FRAME_RESULT).
+        caps_mem = client.capabilities.get("engine_memory")
+        require(isinstance(caps_mem, dict), f"capabilities missing engine_memory: {client.capabilities}")
+        caps_rss = caps_mem.get("rss_mb")
+        caps_peak = caps_mem.get("peak_rss_mb")
+        require(isinstance(caps_rss, (int, float)) and caps_rss > 0.0, f"bad rss_mb: {caps_mem}")
+        require(isinstance(caps_peak, (int, float)) and caps_peak >= caps_rss - 1e-6, f"bad peak_rss_mb: {caps_mem}")
+        RESULTS["engine_memory_caps"] = caps_mem
+        record("v070_engine_memory_caps", True, f"rss={caps_rss} MB, peak={caps_peak} MB")
+
         # B4 scene submit + config apply
         props.frame_end_bake = 10
         props.cache_path = str(tmpdir / "smoke_cache.cspc")
@@ -232,6 +242,36 @@ def main():
         RESULTS["preview"] = wait_info
         RESULTS["drop"] = {"front_z_initial": front_z_init, "front_z_after": front_z_mid}
         record("B5_B6_live_preview", True, f"{wait_info}, front_z {front_z_init:.3f}->{front_z_mid:.3f}")
+
+        # v0.7.0 runtime memory reaches props + FRAME_RESULT stats.
+        runtime._timer_tick()
+        require(props.diag_engine_rss_mb > 0.0, f"diag_engine_rss_mb={props.diag_engine_rss_mb}")
+        require(props.diag_engine_peak_mb >= props.diag_engine_rss_mb - 1e-6,
+                f"peak={props.diag_engine_peak_mb} < rss={props.diag_engine_rss_mb}")
+        latest_packet = client.latest_frame()
+        frame_mem = (latest_packet.stats or {}).get("engine_memory") if latest_packet is not None else None
+        require(isinstance(frame_mem, dict), f"FRAME_RESULT stats missing engine_memory: {latest_packet}")
+        RESULTS["engine_memory_runtime"] = {
+            "rss_mb": props.diag_engine_rss_mb,
+            "peak_rss_mb": props.diag_engine_peak_mb,
+            "frame_stat": frame_mem,
+        }
+        record("v070_engine_memory_runtime", True,
+               f"panel rss={props.diag_engine_rss_mb:.1f} MB, peak={props.diag_engine_peak_mb:.1f} MB")
+
+        # M1: engine WARNING messages drain into props.last_warning (runtime wiring).
+        require(hasattr(props, "last_warning"), "props missing last_warning")
+        class _WarnProps:
+            last_warning = ""
+        class _WarnClient:
+            def take_warnings(self):
+                return ["示例告警：OpenCL 运行时失败，已回退 CPU"]
+        warn_props = _WarnProps()
+        drained = runtime.apply_client_warnings(warn_props, _WarnClient())
+        require(len(drained) == 1 and "回退 CPU" in warn_props.last_warning,
+                f"warning wiring failed: drained={drained}, last_warning={warn_props.last_warning!r}")
+        RESULTS["warning_wiring"] = warn_props.last_warning
+        record("M1_runtime_warning_wiring", True, warn_props.last_warning)
 
         # pause / step / resume / stop
         r = bpy.ops.cloth_studio_ai_pro.pause()
@@ -310,6 +350,76 @@ def main():
             reader.close()
         RESULTS["cache"] = cache_info
         record("B7_bake_cache", True, cache_info)
+
+        # v0.7.0 deep cache verification + Chinese error hint (before playback).
+        bake_status = props.cache_status
+        props.cache_path = cache_path
+        r = bpy.ops.cloth_studio_ai_pro.verify_cache()
+        require("FINISHED" in r, f"verify_cache(valid) failed: {props.last_error}")
+        require("缓存完整：10 帧校验通过" in props.cache_status, f"cache_status: {props.cache_status}")
+        require(props.last_error == "", f"valid cache left an error: {props.last_error}")
+        corrupt_path = tmpdir / "smoke_corrupt.cspc"
+        corrupt_bytes = bytearray(Path(cache_path).read_bytes())
+        corrupt_bytes[-1] ^= 0xFF
+        corrupt_path.write_bytes(bytes(corrupt_bytes))
+        props.cache_path = str(corrupt_path)
+        corrupt_raised = ""
+        try:
+            r = bpy.ops.cloth_studio_ai_pro.verify_cache()
+            require("CANCELLED" in r, f"verify_cache(corrupt) unexpectedly finished: {r}")
+        except RuntimeError as exc:
+            # Blender turns self.report({'ERROR'}, ...) into RuntimeError for Python callers.
+            corrupt_raised = str(exc)
+        require(corrupt_raised and "校验失败" in corrupt_raised, f"unexpected corrupt result: {corrupt_raised}")
+        require("首个损坏帧 10" in props.cache_status, f"corrupt cache_status: {props.cache_status}")
+        require("E_CACHE_CRC" in props.last_error and "E_CACHE_CRC" in props.last_error_detail,
+                f"missing raw error code: {props.last_error} / {props.last_error_detail}")
+        require("处理：" in props.last_error and "详情：" in props.last_error,
+                f"error hint not humanized: {props.last_error}")
+        require(corrupt_path.exists() and Path(cache_path).exists(), "verify_cache must not delete cache files")
+        RESULTS["verify_cache"] = {
+            "valid_status": "缓存完整：10 帧校验通过",
+            "corrupt_status": props.cache_status,
+            "corrupt_error": props.last_error,
+            "corrupt_detail": props.last_error_detail,
+        }
+        record("v070_verify_cache", True,
+               f"valid=10 frames, corrupt frame 10 caught with humanized hint + raw code")
+        props.cache_path = cache_path
+        props.cache_status = bake_status
+        props.last_error = ""
+        props.last_error_detail = ""
+
+        # v0.7.0: real engine rejection (self-collision thickness 0) is converted
+        # to a Chinese hint with the raw code/message/suggestion preserved.
+        scene_payload, _, _, _, bad_cfg = runtime.build_scene_data(bpy.context, props)
+        bad_cfg = json.loads(json.dumps(bad_cfg))
+        bad_cfg["collision"]["self_collision"] = True
+        bad_cfg["collision"]["self_thickness_m"] = 0.0
+        zero_detail = ""
+        try:
+            client.set_simulation(scene_payload["scene_id"], bad_cfg)
+            raise AssertionError("engine accepted self_thickness_m=0")
+        except bridge.EngineError as exc:
+            require(exc.code == "E_INVALID_CONFIG" and "self_thickness" in exc.message,
+                    f"unexpected engine error: {exc}")
+            zero_detail = runtime.error_record(exc)["detail"]
+            props.last_error = runtime.format_error(exc)
+            props.last_error_detail = zero_detail
+        require("自碰撞厚度" in props.last_error and "处理：" in props.last_error and "详情：" in props.last_error,
+                f"self-collision error not humanized: {props.last_error}")
+        require("E_INVALID_CONFIG" in zero_detail and "self_thickness_m" in zero_detail,
+                f"raw self-collision error missing: {zero_detail}")
+        RESULTS["error_hint_self_collision"] = {
+            "display": props.last_error,
+            "detail": props.last_error_detail,
+        }
+        record("v070_error_hint_self_collision", True,
+               "self_thickness=0 -> E_INVALID_CONFIG humanized + raw detail preserved")
+        # Invalid config must leave the engine usable: restore the valid scene/config.
+        runtime.prepare_scene(bpy.context, props, client)
+        props.last_error = ""
+        props.last_error_detail = ""
 
         # B8 cache playback + offline playback (after disconnecting engine)
         props.use_cache_playback = True

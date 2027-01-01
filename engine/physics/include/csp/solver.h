@@ -61,6 +61,11 @@ public:
     // backend: "cpu", "opencl" or "auto" (OpenCL when a GPU device is usable).
     bool init(const Scene& scene, const SimConfig& config, std::string& error,
               const std::string& backend = "cpu");
+    // Test/diagnostic hook: run the normal setup with the CPU backend, then
+    // attach an externally constructed GPU backend (used by runtime fault
+    // injection and float32 reference tests). Production code uses init().
+    bool init_with_gpu_backend(const Scene& scene, const SimConfig& config,
+                               std::unique_ptr<GpuBackend> backend, std::string& error);
     bool update_mesh_collider(const std::string& id, const std::vector<float>& positions,
                               const std::vector<uint32_t>& triangles, std::string& error);
     bool update_mesh_collider_transform(const std::string& id, const double* matrix16, std::string& error);

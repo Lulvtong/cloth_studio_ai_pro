@@ -52,9 +52,17 @@ def main() -> int:
 
     client = EngineClient(engine, log_dir=log_dir, blender_version="5.2.0-test")
     caps = client.launch(timeout=15)
-    assert caps["engine_version"] == "0.6.3", caps
+    assert caps["engine_version"] == "0.8.0", caps
     assert "cpu" in caps["backends"], caps
-    print("[PASS] handshake:", caps["engine_version"], caps["platform"], caps["backends"])
+    mem = caps.get("engine_memory")
+    assert isinstance(mem, dict) and "rss_mb" in mem and "peak_rss_mb" in mem, caps
+    if sys.platform.startswith(("linux", "win")):
+        assert isinstance(mem["rss_mb"], (int, float)) and mem["rss_mb"] > 0.0, mem
+        assert isinstance(mem["peak_rss_mb"], (int, float)), mem
+        assert mem["peak_rss_mb"] >= mem["rss_mb"] - 1e-6, mem
+    assert isinstance(client.engine_memory, dict), client.engine_memory
+    print("[PASS] handshake:", caps["engine_version"], caps["platform"], caps["backends"],
+          f"rss={mem.get('rss_mb')}MB peak={mem.get('peak_rss_mb')}MB")
 
     scene = client.create_scene(
         "e2e_cloth",
@@ -100,6 +108,11 @@ def main() -> int:
     assert packet is not None, "no frame received"
     assert packet.vertex_count == 121 and len(packet.positions) == 363
     assert all(abs(v) < 1e6 for v in packet.positions)
+    frame_mem = packet.stats.get("engine_memory")
+    assert isinstance(frame_mem, dict) and "rss_mb" in frame_mem and "peak_rss_mb" in frame_mem, packet.stats
+    for key in ("rss_mb", "peak_rss_mb"):
+        val = frame_mem.get(key)
+        assert val is None or (isinstance(val, (int, float)) and val >= 0.0), frame_mem
     top_y = packet.positions[((11 - 1) * 11 + 5) * 3 + 1]
     bottom_y = packet.positions[5 * 3 + 1]
     print(f"[PASS] frame_result: frame={packet.frame_index} top_y={top_y:.4f} bottom_y={bottom_y:.4f}")

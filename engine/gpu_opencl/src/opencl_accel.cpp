@@ -730,6 +730,48 @@ bool OpenCLAccel::upload_positions(const std::vector<float>& pos3, std::string& 
     return true;
 }
 
+bool OpenCLAccel::download_collision_state(std::vector<float>& pos3, std::vector<float>& prev3,
+                                           std::string& error) {
+    if (!ready_ || !impl_) { error = "OpenCL accelerator not initialized"; return false; }
+    auto& im = *impl_;
+    const size_t n = vertex_count_;
+    im.tmp4_a.resize(n * 4);
+    im.tmp4_b.resize(n * 4);
+    auto read = [&](cl_mem m, std::vector<float>& dst, const char* what) -> bool {
+        cl_int rc = im.api.EnqueueReadBuffer(im.queue, m, CL_TRUE, 0, n * 4 * sizeof(float), dst.data(), 0, nullptr, nullptr);
+        if (rc != CL_SUCCESS) { error = im.err_text(what, rc); return false; }
+        return true;
+    };
+    // Collision and pin handling only consume positions and previous positions.
+    // Velocities are fetched separately after the final iteration.
+    if (!read(im.pos, im.tmp4_a, "read pos") || !read(im.prev, im.tmp4_b, "read prev")) return false;
+    unpack4(im.tmp4_a, pos3);
+    unpack4(im.tmp4_b, prev3);
+    return true;
+}
+
+bool OpenCLAccel::download_velocities(std::vector<float>& vel3, std::string& error) {
+    if (!ready_ || !impl_) { error = "OpenCL accelerator not initialized"; return false; }
+    auto& im = *impl_;
+    im.tmp4_c.resize(static_cast<size_t>(vertex_count_) * 4);
+    cl_int rc = im.api.EnqueueReadBuffer(im.queue, im.vel, CL_TRUE, 0, im.tmp4_c.size() * sizeof(float),
+                                         im.tmp4_c.data(), 0, nullptr, nullptr);
+    if (rc != CL_SUCCESS) { error = im.err_text("read vel", rc); return false; }
+    unpack4(im.tmp4_c, vel3);
+    return true;
+}
+
+bool OpenCLAccel::upload_velocities(const std::vector<float>& vel3, std::string& error) {
+    if (!ready_ || !impl_) { error = "OpenCL accelerator not initialized"; return false; }
+    if (vel3.size() != static_cast<size_t>(vertex_count_) * 3) { error = "upload_velocities size mismatch"; return false; }
+    auto& im = *impl_;
+    pack4(vel3, im.tmp4_c);
+    cl_int rc = im.api.EnqueueWriteBuffer(im.queue, im.vel, CL_TRUE, 0, im.tmp4_c.size() * sizeof(float),
+                                          im.tmp4_c.data(), 0, nullptr, nullptr);
+    if (rc != CL_SUCCESS) { error = im.err_text("write vel", rc); return false; }
+    return true;
+}
+
 bool OpenCLAccel::upload_motion(const std::vector<float>& pos3, const std::vector<float>& vel3,
                                 std::string& error) {
     if (!upload_positions(pos3, error)) return false;

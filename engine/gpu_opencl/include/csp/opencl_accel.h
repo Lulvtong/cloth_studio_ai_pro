@@ -59,6 +59,11 @@ public:
     bool upload_positions(const std::vector<float>& pos3, std::string& error);
     bool upload_motion(const std::vector<float>& pos3, const std::vector<float>& vel3,
                        std::string& error);
+    // Partial-transfer fast paths: skip pos/prev or vel when only one side changed.
+    bool download_collision_state(std::vector<float>& pos3, std::vector<float>& prev3,
+                                  std::string& error) override;
+    bool download_velocities(std::vector<float>& vel3, std::string& error) override;
+    bool upload_velocities(const std::vector<float>& vel3, std::string& error) override;
 
 private:
     struct Impl;

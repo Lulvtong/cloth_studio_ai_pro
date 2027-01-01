@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import sys
 import tempfile
@@ -15,6 +16,7 @@ import bpy
 
 from .bridge import EngineClient, EngineError, FramePacket
 from .cache import CspcError, CspcReader
+from .errors import humanize_error
 
 active_client: Optional[EngineClient] = None
 last_applied_frame_version: int = 0
@@ -105,15 +107,56 @@ def default_log_dir() -> str:
     return str(Path(tempfile.gettempdir()) / "cloth_studio_ai_pro" / "logs")
 
 
-def format_error(exc: Exception) -> str:
+def error_record(exc: Exception) -> Dict[str, str]:
+    """Return {summary, action, detail} for any exception (raw detail retained)."""
     if isinstance(exc, EngineError):
-        text = f"[{exc.code}] {exc.message}"
-        if exc.suggestion:
-            text += f" | 建议: {exc.suggestion}"
-        return text
+        return humanize_error(exc.code, exc.message, exc.suggestion)
     if isinstance(exc, CspcError):
-        return f"[{exc.code}] {exc.message}"
-    return f"{type(exc).__name__}: {exc}"
+        return humanize_error(exc.code, exc.message)
+    raw = f"{type(exc).__name__}: {exc}"
+    record = humanize_error("", raw)
+    record["detail"] = raw
+    return record
+
+
+def format_error(exc: Exception) -> str:
+    """Chinese human-readable message + action + original technical detail."""
+    record = error_record(exc)
+    return f"{record['summary']}\n处理：{record['action']}\n详情：{record['detail']}"
+
+
+def _memory_number(value) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0.0
+    val = float(value)
+    if not math.isfinite(val) or val < 0.0:
+        return 0.0
+    return val
+
+
+def apply_engine_memory(props, client_or_memory) -> None:
+    """Update Diagnostics memory fields from client.engine_memory or a payload."""
+    memory = getattr(client_or_memory, "engine_memory", client_or_memory)
+    if not isinstance(memory, dict):
+        return
+    props.diag_engine_rss_mb = _memory_number(memory.get("rss_mb"))
+    props.diag_engine_peak_mb = _memory_number(memory.get("peak_rss_mb"))
+
+
+def apply_client_warnings(props, client) -> list:
+    """Drain queued engine WARNING messages into the user-visible property."""
+    try:
+        items = client.take_warnings()
+    except Exception:
+        return []
+    if items:
+        props.last_warning = "；".join(str(item) for item in items)
+    return items
+
+
+def reset_engine_memory_props(props) -> None:
+    props.diag_engine_rss_mb = 0.0
+    props.diag_engine_peak_mb = 0.0
 
 
 def get_client() -> Optional[EngineClient]:
@@ -157,6 +200,7 @@ def ensure_client(context, props) -> EngineClient:
     client.launch(timeout=20.0)
     active_client = client
     last_applied_frame_version = 0
+    props.last_warning = ""
     props.log_path = default_log_dir()
     ensure_timer()
     return client
@@ -303,14 +347,16 @@ def _timer_tick():
         return None
     try:
         props.state_text = STATE_LABELS.get(client.state, client.state)
+        apply_engine_memory(props, client)
+        apply_client_warnings(props, client)
         if client.last_error:
-            props.last_error = format_error(
-                EngineError(
-                    str(client.last_error.get("code", "E_INTERNAL")),
-                    str(client.last_error.get("message", "")),
-                    str(client.last_error.get("suggestion", "")),
-                )
+            err_exc = EngineError(
+                str(client.last_error.get("code", "E_INTERNAL")),
+                str(client.last_error.get("message", "")),
+                str(client.last_error.get("suggestion", "")),
             )
+            props.last_error = format_error(err_exc)
+            props.last_error_detail = error_record(err_exc)["detail"]
         progress = client.last_progress
         if progress:
             phase = progress.get("phase", "")
@@ -329,13 +375,16 @@ def _timer_tick():
                 props.last_error = ""
         except Exception as part_exc:
             props.last_error = f"布料集合自动更新失败: {format_error(part_exc)}"
+            props.last_error_detail = error_record(part_exc)["detail"]
         sync_err = _take_sync_error()
         if sync_err:
             props.last_error = sync_err
+            props.last_error_detail = sync_err
         try:
             sync_moving_colliders(bpy.context, props, client)
         except Exception as sync_exc:
             props.last_error = f"移动碰撞体同步失败: {format_error(sync_exc)}"
+            props.last_error_detail = error_record(sync_exc)["detail"]
         version, packet = client.frame_snapshot()
         # While timeline cache playback is enabled, the frame_change handler owns
         # the mesh; applying a live preview packet here would fight the cache.
@@ -393,7 +442,8 @@ def _timer_tick():
                 except Exception:
                     pass
     except Exception as exc:  # timer must never raise into Blender
-        props.last_error = f"预览更新失败: {exc}"
+        props.last_error = f"预览更新失败: {format_error(exc)}"
+        props.last_error_detail = f"{type(exc).__name__}: {exc}"
     return _TIMER_INTERVAL if client.connected else None
 
 
@@ -1246,6 +1296,15 @@ def get_cache_reader(path: str) -> CspcReader:
     _cache_reader = CspcReader(path)
     _cache_reader_path = path
     return _cache_reader
+
+
+def verify_cache_file(path: str, progress=None) -> Dict[str, Any]:
+    """Open a fresh read-only reader and deep-verify every frame (never deletes)."""
+    reader = CspcReader(path)
+    try:
+        return reader.verify_all(progress=progress)
+    finally:
+        reader.close()
 
 
 def close_cache_reader() -> None:

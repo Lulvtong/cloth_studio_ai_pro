@@ -29,6 +29,10 @@ PY_TESTS = [
     "test_shear_diagnostics.py",
     "test_anisotropy.py",
     "test_diagnostics_exact.py",
+    "test_error_hints.py",
+    "test_garment_schema.py",
+    "test_dxf_cdt_spike.py",
+    "test_runtime_fallback_warning.py",
 ]
 
 
@@ -71,7 +75,8 @@ def main() -> int:
         blender = Path("/home/user/.cache/csp_test/blender-5.2.6-linux-x64/blender")
         if blender.is_file():
             env = dict(**__import__("os").environ)
-            env["BLENDER_USER_RESOURCES"] = "/home/user/.cache/csp_test/blender_user_v020"
+            env["BLENDER_USER_RESOURCES"] = env.get(
+                "CSP_BLENDER_USER_RESOURCES", "/tmp/csp_regression_blender_profile_0.8.0")
             cmd = [str(blender), "--background", "--python", str(ROOT / "tools" / "blender_smoke_test.py"),
                    "--", "--mode", "source", "--out", "/tmp/csp_regression_smoke.json"]
             t0 = time.perf_counter()

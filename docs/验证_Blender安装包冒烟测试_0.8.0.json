@@ -1,0 +1,176 @@
+{
+  "steps": {
+    "B1_Blender_mesh_generation": {
+      "ok": true,
+      "detail": "256 verts, pins=[0, 1, 2]..."
+    },
+    "engine_path": {
+      "ok": true,
+      "detail": "/tmp/csp_installed_profile_0.8.0/extensions/user_default/cloth_studio_ai_pro/bin/linux-x64/cloth_engine"
+    },
+    "B2_handshake": {
+      "ok": true,
+      "detail": "引擎 0.8.0 | 协议 1.0 | 平台 linux-x64 | 请求 auto / 实际 cpu | 可用 cpu | 设备: 无 GPU 设备"
+    },
+    "v070_engine_memory_caps": {
+      "ok": true,
+      "detail": "rss=4.25 MB, peak=4.25 MB"
+    },
+    "B4_scene_submit": {
+      "ok": true,
+      "detail": "state=READY, 256 顶点 / 450 三角面 | 布料 1 件 | 固定点 16 | 缝线 0 | 剪切 225 | 碰撞体 1 | 网格碰撞体 0 (0 三角面) | 自碰撞 开"
+    },
+    "B5_B6_live_preview": {
+      "ok": true,
+      "detail": "{'elapsed_s': 0.030561470000066038, 'frames_applied': 19, 'latest_frame_index': 17, 'step_ms': 0.732746}, front_z 1.200->0.801"
+    },
+    "v070_engine_memory_runtime": {
+      "ok": true,
+      "detail": "panel rss=4.2 MB, peak=4.2 MB"
+    },
+    "M1_runtime_warning_wiring": {
+      "ok": true,
+      "detail": "示例告警：OpenCL 运行时失败，已回退 CPU"
+    },
+    "B6_pause_step_resume_stop": {
+      "ok": true,
+      "detail": "PAUSED -> step -> RESUME -> STOPPED (frame 19)"
+    },
+    "B9_reset_initial": {
+      "ok": true,
+      "detail": "mesh max delta=0, state=READY"
+    },
+    "B9_reset_restart": {
+      "ok": true,
+      "detail": "restart+reset max delta=0"
+    },
+    "B7_bake_cache": {
+      "ok": true,
+      "detail": "{'path': '/tmp/csp_smoke_a1onys3d/smoke_cache.cspc', 'bytes': 31168, 'frame_range': [1, 10], 'frame_count': 10, 'max_delta_f1_f10': 0.13969886302947998, 'particle_sha': '3528ae3c6f3415ae'}"
+    },
+    "v070_verify_cache": {
+      "ok": true,
+      "detail": "valid=10 frames, corrupt frame 10 caught with humanized hint + raw code"
+    },
+    "v070_error_hint_self_collision": {
+      "ok": true,
+      "detail": "self_thickness=0 -> E_INVALID_CONFIG humanized + raw detail preserved"
+    },
+    "B8_playback_offline": {
+      "ok": true,
+      "detail": "{'f1_to_f10_delta': 0.13969886302947998, 'expected_cache_delta': 0.13969886302947998, 'f1_to_f5_offline_delta': 0.035138845443725586, 'status_offline': '已读取缓存帧 5 (t=0.0833s)'}"
+    },
+    "B8_render_cycles_cpu": {
+      "ok": true,
+      "detail": "{'engine': 'CYCLES', 'path': '/tmp/csp_smoke_a1onys3d/cycles_frame10.png', 'bytes': 93791, 'render_s': 0.36952678699981334, 'pixel_spread': 0.8352941870689392}"
+    }
+  },
+  "errors": [],
+  "blender_version": "5.2.6 LTS",
+  "mode": "installed",
+  "tmpdir": "/tmp/csp_smoke_a1onys3d",
+  "addon_name": "bl_ext.user_default.cloth_studio_ai_pro",
+  "engine_path": "/tmp/csp_installed_profile_0.8.0/extensions/user_default/cloth_studio_ai_pro/bin/linux-x64/cloth_engine",
+  "engine_info": "引擎 0.8.0 | 协议 1.0 | 平台 linux-x64 | 请求 auto / 实际 cpu | 可用 cpu | 设备: 无 GPU 设备",
+  "capabilities": {
+    "active_backend": "cpu",
+    "backends": [
+      "cpu"
+    ],
+    "build": {
+      "cuda_enabled": false,
+      "cuda_toolkit": "none",
+      "git": "dev",
+      "platform": "linux-x64"
+    },
+    "devices": [],
+    "engine_memory": {
+      "peak_rss_mb": 4.25,
+      "rss_mb": 4.25
+    },
+    "engine_version": "0.8.0",
+    "features": [
+      "xpbd.distance",
+      "xpbd.bending",
+      "pins",
+      "collision.sphere",
+      "collision.plane",
+      "collision.mesh",
+      "collision.self",
+      "interaction.grab",
+      "cache.cspc.v1"
+    ],
+    "platform": "linux-x64",
+    "warnings": [
+      "CUDA backend not compiled (build with -DCSP_WITH_CUDA=ON on a machine with CUDA Toolkit); no OpenCL platform found (OpenCL runtime not installed or no driver ICD)"
+    ]
+  },
+  "engine_memory_caps": {
+    "peak_rss_mb": 4.25,
+    "rss_mb": 4.25
+  },
+  "scene_info": "256 顶点 / 450 三角面 | 布料 1 件 | 固定点 16 | 缝线 0 | 剪切 225 | 碰撞体 1 | 网格碰撞体 0 (0 三角面) | 自碰撞 开",
+  "preview": {
+    "elapsed_s": 0.030561470000066038,
+    "frames_applied": 19,
+    "latest_frame_index": 17,
+    "step_ms": 0.732746
+  },
+  "drop": {
+    "front_z_initial": 1.2000000476837158,
+    "front_z_after": 0.8008350133895874
+  },
+  "engine_memory_runtime": {
+    "rss_mb": 4.25,
+    "peak_rss_mb": 4.25,
+    "frame_stat": {
+      "peak_rss_mb": 4.25,
+      "rss_mb": 4.25
+    }
+  },
+  "warning_wiring": "示例告警：OpenCL 运行时失败，已回退 CPU",
+  "reset": {
+    "max_delta_to_initial": 0.0,
+    "state": "READY",
+    "stats": "已恢复初始状态：1 件布料回到最开始的样子（帧 0）",
+    "second_restart_and_reset_delta": 0.0
+  },
+  "cache": {
+    "path": "/tmp/csp_smoke_a1onys3d/smoke_cache.cspc",
+    "bytes": 31168,
+    "frame_range": [
+      1,
+      10
+    ],
+    "frame_count": 10,
+    "max_delta_f1_f10": 0.13969886302947998,
+    "particle_sha": "3528ae3c6f3415ae"
+  },
+  "verify_cache": {
+    "valid_status": "缓存完整：10 帧校验通过",
+    "corrupt_status": "校验失败：首个损坏帧 10（E_CACHE_CRC）",
+    "corrupt_error": "缓存文件的某一帧校验失败，帧数据已损坏。\n处理：重新烘焙覆盖缓存；在重新烘焙前不要继续回放这份损坏的缓存。\n详情：[E_CACHE_CRC] 首个损坏帧 10：CRC mismatch for frame 10: expected 0x76bf237a, got 0x5bbdccf7",
+    "corrupt_detail": "[E_CACHE_CRC] 首个损坏帧 10：CRC mismatch for frame 10: expected 0x76bf237a, got 0x5bbdccf7"
+  },
+  "error_hint_self_collision": {
+    "display": "开启自碰撞时，自碰撞厚度必须大于 0。\n处理：在 4 · Collision 碰撞面板把“自碰撞厚度”设为大于 0（例如 0.004 m），再重新提交场景。\n详情：[E_INVALID_CONFIG] self_collision requires self_thickness_m > 0 | 建议: set a positive self collision thickness",
+    "detail": "[E_INVALID_CONFIG] self_collision requires self_thickness_m > 0 | 建议: set a positive self collision thickness"
+  },
+  "playback": {
+    "f1_to_f10_delta": 0.13969886302947998,
+    "expected_cache_delta": 0.13969886302947998,
+    "f1_to_f5_offline_delta": 0.035138845443725586,
+    "status_offline": "已读取缓存帧 5 (t=0.0833s)"
+  },
+  "render_cycles": {
+    "engine": "CYCLES",
+    "path": "/tmp/csp_smoke_a1onys3d/cycles_frame10.png",
+    "bytes": 93791,
+    "render_s": 0.36952678699981334,
+    "pixel_spread": 0.8352941870689392
+  },
+  "render_eevee": {
+    "skipped": true
+  },
+  "ok": true
+}

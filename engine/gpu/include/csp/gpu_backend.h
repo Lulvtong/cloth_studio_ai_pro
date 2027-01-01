@@ -47,6 +47,28 @@ public:
     virtual bool upload_positions(const std::vector<float>& pos3, std::string& error) = 0;
     virtual bool upload_motion(const std::vector<float>& pos3, const std::vector<float>& vel3,
                                std::string& error) = 0;
+
+    // Optional partial-transfer fast paths. They avoid downloading/uploading
+    // buffers that are unchanged between the solver's collision pass and the
+    // next substep. Returning false means "not implemented", and Solver falls
+    // back to the full download_state / upload_motion calls above.
+    virtual bool download_collision_state(std::vector<float>& pos3, std::vector<float>& prev3,
+                                          std::string& error) {
+        (void)pos3;
+        (void)prev3;
+        error.clear();
+        return false;
+    }
+    virtual bool download_velocities(std::vector<float>& vel3, std::string& error) {
+        (void)vel3;
+        error.clear();
+        return false;
+    }
+    virtual bool upload_velocities(const std::vector<float>& vel3, std::string& error) {
+        (void)vel3;
+        error.clear();
+        return false;
+    }
 };
 
 }  // namespace csp

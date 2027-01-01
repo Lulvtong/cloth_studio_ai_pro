@@ -5,7 +5,7 @@
 
 namespace csp {
 
-inline constexpr const char* kEngineVersion = "0.6.3";
+inline constexpr const char* kEngineVersion = "0.8.0";
 inline constexpr uint16_t kProtocolMajor = 1;
 inline constexpr uint16_t kProtocolMinor = 0;
 inline constexpr const char* kProtocolVersionString = "1.0";

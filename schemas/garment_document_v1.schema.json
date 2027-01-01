@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cloth-studio-ai-pro.invalid/schemas/garment_document_v1.schema.json",
+  "title": "Cloth Studio AI Pro GarmentDocument v1 (M1 frozen minimal contract)",
+  "description": "Minimal interoperable garment document for the M1 pipeline. JSON Schema covers structural/type/range constraints; geometric constraints (CCW outline, CW holes, self-intersection, loop lengths, cross-reference integrity) are enforced by the C++ validator cloth_engine --validate-garment. Unknown fields are allowed for forward compatibility. Lengths are meters, document is Z-up.",
+  "type": "object",
+  "required": ["schema", "garment_id", "name", "mode", "topology_version", "units", "body", "fabrics", "pieces", "simulation"],
+  "properties": {
+    "schema": {"const": "csp.garment/v1"},
+    "garment_id": {"type": "string", "minLength": 1},
+    "name": {"type": "string", "minLength": 1},
+    "mode": {"type": "string", "enum": ["pro", "quick"]},
+    "topology_version": {"type": "integer", "minimum": 0},
+    "units": {
+      "type": "object",
+      "required": ["length", "mass", "time"],
+      "properties": {
+        "length": {"const": "m"},
+        "mass": {"const": "kg"},
+        "time": {"const": "s"}
+      },
+      "additionalProperties": true
+    },
+    "body": {
+      "type": "object",
+      "required": ["body_id"],
+      "properties": {
+        "body_id": {"type": "string", "minLength": 1},
+        "measurements_m": {
+          "type": "object",
+          "additionalProperties": {"type": "number", "exclusiveMinimum": 0}
+        },
+        "collider_ref": {"type": "string"}
+      },
+      "additionalProperties": true
+    },
+    "fabrics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/fabric"}
+    },
+    "pieces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/piece"}
+    },
+    "seams": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/seam"}
+    },
+    "pins": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/pin"}
+    },
+    "trims": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/trim"}
+    },
+    "simulation": {"$ref": "#/$defs/simulation"}
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "point2": {
+      "type": "array",
+      "prefixItems": [{"type": "number"}, {"type": "number"}],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "point3": {
+      "type": "array",
+      "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "polygon": {
+      "type": "array",
+      "minItems": 3,
+      "items": {"$ref": "#/$defs/point2"},
+      "description": "Closed ring (explicit closing point accepted). Outlines must be CCW; holes must be CW."
+    },
+    "nonzeroId": {"type": "string", "minLength": 1},
+    "fabric": {
+      "type": "object",
+      "required": ["fabric_id", "params"],
+      "properties": {
+        "fabric_id": {"$ref": "#/$defs/nonzeroId"},
+        "name": {"type": "string"},
+        "provenance": {"type": "string", "enum": ["preset", "estimated", "measured"]},
+        "params": {
+          "type": "object",
+          "required": ["density_kg_m2", "stretch_compliance", "bend_compliance", "friction", "thickness_m"],
+          "properties": {
+            "density_kg_m2": {"type": "number", "minimum": 1e-09, "maximum": 1000000},
+            "stretch_compliance": {"type": "number", "minimum": 0, "maximum": 1},
+            "bend_compliance": {"type": "number", "minimum": 0, "maximum": 1},
+            "shear_compliance": {"type": "number", "minimum": 0, "maximum": 1},
+            "poisson_ratio": {"type": "number", "minimum": -1, "maximum": 0.5},
+            "damping": {"type": "number", "minimum": 0, "maximum": 0.999999},
+            "friction": {"type": "number", "minimum": 0, "maximum": 1},
+            "thickness_m": {"type": "number", "minimum": 0, "maximum": 0.1}
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "pattern": {
+      "type": "object",
+      "required": ["outline", "seam_allowance_m"],
+      "properties": {
+        "outline": {"$ref": "#/$defs/polygon"},
+        "holes": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/polygon"},
+          "description": "Each hole must be clockwise, inside the outline, and not intersect other holes."
+        },
+        "seam_allowance_m": {"type": "number", "minimum": 0, "maximum": 10},
+        "notches": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "xy"],
+            "properties": {
+              "id": {"$ref": "#/$defs/nonzeroId"},
+              "xy": {"$ref": "#/$defs/point2"}
+            },
+            "additionalProperties": true
+          }
+        },
+        "grainline": {
+          "type": "array",
+          "prefixItems": [{"$ref": "#/$defs/point2"}, {"$ref": "#/$defs/point2"}],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "internal_lines": {
+          "type": "array",
+          "items": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/point2"}}
+        },
+        "darts": {"type": "array"},
+        "pleats": {"type": "array"}
+      },
+      "additionalProperties": true
+    },
+    "boundaryLoop": {
+      "type": "object",
+      "required": ["loop_id", "vertex_indices"],
+      "properties": {
+        "loop_id": {"$ref": "#/$defs/nonzeroId"},
+        "vertex_indices": {
+          "type": "array",
+          "minItems": 3,
+          "items": {"type": "integer", "minimum": 0}
+        }
+      },
+      "additionalProperties": true
+    },
+    "mesh": {
+      "type": "object",
+      "required": ["vertices_rest", "triangles"],
+      "properties": {
+        "vertices_rest": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5000000,
+          "items": {"$ref": "#/$defs/point3"}
+        },
+        "triangles": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 30000000,
+          "items": {"type": "integer", "minimum": 0},
+          "description": "Flat array of vertex-index triples (length multiple of 3); indices must be < vertices_rest length and each triple distinct."
+        },
+        "boundary_loops": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/boundaryLoop"}
+        },
+        "uv": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/point2"},
+          "description": "Optional; length must equal vertices_rest length."
+        }
+      },
+      "additionalProperties": true
+    },
+    "piece": {
+      "type": "object",
+      "required": ["piece_id", "fabric_id", "pattern"],
+      "properties": {
+        "piece_id": {"$ref": "#/$defs/nonzeroId"},
+        "name": {"type": "string"},
+        "layer": {"type": "integer"},
+        "fabric_id": {"$ref": "#/$defs/nonzeroId"},
+        "pattern": {"$ref": "#/$defs/pattern"},
+        "mesh": {"$ref": "#/$defs/mesh"}
+      },
+      "additionalProperties": true
+    },
+    "seamSide": {
+      "type": "object",
+      "required": ["piece_id", "loop_id"],
+      "properties": {
+        "piece_id": {"$ref": "#/$defs/nonzeroId"},
+        "loop_id": {"$ref": "#/$defs/nonzeroId"},
+        "param_range": {
+          "type": "array",
+          "prefixItems": [
+            {"type": "number", "minimum": 0, "maximum": 1},
+            {"type": "number", "minimum": 0, "maximum": 1}
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "0 <= start < end <= 1; checked by the C++ validator."
+        },
+        "vertex_indices": {
+          "type": "array",
+          "minItems": 2,
+          "items": {"type": "integer", "minimum": 0}
+        }
+      },
+      "additionalProperties": true
+    },
+    "seam": {
+      "type": "object",
+      "required": ["seam_id", "type", "segments", "side_a", "side_b"],
+      "properties": {
+        "seam_id": {"$ref": "#/$defs/nonzeroId"},
+        "type": {"type": "string", "enum": ["edge", "multi_segment", "local"]},
+        "segments": {"type": "integer", "minimum": 1, "maximum": 100000},
+        "stiffness": {"type": "number", "minimum": 0, "maximum": 1},
+        "compliance": {"type": "number", "minimum": 0, "maximum": 1},
+        "rest_length_m": {"type": "number", "minimum": 1e-09, "maximum": 1000000},
+        "notch_pairs": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [{"type": "string"}, {"type": "string"}],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "side_a": {"$ref": "#/$defs/seamSide"},
+        "side_b": {"$ref": "#/$defs/seamSide"}
+      },
+      "additionalProperties": true
+    },
+    "pin": {
+      "type": "object",
+      "required": ["pin_id", "piece_id", "mode", "vertex_indices"],
+      "properties": {
+        "pin_id": {"$ref": "#/$defs/nonzeroId"},
+        "piece_id": {"$ref": "#/$defs/nonzeroId"},
+        "mode": {"type": "string", "enum": ["fixed", "soft"]},
+        "vertex_indices": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "integer", "minimum": 0}
+        },
+        "weights": {
+          "type": "array",
+          "items": {"type": "number", "minimum": 0, "maximum": 1},
+          "description": "Optional soft-pin weights; length must equal vertex_indices length."
+        },
+        "stiffness": {"type": "number", "minimum": 0, "maximum": 1},
+        "radius_m": {"type": "number", "minimum": 0, "maximum": 10}
+      },
+      "additionalProperties": true
+    },
+    "trim": {
+      "type": "object",
+      "required": ["trim_id", "type"],
+      "properties": {
+        "trim_id": {"$ref": "#/$defs/nonzeroId"},
+        "type": {"$ref": "#/$defs/nonzeroId"}
+      },
+      "additionalProperties": true
+    },
+    "simulation": {
+      "type": "object",
+      "required": ["backend", "dt", "substeps", "iterations", "gravity", "damping", "self_collision", "self_thickness_m", "collision_iterations", "collision_thickness_m", "rollback_on_unstable"],
+      "properties": {
+        "backend": {"type": "string", "enum": ["auto", "cpu", "opencl", "cuda"]},
+        "dt": {"type": "number", "minimum": 1e-06, "maximum": 0.1},
+        "substeps": {"type": "integer", "minimum": 1, "maximum": 64},
+        "iterations": {"type": "integer", "minimum": 1, "maximum": 64},
+        "gravity": {"$ref": "#/$defs/point3"},
+        "damping": {"type": "number", "minimum": 0, "maximum": 0.999999},
+        "self_collision": {"type": "boolean"},
+        "self_thickness_m": {"type": "number", "minimum": 0, "maximum": 0.1},
+        "collision_iterations": {"type": "integer", "minimum": 1, "maximum": 16},
+        "collision_thickness_m": {"type": "number", "minimum": 0, "maximum": 0.1},
+        "rollback_on_unstable": {"type": "boolean"},
+        "output": {
+          "type": "object",
+          "properties": {
+            "positions": {"type": "boolean"},
+            "normals": {"type": "boolean"},
+            "velocities": {"type": "boolean"},
+            "collision_flags": {"type": "boolean"}
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

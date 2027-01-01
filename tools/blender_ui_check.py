@@ -112,6 +112,8 @@ def main() -> int:
     events: list = []
     panel_records = []
     ctx = bpy.context
+    # Exercise the non-fatal warning section in Diagnostics.
+    ctx.scene.cloth_studio.last_warning = "示例告警：OpenCL 运行时失败，已自动回退 CPU"
     for cls in panels.CLASSES:
         events.clear()
         fake = FakePanel()
@@ -131,6 +133,7 @@ def main() -> int:
             "prop_count": len(props),
             "props": props,
             "label_count": len(labels),
+            "label_texts": [e[2] for e in labels],
             "operators": sorted(set(ops_used)),
         })
 
@@ -151,6 +154,21 @@ def main() -> int:
         "CLOTHSTUDIO_PT_collision", "CLOTHSTUDIO_PT_cache", "CLOTHSTUDIO_PT_diagnostics",
     ]:
         ERRORS.append("top-level panel order should be Engine -> Cloth -> Simulation -> Collision -> Cache -> Diagnostics")
+    cache_rec = by_id.get("CLOTHSTUDIO_PT_cache", {})
+    if "cloth_studio_ai_pro.verify_cache" not in cache_rec.get("operators", []):
+        ERRORS.append("Cache panel should expose cloth_studio_ai_pro.verify_cache")
+    diag_rec = by_id.get("CLOTHSTUDIO_PT_diagnostics", {})
+    if not any("引擎内存" in text for text in diag_rec.get("label_texts", [])):
+        ERRORS.append("Diagnostics panel should show an engine memory line")
+    if not any("最近告警" in text for text in diag_rec.get("label_texts", [])):
+        ERRORS.append("Diagnostics panel should show a last-warning section when last_warning is set")
+    if "示例告警" not in " ".join(diag_rec.get("label_texts", [])):
+        ERRORS.append("Diagnostics panel should render the last_warning text")
+    props_available = bpy.context.scene.cloth_studio.bl_rna.properties
+    for prop_name in ("diag_engine_rss_mb", "diag_engine_peak_mb", "last_error_detail",
+                      "last_warning", "cache_busy"):
+        if prop_name not in props_available:
+            ERRORS.append(f"missing property {prop_name}")
 
     # Display-width wrapping sanity (CJK glyphs count as width 2).
     wrap_checks = []

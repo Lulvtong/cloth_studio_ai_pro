@@ -1,0 +1,315 @@
+{
+  "ok": true,
+  "blender_version": "5.2.6 LTS",
+  "panel_count": 11,
+  "panels": [
+    {
+      "id": "CLOTHSTUDIO_PT_engine",
+      "label": "1 · Engine 引擎",
+      "parent": "",
+      "default_closed": false,
+      "prop_count": 2,
+      "props": [
+        "engine_path",
+        "backend"
+      ],
+      "label_count": 1,
+      "label_texts": [
+        "状态：未启动"
+      ],
+      "operators": [
+        "cloth_studio_ai_pro.engine_connect",
+        "cloth_studio_ai_pro.engine_disconnect"
+      ]
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_setup",
+      "label": "2 · Cloth 布料与场景",
+      "parent": "",
+      "default_closed": false,
+      "prop_count": 7,
+      "props": [
+        "cloth_object",
+        "cloth_collection",
+        "grid_nx",
+        "grid_ny",
+        "cloth_size",
+        "cloth_height",
+        "render_color"
+      ],
+      "label_count": 7,
+      "label_texts": [
+        "快速开始",
+        "先创建或选择布料，再点一键准备并开始（提交场景并模",
+        "拟）；恢复初始状态：停止并回到最初形状。",
+        "布料对象与集合",
+        "未设置布料集合（单布料对象模式：只模拟“布料对象”）",
+        "测试布料参数（新建时生效）",
+        "场景同步"
+      ],
+      "operators": [
+        "cloth_studio_ai_pro.cloth_coll_add",
+        "cloth_studio_ai_pro.cloth_coll_create",
+        "cloth_studio_ai_pro.cloth_coll_remove",
+        "cloth_studio_ai_pro.create_test_cloth",
+        "cloth_studio_ai_pro.prepare_scene",
+        "cloth_studio_ai_pro.quick_start",
+        "cloth_studio_ai_pro.reset"
+      ]
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_simulation",
+      "label": "3 · Simulation 模拟",
+      "parent": "",
+      "default_closed": false,
+      "prop_count": 1,
+      "props": [
+        "grab_radius"
+      ],
+      "label_count": 6,
+      "label_texts": [
+        "模拟控制",
+        "鼠标抓取（MD 抓取模式）",
+        "左键拖动布料任意位置；中键旋转、Shift+中键平移、滚",
+        "轮缩放；右键或 Esc 退出。",
+        "固定（Pin）",
+        "当前：已固定在空中"
+      ],
+      "operators": [
+        "cloth_studio_ai_pro.grab_cloth",
+        "cloth_studio_ai_pro.pause",
+        "cloth_studio_ai_pro.reset",
+        "cloth_studio_ai_pro.resume",
+        "cloth_studio_ai_pro.step",
+        "cloth_studio_ai_pro.stop",
+        "cloth_studio_ai_pro.toggle_pins"
+      ]
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_sim_physics",
+      "label": "Physics 物理参数",
+      "parent": "CLOTHSTUDIO_PT_simulation",
+      "default_closed": true,
+      "prop_count": 7,
+      "props": [
+        "dt",
+        "substeps",
+        "iterations",
+        "damping",
+        "gravity_z",
+        "preview_every",
+        "realtime_priority"
+      ],
+      "label_count": 2,
+      "label_texts": [
+        "实时优先：帧率不足时自动降低内部精度保持跟手，性能",
+        "足够后恢复；需要严格按上方参数逐帧计算时请关闭。"
+      ],
+      "operators": []
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_sim_material",
+      "label": "Material 材质预设",
+      "parent": "CLOTHSTUDIO_PT_simulation",
+      "default_closed": true,
+      "prop_count": 8,
+      "props": [
+        "material_preset",
+        "density",
+        "stretch_compliance",
+        "bend_compliance",
+        "shear_compliance",
+        "friction",
+        "thickness",
+        "anisotropic"
+      ],
+      "label_count": 2,
+      "label_texts": [
+        "预设为工程估算起步值（非厂商实测），请按真实面料校",
+        "准；四边形面自动生成对角剪切约束。"
+      ],
+      "operators": []
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_sim_seams",
+      "label": "Seams 缝线",
+      "parent": "CLOTHSTUDIO_PT_simulation",
+      "default_closed": true,
+      "prop_count": 4,
+      "props": [
+        "seam_object_a",
+        "seam_object_b",
+        "seam_max_distance",
+        "seam_compliance"
+      ],
+      "label_count": 3,
+      "label_texts": [
+        "A、B 两块布料都要加入布料集合；自动按开放边界最近",
+        "配对生成缝线（距离 ≤ 配对最大距离）。修改后需重新“",
+        "一键准备并开始”。"
+      ],
+      "operators": [
+        "cloth_studio_ai_pro.auto_seams",
+        "cloth_studio_ai_pro.clear_seams"
+      ]
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_sim_inverse",
+      "label": "Inverse 逆向拟合",
+      "parent": "CLOTHSTUDIO_PT_simulation",
+      "default_closed": true,
+      "prop_count": 4,
+      "props": [
+        "inverse_target",
+        "inverse_iterations",
+        "inverse_steps",
+        "inverse_learning_rate"
+      ],
+      "label_count": 3,
+      "label_texts": [
+        "目标物体需与布料顶点顺序一致。每轮先正向模拟，再按",
+        "顶点误差修正静置形状并自动收敛；完成后点一键开始查",
+        "看效果。"
+      ],
+      "operators": [
+        "cloth_studio_ai_pro.inverse_fit"
+      ]
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_sim_quality",
+      "label": "Quality 质量诊断",
+      "parent": "CLOTHSTUDIO_PT_simulation",
+      "default_closed": false,
+      "prop_count": 0,
+      "props": [],
+      "label_count": 5,
+      "label_texts": [
+        "拉伸：最大 1.00  最小 1.00  平均 1.00",
+        "缝线误差：最大 0.00 mm  平均 0.00 mm",
+        "约束数：拉伸边 0  剪切 0  缝线 0",
+        "穿透深度：碰撞 0.00 mm  自碰撞 0.00 mm",
+        "尚未运行模拟"
+      ],
+      "operators": []
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_collision",
+      "label": "4 · Collision 碰撞",
+      "parent": "",
+      "default_closed": false,
+      "prop_count": 8,
+      "props": [
+        "self_collision",
+        "self_collision_thickness",
+        "collision_thickness",
+        "collision_iterations",
+        "collision_collection",
+        "add_ground",
+        "ground_z",
+        "add_sphere"
+      ],
+      "label_count": 4,
+      "label_texts": [
+        "碰撞求解",
+        "碰撞集合（集合内网格均为碰撞体）",
+        "未设置碰撞集合（可在下方新建并加入碰撞体）",
+        "基础碰撞体"
+      ],
+      "operators": [
+        "cloth_studio_ai_pro.coll_coll_add",
+        "cloth_studio_ai_pro.coll_coll_create",
+        "cloth_studio_ai_pro.coll_coll_remove"
+      ]
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_cache",
+      "label": "5 · Cache 缓存与导出",
+      "parent": "",
+      "default_closed": false,
+      "prop_count": 5,
+      "props": [
+        "cache_path",
+        "frame_end_bake",
+        "use_cache_playback",
+        "export_dir",
+        "export_max_frames"
+      ],
+      "label_count": 8,
+      "label_texts": [
+        "缓存 / 烘焙",
+        "起始帧：1",
+        "校验缓存：逐帧核对帧号、大小与 CRC，只读不删文件；",
+        "缓存很大时可能短暂停顿。",
+        "资产导出",
+        "导出 pattern.json（可编辑版型、缝线、剪切、固定点",
+        "、面料参数与质检报告）；有烘焙缓存时同时写出 obj_s",
+        "equence/frame_*.obj。"
+      ],
+      "operators": [
+        "cloth_studio_ai_pro.apply_cache_frame",
+        "cloth_studio_ai_pro.bake",
+        "cloth_studio_ai_pro.clear_cache",
+        "cloth_studio_ai_pro.export_bundle",
+        "cloth_studio_ai_pro.verify_cache"
+      ]
+    },
+    {
+      "id": "CLOTHSTUDIO_PT_diagnostics",
+      "label": "6 · Diagnostics 诊断",
+      "parent": "",
+      "default_closed": false,
+      "prop_count": 0,
+      "props": [],
+      "label_count": 10,
+      "label_texts": [
+        "最近错误 / 提示",
+        "无",
+        "最近告警",
+        "示例告警：OpenCL 运行时失败，已自动回退 CPU",
+        "引擎内存（进程 RSS，不含 Blender）",
+        "引擎内存：未知（旧引擎未提供，或进程内存读取失败）",
+        "日志路径",
+        "连接引擎后在此显示日志/诊断路径。",
+        "实时预览由 Blender 主线程定时器更新网格；EEVEE/Cyc",
+        "les 渲染读取已烘焙的 .cspc 缓存，不依赖引擎在线。"
+      ],
+      "operators": [
+        "cloth_studio_ai_pro.export_diagnostics"
+      ]
+    }
+  ],
+  "wrap_checks": [
+    {
+      "width": 50,
+      "line_widths": [
+        50,
+        48
+      ],
+      "lines": [
+        "实时优先：帧率不足时自动降低内部精度保持跟手，性能",
+        "足够后恢复；需要严格按上方参数逐帧计算时请关闭。"
+      ]
+    },
+    {
+      "width": 50,
+      "line_widths": [
+        50,
+        32
+      ],
+      "lines": [
+        "一键准备并开始：提交当前场景并开始模拟。恢复初始状",
+        "态：停止并回到最开始的布料形状。"
+      ]
+    },
+    {
+      "width": 50,
+      "line_widths": [
+        48
+      ],
+      "lines": [
+        "//csp_export/very/long/example/path/pattern.json"
+      ]
+    }
+  ],
+  "errors": []
+}

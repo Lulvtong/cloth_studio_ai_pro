@@ -88,7 +88,9 @@ class EngineClient:
         self.scene_id: str = ""
         self.last_progress: Dict[str, Any] = {}
         self.warnings: List[str] = []
+        self.warning_events: List[Dict[str, Any]] = []
         self.last_error: Optional[Dict[str, Any]] = None
+        self.engine_memory: Optional[Dict[str, Any]] = None
         self.log_path: Optional[str] = None
 
         self._transport: Optional[BaseTransport] = None
@@ -218,7 +220,7 @@ class EngineClient:
                 "HELLO",
                 {
                     "client": "blender_addon",
-                    "client_version": "0.6.3",
+                    "client_version": "0.8.0",
                     "blender_version": self.blender_version,
                     "session_token": self._token,
                     "platform": platform_tag(),
@@ -229,6 +231,9 @@ class EngineClient:
             self.close(graceful=False)
             raise
         self.capabilities = caps
+        mem = caps.get("engine_memory") if isinstance(caps, dict) else None
+        if isinstance(mem, dict):
+            self.engine_memory = dict(mem)
         return caps
 
     def _cleanup_process(self) -> None:
@@ -379,17 +384,23 @@ class EngineClient:
                 positions=arr,
                 stats=dict(payload.get("stats") or {}),
             )
+            mem = packet.stats.get("engine_memory") if isinstance(packet.stats, dict) else None
             with self._frame_cond:
                 self._latest_frame = packet
+                if isinstance(mem, dict):
+                    self.engine_memory = dict(mem)
                 self._frame_version += 1
                 self._frame_cond.notify_all()
             return
         if ftype == "STATE":
+            mem = payload.get("engine_memory")
             with self._frame_cond:
                 self.state = str(payload.get("state", self.state))
                 jid = payload.get("job_id")
                 if isinstance(jid, str) and jid:
                     self.job_id = jid
+                if isinstance(mem, dict):
+                    self.engine_memory = dict(mem)
                 self._frame_cond.notify_all()
             return
         if ftype == "PROGRESS":
@@ -401,6 +412,7 @@ class EngineClient:
             message = str(payload.get("message", payload))
             with self._frame_cond:
                 self.warnings.append(message)
+                self.warning_events.append(dict(payload))
                 self._frame_cond.notify_all()
             return
         req_id = frame.header.request_id or int(frame.envelope.get("request_id", 0) or 0)
@@ -745,6 +757,19 @@ class EngineClient:
     def frame_snapshot(self) -> Tuple[int, Optional[FramePacket]]:
         with self._frame_cond:
             return self._frame_version, self._latest_frame
+
+    def take_warnings(self) -> List[str]:
+        """Return and clear queued WARNING messages for plugin UI display."""
+        with self._frame_cond:
+            items = list(self.warnings)
+            self.warnings.clear()
+            self.warning_events.clear()
+            return items
+
+    def warning_snapshot(self) -> List[Dict[str, Any]]:
+        """Copy of structured WARNING payloads received so far (not cleared)."""
+        with self._frame_cond:
+            return [dict(item) for item in self.warning_events]
 
     def latest_frame(self) -> Optional[FramePacket]:
         with self._frame_cond:

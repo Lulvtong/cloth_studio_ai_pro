@@ -1,15 +1,21 @@
+#include <algorithm>
 #include <chrono>
 #include <cmath>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <iterator>
 #include <string>
 #include <vector>
 
 #include "csp/cache.h"
+#include "csp/dxf_spike.h"
+#include "csp/float_test_gpu.h"
+#include "csp/garment.h"
 #include "csp/gpu.h"
 #include "csp/json.h"
+#include "csp/memory_info.h"
 #include "csp/protocol.h"
 #include "csp/server.h"
 #include "csp/solver.h"
@@ -46,6 +52,9 @@ void print_help() {
               << "  cloth_engine --probe-gpu\n"
               << "  cloth_engine --cuda-self-test\n"
               << "  cloth_engine --opencl-self-test\n"
+              << "  cloth_engine --gpu-fault-self-test\n"
+              << "  cloth_engine --validate-garment <document.json>\n"
+              << "  cloth_engine --dxf-spike <file.dxf> [--out <result.json>] [--include-geometry]\n"
               << "  cloth_engine --ipc <channel> --token <hex> [--log-dir <dir>] [--backend auto|cpu|opencl|cuda]\n";
 }
 
@@ -359,11 +368,282 @@ bool run_solver_and_cache_tests() {
     return true;
 }
 
+bool run_garment_spike_tests() {
+    using namespace csp;
+    const char* doc_text = R"JSON({
+      "schema":"csp.garment/v1","garment_id":"selftest","name":"selftest","mode":"pro",
+      "topology_version":0,
+      "units":{"length":"m","mass":"kg","time":"s"},
+      "body":{"body_id":"body_selftest"},
+      "fabrics":[{"fabric_id":"cotton","params":{"density_kg_m2":0.2,"stretch_compliance":0.0,
+        "bend_compliance":0.0001,"friction":0.3,"thickness_m":0.001}}],
+      "pieces":[{"piece_id":"front","fabric_id":"cotton","pattern":{
+        "outline":[[0,0],[1,0],[1,1],[0,1]],"seam_allowance_m":0.01}}],
+      "seams":[],"pins":[],"trims":[],
+      "simulation":{"backend":"auto","dt":0.0166667,"substeps":4,"iterations":8,
+        "gravity":[0,0,-9.81],"damping":0.01,"self_collision":false,"self_thickness_m":0.0,
+        "collision_iterations":2,"collision_thickness_m":0.001,"rollback_on_unstable":true}
+    })JSON";
+    auto gr = garment::validate_document_text(doc_text);
+    if (!gr.ok) {
+        std::cerr << "garment: selftest document rejected: " << gr.errors[0].path << ": "
+                  << gr.errors[0].message << "\n";
+        return false;
+    }
+    // Rectangle 1x1 with a 0.5x0.5 hole (CW): net area 0.75, 8 triangles expected.
+    std::vector<garment::Point2> outline = {{0, 0}, {1, 0}, {1, 1}, {0, 1}};
+    std::vector<std::vector<garment::Point2>> holes = {{{0.25, 0.25}, {0.25, 0.75}, {0.75, 0.75}, {0.75, 0.25}}};
+    auto tri = garment::triangulate_polygon_with_holes(outline, holes);
+    if (!tri.ok || tri.triangles.size() != 24 || std::fabs(tri.area_triangulated_m2 - 0.75) > 1e-9) {
+        std::cerr << "garment: hole triangulation spike failed: " << tri.error
+                  << " tris=" << tri.triangles.size() / 3 << " area=" << tri.area_triangulated_m2 << "\n";
+        return false;
+    }
+    if (std::fabs(tri.area_error_m2) > 1e-9 || tri.min_angle_deg <= 10.0) {
+        std::cerr << "garment: spike polygon quality check failed, min_angle=" << tri.min_angle_deg
+                  << " area_err=" << tri.area_error_m2 << "\n";
+        return false;
+    }
+    std::cout << "[PASS] garment: v1 schema selftest ok; DXF/CDT spike 8 triangles, area 0.75 m2, min angle "
+              << tri.min_angle_deg << " deg, flips=" << tri.flips << "\n";
+    return true;
+}
+
+struct GpuRunResult {
+    std::vector<float> pos;
+    bool fallback = false;
+    bool last_gpu_used = false;
+    bool stable = true;
+    std::string backend;
+    std::string note;
+};
+
+bool run_mock_gpu_scenario(const TestCloth& tc, int frames, bool fast_paths,
+                           csp::FloatCpuGpuBackend::Stage fault_stage, int fail_after_steps, int call_in_step,
+                           bool arm_fault, GpuRunResult& out) {
+    using namespace csp;
+    auto backend = std::make_unique<FloatCpuGpuBackend>();
+    backend->set_fast_paths_enabled(fast_paths);
+    if (arm_fault) backend->arm_fault(fault_stage, fail_after_steps, call_in_step);
+    Solver solver;
+    std::string err;
+    if (!solver.init_with_gpu_backend(tc.scene, tc.config, std::move(backend), err)) return false;
+    for (int f = 0; f < frames; ++f) {
+        if (!solver.step(err)) return false;
+        out.last_gpu_used = solver.stats().gpu_used;
+    }
+    out.pos = solver.positions_f32();
+    out.fallback = (solver.backend_name() == "cpu");
+    out.backend = solver.backend_name();
+    out.note = solver.backend_note();
+    out.stable = solver.stats().stable;
+    return true;
+}
+
+double max_abs_diff(const std::vector<float>& a, const std::vector<float>& b) {
+    if (a.size() != b.size()) return 1e300;
+    double m = 0.0;
+    for (size_t i = 0; i < a.size(); ++i) m = std::max(m, std::fabs(static_cast<double>(a[i]) - b[i]));
+    return m;
+}
+
+bool run_gpu_backend_tests() {
+    using namespace csp;
+    TestCloth tc = make_test_cloth(9, 9);
+    std::string err;
+
+    // 1) Fast-path call accounting + happy path.
+    {
+        auto backend = std::make_unique<FloatCpuGpuBackend>();
+        FloatCpuGpuBackend* mock = backend.get();
+        Solver solver;
+        if (!solver.init_with_gpu_backend(tc.scene, tc.config, std::move(backend), err)) {
+            std::cerr << "gpu-test: init failed: " << err << "\n";
+            return false;
+        }
+        if (solver.backend_name() != "opencl" || solver.backend_note().find("FloatCpuGpuBackend") == std::string::npos) {
+            std::cerr << "gpu-test: unexpected backend " << solver.backend_name() << " note=" << solver.backend_note() << "\n";
+            return false;
+        }
+        if (!solver.step(err) || !solver.stats().gpu_used) {
+            std::cerr << "gpu-test: first mock GPU step failed: " << err << "\n";
+            return false;
+        }
+        const int substeps = tc.config.substeps;
+        const int iters = tc.config.iterations;
+        const bool counts_ok =
+            mock->method_calls(FloatCpuGpuBackend::Stage::UploadState) == 1 &&
+            mock->method_calls(FloatCpuGpuBackend::Stage::DownloadCollisionState) == substeps &&
+            mock->method_calls(FloatCpuGpuBackend::Stage::UploadPositions) == substeps &&
+            mock->method_calls(FloatCpuGpuBackend::Stage::DownloadVelocities) == substeps &&
+            mock->method_calls(FloatCpuGpuBackend::Stage::UploadVelocities) == substeps - 1 &&
+            mock->method_calls(FloatCpuGpuBackend::Stage::SolveConstraints) == substeps * iters &&
+            mock->method_calls(FloatCpuGpuBackend::Stage::DownloadState) == 0 &&
+            mock->method_calls(FloatCpuGpuBackend::Stage::UploadMotion) == 0;
+        if (!counts_ok) {
+            std::cerr << "gpu-test: partial-transfer call counts unexpected:"
+                      << " dc=" << mock->method_calls(FloatCpuGpuBackend::Stage::DownloadCollisionState)
+                      << " dv=" << mock->method_calls(FloatCpuGpuBackend::Stage::DownloadVelocities)
+                      << " uv=" << mock->method_calls(FloatCpuGpuBackend::Stage::UploadVelocities)
+                      << " ds=" << mock->method_calls(FloatCpuGpuBackend::Stage::DownloadState)
+                      << " um=" << mock->method_calls(FloatCpuGpuBackend::Stage::UploadMotion) << "\n";
+            return false;
+        }
+        std::cout << "[PASS] gpu-transfer: per step " << substeps << " substeps use 2-buffer collision read + vel-only sync; "
+                  << "full-state calls DownloadState=0 UploadMotion=0\n";
+    }
+
+    // 2) Mock float32 GPU pipeline vs CPU reference stability / closeness.
+    {
+        TestCloth cmp = make_test_cloth(13, 13);
+        GpuRunResult gr;
+        if (!run_mock_gpu_scenario(cmp, 30, true, FloatCpuGpuBackend::Stage::None, 0, 1, false, gr)) {
+            std::cerr << "gpu-test: mock semantic scenario failed\n";
+            return false;
+        }
+        Solver cpu;
+        if (!cpu.init(cmp.scene, cmp.config, err, "cpu")) return false;
+        for (int f = 0; f < 30; ++f) if (!cpu.step(err)) return false;
+        const double diff = max_abs_diff(gr.pos, cpu.positions_f32());
+        for (float v : gr.pos) {
+            if (!std::isfinite(v)) { std::cerr << "gpu-test: mock GPU produced non-finite position\n"; return false; }
+        }
+        if (diff > 0.05) {
+            std::cerr << "gpu-test: float32 GPU pipeline diverges from CPU reference: max_abs=" << diff << " m\n";
+            return false;
+        }
+        std::cout << "[PASS] gpu-semantics: float32 reference pipeline vs CPU 30 frames max_abs_diff=" << diff
+                  << " m (tolerance 0.05 m)\n";
+    }
+
+    // 3) Runtime fault injection: fail in step 3 after two successful mock-GPU steps.
+    // Every stage must restore step-start state and produce the same CPU-completed
+    // step as the earliest failure (UploadState at step start).
+    const FloatCpuGpuBackend::Stage fast_stages[] = {
+        FloatCpuGpuBackend::Stage::UploadState, FloatCpuGpuBackend::Stage::Predict,
+        FloatCpuGpuBackend::Stage::ResetLambdas, FloatCpuGpuBackend::Stage::SolveConstraints,
+        FloatCpuGpuBackend::Stage::DownloadCollisionState, FloatCpuGpuBackend::Stage::UploadPositions,
+        FloatCpuGpuBackend::Stage::DownloadVelocities, FloatCpuGpuBackend::Stage::UploadVelocities};
+    const FloatCpuGpuBackend::Stage legacy_stages[] = {FloatCpuGpuBackend::Stage::DownloadState,
+                                                       FloatCpuGpuBackend::Stage::UploadMotion};
+    std::vector<float> ref_after_fail;
+    std::vector<float> ref_after_next;
+    double worst_fail_diff = 0.0, worst_next_diff = 0.0;
+    int case_count = 0;
+    auto check_case = [&](FloatCpuGpuBackend::Stage stage, bool fast_paths) -> bool {
+        GpuRunResult fail_res, next_res;
+        if (!run_mock_gpu_scenario(tc, 3, fast_paths, stage, 2, 1, true, fail_res) ||
+            !run_mock_gpu_scenario(tc, 4, fast_paths, stage, 2, 1, true, next_res)) {
+            std::cerr << "gpu-fault: scenario failed for " << FloatCpuGpuBackend::stage_name(stage) << "\n";
+            return false;
+        }
+        const std::string stage_name = FloatCpuGpuBackend::stage_name(stage);
+        if (!fail_res.fallback || fail_res.last_gpu_used || fail_res.backend != "cpu" ||
+            fail_res.note.find("fell back to CPU") == std::string::npos ||
+            fail_res.note.find(stage_name) == std::string::npos || !fail_res.stable) {
+            std::cerr << "gpu-fault: fallback contract failed for " << stage_name << ": backend="
+                      << fail_res.backend << " gpu_used=" << fail_res.last_gpu_used << " note="
+                      << fail_res.note << "\n";
+            return false;
+        }
+        if (!next_res.fallback || next_res.backend != "cpu" || next_res.last_gpu_used || !next_res.stable) {
+            std::cerr << "gpu-fault: post-fallback CPU step failed for " << stage_name << "\n";
+            return false;
+        }
+        if (ref_after_fail.empty()) {
+            ref_after_fail = fail_res.pos;
+            ref_after_next = next_res.pos;
+        } else {
+            worst_fail_diff = std::max(worst_fail_diff, max_abs_diff(ref_after_fail, fail_res.pos));
+            worst_next_diff = std::max(worst_next_diff, max_abs_diff(ref_after_next, next_res.pos));
+        }
+        ++case_count;
+        return true;
+    };
+    for (auto stage : fast_stages) if (!check_case(stage, true)) return false;
+    for (auto stage : legacy_stages) if (!check_case(stage, false)) return false;
+    if (worst_fail_diff > 1e-5 || worst_next_diff > 1e-5) {
+        std::cerr << "gpu-fault: restored-step mismatch across stages fail_step=" << worst_fail_diff
+                  << " next_step=" << worst_next_diff << "\n";
+        return false;
+    }
+    std::cout << "[PASS] gpu-fault: " << case_count << " stages injected in step 3; all restore and match CPU continuation (max diff "
+              << worst_fail_diff << ")\n";
+
+    // 4) First-step fault injection must equal the pure CPU first step from the same initial state.
+    {
+        Solver cpu;
+        if (!cpu.init(tc.scene, tc.config, err, "cpu") || !cpu.step(err)) return false;
+        const std::vector<float> cpu1 = cpu.positions_f32();
+        const FloatCpuGpuBackend::Stage first_step_stages[] = {
+            FloatCpuGpuBackend::Stage::UploadState, FloatCpuGpuBackend::Stage::Predict,
+            FloatCpuGpuBackend::Stage::SolveConstraints, FloatCpuGpuBackend::Stage::UploadPositions,
+            FloatCpuGpuBackend::Stage::UploadVelocities};
+        double worst = 0.0;
+        for (auto stage : first_step_stages) {
+            GpuRunResult res;
+            if (!run_mock_gpu_scenario(tc, 1, true, stage, 0, 1, true, res)) return false;
+            if (!res.fallback || res.last_gpu_used) {
+                std::cerr << "gpu-fault: first-step fallback missing for " << FloatCpuGpuBackend::stage_name(stage) << "\n";
+                return false;
+            }
+            worst = std::max(worst, max_abs_diff(cpu1, res.pos));
+        }
+        if (worst > 1e-6) {
+            std::cerr << "gpu-fault: first-step fallback differs from pure CPU: " << worst << "\n";
+            return false;
+        }
+        std::cout << "[PASS] gpu-fault: first-step fallback equals pure CPU (max diff " << worst << ")\n";
+    }
+
+    // 5) Backend init failure keeps init successful and runs CPU.
+    {
+        auto backend = std::make_unique<FloatCpuGpuBackend>();
+        backend->set_fail_init(true);
+        Solver solver;
+        if (!solver.init_with_gpu_backend(tc.scene, tc.config, std::move(backend), err)) return false;
+        if (solver.backend_name() != "cpu" || solver.backend_note().find("injected fault at init") == std::string::npos) {
+            std::cerr << "gpu-fault: init failure note/backend unexpected: " << solver.backend_name() << " / "
+                      << solver.backend_note() << "\n";
+            return false;
+        }
+        if (!solver.step(err) || solver.stats().gpu_used || !solver.stats().stable) {
+            std::cerr << "gpu-fault: CPU step after init failure failed: " << err << "\n";
+            return false;
+        }
+        std::cout << "[PASS] gpu-fault: backend init failure falls back to CPU without failing init\n";
+    }
+    return true;
+}
+
+bool run_memory_info_test() {
+    const csp::ProcessMemoryInfo info = csp::sample_process_memory();
+#if defined(__linux__) || defined(_WIN32)
+    if (!info.has_rss || !info.has_peak || !(info.rss_mb > 0.0) ||
+        info.peak_mb < info.rss_mb - 1e-6) {
+        std::cerr << "memory: process RSS probe failed (rss=" << info.rss_mb
+                  << ", peak=" << info.peak_mb << ")\n";
+        return false;
+    }
+    std::cout << "[PASS] memory: rss=" << info.rss_mb << " MiB, peak=" << info.peak_mb << " MiB\n";
+    return true;
+#else
+    // Unsupported platform: probe failure is reported as null by the protocol,
+    // never as a simulation error.
+    (void)info;
+    std::cout << "[PASS] memory: platform probe unavailable (null fields allowed)\n";
+    return true;
+#endif
+}
+
 bool run_self_test() {
     bool ok = true;
     ok = run_protocol_tests() && ok;
     if (ok) std::cout << "[PASS] protocol: frame header, CRC32, UTF-8 JSON, corruption rejection\n";
+    ok = run_memory_info_test() && ok;
     ok = run_solver_and_cache_tests() && ok;
+    ok = run_gpu_backend_tests() && ok;
+    ok = run_garment_spike_tests() && ok;
     return ok;
 }
 
@@ -375,7 +655,9 @@ int main(int argc, char** argv) {
         return 0;
     }
     bool version = false, self_test = false, probe = false, cuda_test = false, opencl_test = false;
+    bool gpu_fault_test = false, include_geometry = false;
     std::string ipc, token, log_dir = "logs", backend = "auto";
+    std::string validate_garment_path, dxf_spike_path, out_path;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         if (a == "--version") version = true;
@@ -384,6 +666,11 @@ int main(int argc, char** argv) {
         else if (a == "--probe-gpu") probe = true;
         else if (a == "--cuda-self-test") cuda_test = true;
         else if (a == "--opencl-self-test") opencl_test = true;
+        else if (a == "--gpu-fault-self-test") gpu_fault_test = true;
+        else if (a == "--validate-garment" && i + 1 < argc) validate_garment_path = argv[++i];
+        else if (a == "--dxf-spike" && i + 1 < argc) dxf_spike_path = argv[++i];
+        else if (a == "--out" && i + 1 < argc) out_path = argv[++i];
+        else if (a == "--include-geometry") include_geometry = true;
         else if (a == "--ipc" && i + 1 < argc) ipc = argv[++i];
         else if (a == "--token" && i + 1 < argc) token = argv[++i];
         else if (a == "--log-dir" && i + 1 < argc) log_dir = argv[++i];
@@ -440,6 +727,44 @@ int main(int argc, char** argv) {
         bool ok = run_opencl_self_test();
         if (!ok) return 3;
         return 0;
+    }
+    if (gpu_fault_test) {
+        bool ok = run_gpu_backend_tests();
+        std::cout << (ok ? "GPU_FAULT_SELF_TEST_OK\n" : "GPU_FAULT_SELF_TEST_FAILED\n");
+        return ok ? 0 : 1;
+    }
+    if (!validate_garment_path.empty()) {
+        std::ifstream in(validate_garment_path, std::ios::binary);
+        if (!in) {
+            std::cerr << "cannot open garment document: " << validate_garment_path << "\n";
+            return 2;
+        }
+        std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        const auto result = csp::garment::validate_document_text(text);
+        std::cout << csp::garment::validation_result_to_json(result).dump(2) << "\n";
+        return result.ok ? 0 : 2;
+    }
+    if (!dxf_spike_path.empty()) {
+        std::ifstream in(dxf_spike_path, std::ios::binary);
+        if (!in) {
+            std::cerr << "cannot open DXF file: " << dxf_spike_path << "\n";
+            return 2;
+        }
+        std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        const auto parsed = csp::garment::parse_dxf_subset(text);
+        const csp::json::Value out = csp::garment::dxf_spike_to_json(parsed, include_geometry);
+        const std::string dumped = out.dump(2);
+        if (!out_path.empty()) {
+            std::ofstream f(out_path, std::ios::binary);
+            if (!f) {
+                std::cerr << "cannot write DXF spike output: " << out_path << "\n";
+                return 2;
+            }
+            f << dumped << "\n";
+        } else {
+            std::cout << dumped << "\n";
+        }
+        return parsed.ok && out.at("triangulation_ok").as_bool() ? 0 : 2;
     }
     if (!ipc.empty()) {
         if (token.empty()) {

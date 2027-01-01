@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(cloth_studio_ai_pro_engine VERSION 0.6.3 LANGUAGES CXX)
+project(cloth_studio_ai_pro_engine VERSION 0.8.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -36,10 +36,14 @@ endif()
 set(ENGINE_SOURCES
   core/src/json.cpp
   core/src/protocol.cpp
+  core/src/memory_info.cpp
   physics/src/solver.cpp
   cache/src/cache.cpp
   gpu_cuda/src/gpu.cpp
   gpu_opencl/src/opencl_accel.cpp
+  gpu_test/src/float_test_gpu.cpp
+  garment/src/garment.cpp
+  garment/src/dxf_spike.cpp
   ipc/src/transport_common.cpp
   ipc/src/server.cpp
   apps/cloth_engine/main.cpp
@@ -61,6 +65,8 @@ target_include_directories(cloth_engine PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/gpu/include
   ${CMAKE_CURRENT_SOURCE_DIR}/gpu_cuda/include
   ${CMAKE_CURRENT_SOURCE_DIR}/gpu_opencl/include
+  ${CMAKE_CURRENT_SOURCE_DIR}/gpu_test/include
+  ${CMAKE_CURRENT_SOURCE_DIR}/garment/include
 )
 
 if(UNIX)

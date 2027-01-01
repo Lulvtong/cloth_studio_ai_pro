@@ -16,6 +16,7 @@
 #include "csp/cache.h"
 #include "csp/gpu.h"
 #include "csp/json.h"
+#include "csp/memory_info.h"
 #include "csp/protocol.h"
 #include "csp/solver.h"
 #include "csp/transport.h"
@@ -41,6 +42,17 @@ std::string hex_encode(const uint8_t* data, size_t len) {
         out.push_back(kHex[(data[i] >> 4) & 0xF]);
         out.push_back(kHex[data[i] & 0xF]);
     }
+    return out;
+}
+
+double round_memory_mb(double value) {
+    return std::round(value * 1000.0) / 1000.0;
+}
+
+json::Value memory_info_to_json(const ProcessMemoryInfo& info) {
+    json::Value out = json::Value::make_object();
+    out["rss_mb"] = info.has_rss ? json::Value(round_memory_mb(info.rss_mb)) : json::Value(nullptr);
+    out["peak_rss_mb"] = info.has_peak ? json::Value(round_memory_mb(info.peak_mb)) : json::Value(nullptr);
     return out;
 }
 
@@ -167,6 +179,11 @@ bool get_vec3_from_value(const Value& v, Vec3& out, std::string& err) {
         return false;
     }
     return true;
+}
+
+bool test_gpu_sim_enabled() {
+    const char* v = std::getenv("CSP_TEST_GPU_SIM");
+    return v && std::string(v) == "1";
 }
 
 class Server {
@@ -346,6 +363,17 @@ private:
         return send_json("ERROR", flags, request_id, job_id_, p);
     }
 
+    bool send_warning(const std::string& code, const std::string& message,
+                      const std::string& suggestion = "", const std::string& module = "engine") {
+        Value p = Value::make_object();
+        p["code"] = code;
+        p["severity"] = "warning";
+        p["module"] = module;
+        p["message"] = message;
+        p["suggestion"] = suggestion;
+        return send_json("WARNING", 0, 0, job_id_, p);
+    }
+
     bool send_ack(uint32_t request_id, const std::string& command, bool accepted, bool duplicate = false,
                   const std::string& error_code = "", const std::string& message = "") {
         Value p = Value::make_object();
@@ -360,12 +388,24 @@ private:
         return send_json("COMMAND_ACK", kFlagResponse, request_id, job_id_, p);
     }
 
+    Value engine_memory_value(bool force_sample = false) {
+        const auto now = Clock::now();
+        if (force_sample || !memory_sampled_ ||
+            now - memory_sampled_at_ >= std::chrono::milliseconds(500)) {
+            memory_sample_ = sample_process_memory();
+            memory_sampled_at_ = now;
+            memory_sampled_ = true;
+        }
+        return memory_info_to_json(memory_sample_);
+    }
+
     void send_state(const std::string& reason) {
         Value p = Value::make_object();
         p["state"] = state_;
         p["job_id"] = job_id_;
         p["frame_index"] = solver_ready_ ? solver_.frame_index() : 0;
         p["reason"] = reason;
+        p["engine_memory"] = engine_memory_value();
         send_json("STATE", 0, 0, job_id_, p);
     }
 
@@ -381,6 +421,12 @@ private:
     void choose_backend() {
         active_backend_ = "cpu";
         backend_warning_.clear();
+        // Test-only hook used by the M1 runtime fallback regression. Never set
+        // by the Blender add-on; production behavior is unchanged when unset.
+        if (test_gpu_sim_enabled()) {
+            if (opts_.backend == "opencl" || opts_.backend == "auto") active_backend_ = "opencl";
+            return;
+        }
         auto probe = gpu::probe_gpu();
         bool has_opencl = false;
         bool has_cuda = false;
@@ -407,7 +453,10 @@ private:
     }
 
     void send_capabilities(uint32_t request_id) {
-        auto probe = gpu::probe_gpu();
+        const bool test_sim = test_gpu_sim_enabled();
+        auto probe = test_sim ? gpu::GpuProbeResult{} : gpu::probe_gpu();
+        const bool probe_opencl = test_sim || std::any_of(probe.devices.begin(), probe.devices.end(),
+            [](const gpu::GpuDevice& d) { return d.backend == "opencl"; });
         Value p = Value::make_object();
         p["engine_version"] = kEngineVersion;
         Value build = Value::make_object();
@@ -420,10 +469,13 @@ private:
         p["active_backend"] = active_backend_;
         Value backends = Value::make_array();
         backends.array.emplace_back("cpu");
-        bool has_opencl = false, has_cuda = false;
-        for (const auto& d : probe.devices) {
-            if (d.backend == "opencl") has_opencl = true;
-            if (d.backend == "cuda") has_cuda = true;
+        bool has_opencl = probe_opencl;
+        bool has_cuda = false;
+        if (!test_sim) {
+            for (const auto& d : probe.devices) {
+                if (d.backend == "opencl") has_opencl = true;
+                if (d.backend == "cuda") has_cuda = true;
+            }
         }
         if (has_opencl) backends.array.emplace_back("opencl");
         if (has_cuda) backends.array.emplace_back("cuda");
@@ -457,8 +509,9 @@ private:
             features.array.emplace_back("cuda.selftest");
         }
         p["features"] = features;
+        p["engine_memory"] = engine_memory_value(true);
         Value warnings = Value::make_array();
-        if (!probe.available) {
+        if (!probe.available && !test_sim) {
             warnings.array.emplace_back(probe.error.empty() ? "GPU_UNAVAILABLE" : probe.error);
         }
         if (!backend_warning_.empty()) warnings.array.emplace_back(backend_warning_);
@@ -1211,10 +1264,14 @@ private:
         }
         if (!solver_.init(scene_, config_, err, active_backend_)) return false;
         if (solver_.backend_name() != active_backend_) {
-            backend_warning_ = "backend '" + active_backend_ + "' unavailable at solver init: " +
+            const std::string failed_backend = active_backend_;
+            backend_warning_ = "backend '" + failed_backend + "' unavailable at solver init: " +
                                solver_.backend_note() + "; using cpu";
             log_.log("WARN", backend_warning_);
             active_backend_ = solver_.backend_name();
+            send_warning("W_BACKEND_FALLBACK",
+                         "求解后端 " + failed_backend + " 初始化失败，已回退 CPU：" + solver_.backend_note(),
+                         "模拟可继续使用；请保存诊断日志并检查显卡驱动/OpenCL 环境", "physics");
         } else if (solver_.backend_name() == "opencl") {
             log_.log("INFO", "OpenCL solver active: " + solver_.backend_note());
         }
@@ -1444,6 +1501,7 @@ private:
                     send_state("solver_error");
                     return;
                 }
+                check_runtime_backend_fallback();
                 send_frame_result();
             }
             state_ = "PAUSED";
@@ -1522,6 +1580,7 @@ private:
                            "reduce dt/substeps or check mesh quality");
                 return;
             }
+            check_runtime_backend_fallback();
         }
         if (static_cast<int32_t>(solver_.frame_index()) > fstart) {
             send_error(req, "E_BAKE_RANGE",
@@ -1630,6 +1689,7 @@ private:
             send_state("bake_failed");
             return;
         }
+        check_runtime_backend_fallback();
     }
 
     // Iterative inverse simulation: repeatedly simulate forward from the current
@@ -1700,7 +1760,8 @@ private:
         double cur_lr = lr;
         int best_iter = 0;
         int completed = 0;
-        const std::string fit_backend = active_backend_;
+        std::string fit_backend = active_backend_;
+        bool fit_fallback_warned = false;
         for (int it = 0; it < iterations; ++it) {
             Scene s = scene_;
             s.rest_positions = current_rest;
@@ -1714,12 +1775,30 @@ private:
                            "check scene and simulation parameters", "physics");
                 return;
             }
+            if (tmp.backend_name() != fit_backend) {
+                if (!fit_fallback_warned) {
+                    fit_fallback_warned = true;
+                    send_warning("W_BACKEND_FALLBACK",
+                                 "逆向拟合 GPU 初始化失败，已回退 CPU：" + tmp.backend_note(),
+                                 "拟合可继续使用 CPU；请保存诊断日志并检查显卡驱动/OpenCL 环境", "physics");
+                }
+                fit_backend = tmp.backend_name();
+            }
             for (int f = 0; f < steps; ++f) {
                 if (!tmp.step(ierr)) {
                     send_error(req, "E_SOLVER_UNSTABLE", "inverse fit simulation failed: " + ierr,
                                "reduce learning_rate/steps or check mesh and parameters", "physics");
                     return;
                 }
+            }
+            if (tmp.backend_name() != fit_backend) {
+                if (!fit_fallback_warned) {
+                    fit_fallback_warned = true;
+                    send_warning("W_BACKEND_FALLBACK",
+                                 "逆向拟合 GPU 运行时失败，已回退 CPU：" + tmp.backend_note(),
+                                 "拟合已由 CPU 完成当前迭代；请保存诊断日志并检查显卡驱动/OpenCL 环境", "physics");
+                }
+                fit_backend = tmp.backend_name();
             }
             completed = it + 1;
             const std::vector<float>& sim = tmp.positions_f32();
@@ -1854,6 +1933,23 @@ private:
         solver_.set_quality_level(quality_level_);
     }
 
+    // Called after every successful solver_.step(). Solver switches its own
+    // backend_name_ to "cpu" on a runtime GPU failure after restoring the
+    // step-start state; surface that transition once to the plugin as a
+    // non-fatal WARNING and stop treating the session as GPU-backed.
+    void check_runtime_backend_fallback() {
+        if (active_backend_ == "opencl" && solver_.backend_name() == "cpu") {
+            const std::string note = solver_.backend_note();
+            backend_warning_ = "BACKEND_FALLBACK: " +
+                               (note.empty() ? std::string("OpenCL runtime failure") : note) + "；已回退 CPU";
+            log_.log("WARN", backend_warning_);
+            active_backend_ = "cpu";
+            send_warning("W_BACKEND_FALLBACK",
+                         (note.empty() ? std::string("OpenCL 运行时失败") : note) + "；当前步已自动回退 CPU 完成",
+                         "模拟可继续使用；请保存诊断日志并检查显卡驱动/OpenCL 环境", "physics");
+        }
+    }
+
     void step_running_frame() {
         std::string err;
         if (!solver_.step(err)) {
@@ -1863,6 +1959,7 @@ private:
             send_state("solver_error");
             return;
         }
+        check_runtime_backend_fallback();
         note_step_quality(solver_.stats().step_ms);
         if (config_.preview_every <= 1 ||
             (solver_.frame_index() % static_cast<uint32_t>(config_.preview_every)) == 0) {
@@ -1906,6 +2003,7 @@ private:
         stats["collision_max_depth"] = s.collision_max_depth;
         stats["self_collision_max_depth"] = s.self_collision_max_depth;
         stats["stable"] = s.stable;
+        stats["engine_memory"] = engine_memory_value();
         p["stats"] = stats;
         std::vector<uint8_t> binary(pos.size() * sizeof(float));
         std::memcpy(binary.data(), pos.data(), binary.size());
@@ -1928,6 +2026,9 @@ private:
     std::string active_backend_ = "cpu";
     std::string backend_warning_;
     std::string state_ = "CONNECTED";
+    ProcessMemoryInfo memory_sample_;
+    Clock::time_point memory_sampled_at_{};
+    bool memory_sampled_ = false;
     std::string job_id_;
     int job_counter_ = 0;
     Scene scene_;

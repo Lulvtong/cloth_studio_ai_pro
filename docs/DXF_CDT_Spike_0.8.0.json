@@ -1,0 +1,129 @@
+{
+  "tool": "blender_addon/bin/linux-x64/cloth_engine --dxf-spike",
+  "engine_version": "0.8.0",
+  "platform": "linux-x64",
+  "all_triangulation_ok": true,
+  "samples": [
+    {
+      "file": "examples/garment/dxf/concave_piece.dxf",
+      "command": "blender_addon/bin/linux-x64/cloth_engine --dxf-spike examples/garment/dxf/concave_piece.dxf",
+      "exit_code": 0,
+      "result": {
+        "error": "",
+        "ignored_entities": 0,
+        "ok": true,
+        "pieces": [
+          {
+            "grainline_count": 1,
+            "hole_count": 0,
+            "holes": [],
+            "internal_line_count": 0,
+            "notch_count": 1,
+            "outline_point_count": 6,
+            "piece_id": "piece_1",
+            "sew_line_count": 0,
+            "triangulation": {
+              "area_error_m2": 0,
+              "area_expected_m2": 0.64,
+              "area_triangulated_m2": 0.64,
+              "error": "",
+              "flips": 1,
+              "min_angle_deg": 33.6900675259798,
+              "ok": true,
+              "triangle_count": 4,
+              "unconstrained_delaunay_ok": true,
+              "vertex_count": 6
+            }
+          }
+        ],
+        "raw_contours": 2,
+        "triangulation_ok": true,
+        "unit_scale_to_m": 1,
+        "units_found": true,
+        "warnings": []
+      }
+    },
+    {
+      "file": "examples/garment/dxf/legacy_polyline_mm.dxf",
+      "command": "blender_addon/bin/linux-x64/cloth_engine --dxf-spike examples/garment/dxf/legacy_polyline_mm.dxf",
+      "exit_code": 0,
+      "result": {
+        "error": "",
+        "ignored_entities": 0,
+        "ok": true,
+        "pieces": [
+          {
+            "grainline_count": 0,
+            "hole_count": 0,
+            "holes": [],
+            "internal_line_count": 1,
+            "notch_count": 1,
+            "outline_point_count": 4,
+            "piece_id": "piece_1",
+            "sew_line_count": 0,
+            "triangulation": {
+              "area_error_m2": 0,
+              "area_expected_m2": 0.02,
+              "area_triangulated_m2": 0.02,
+              "error": "",
+              "flips": 0,
+              "min_angle_deg": 26.565051177078,
+              "ok": true,
+              "triangle_count": 2,
+              "unconstrained_delaunay_ok": true,
+              "vertex_count": 4
+            }
+          }
+        ],
+        "raw_contours": 2,
+        "triangulation_ok": true,
+        "unit_scale_to_m": 0.001,
+        "units_found": true,
+        "warnings": []
+      }
+    },
+    {
+      "file": "examples/garment/dxf/rect_with_hole.dxf",
+      "command": "blender_addon/bin/linux-x64/cloth_engine --dxf-spike examples/garment/dxf/rect_with_hole.dxf",
+      "exit_code": 0,
+      "result": {
+        "error": "",
+        "ignored_entities": 0,
+        "ok": true,
+        "pieces": [
+          {
+            "grainline_count": 1,
+            "hole_count": 1,
+            "holes": [
+              {
+                "point_count": 4
+              }
+            ],
+            "internal_line_count": 1,
+            "notch_count": 1,
+            "outline_point_count": 4,
+            "piece_id": "piece_1",
+            "sew_line_count": 1,
+            "triangulation": {
+              "area_error_m2": 0,
+              "area_expected_m2": 0.84,
+              "area_triangulated_m2": 0.84,
+              "error": "",
+              "flips": 0,
+              "min_angle_deg": 21.8014094863518,
+              "ok": true,
+              "triangle_count": 8,
+              "unconstrained_delaunay_ok": true,
+              "vertex_count": 10
+            }
+          }
+        ],
+        "raw_contours": 5,
+        "triangulation_ok": true,
+        "unit_scale_to_m": 1,
+        "units_found": true,
+        "warnings": []
+      }
+    }
+  ]
+}

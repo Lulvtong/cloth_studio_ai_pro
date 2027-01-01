@@ -1,0 +1,661 @@
+{
+  "tool": "tools/bench_memory_soak.py",
+  "started_at": "2026-12-31T19:03:09.451368+00:00",
+  "engine": "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/engine/build-linux/bin/cloth_engine",
+  "params": {
+    "iterations": 8,
+    "switch_cycles": 2,
+    "collider_updates": 10,
+    "transforms": 200,
+    "transform_sample_every": 10,
+    "pause_s": 0.55,
+    "same_grid": [
+      24,
+      24
+    ],
+    "big_grid": [
+      48,
+      48
+    ],
+    "small_grid": [
+      10,
+      10
+    ],
+    "warmup": 2
+  },
+  "engine_version": "0.7.0",
+  "platform": "linux-x64",
+  "active_backend": "cpu",
+  "capabilities_engine_memory": {
+    "peak_rss_mb": 4.125,
+    "rss_mb": 4.125
+  },
+  "baseline": {
+    "iter": 0,
+    "rss_mb": 4.25,
+    "peak_mb": 4.25,
+    "source": "os:/proc",
+    "protocol_rss_mb": 4.125,
+    "protocol_peak_mb": 4.125,
+    "label": "post_handshake"
+  },
+  "phases": {
+    "same_scale_rebuild": {
+      "grid": [
+        24,
+        24
+      ],
+      "iterations": 8,
+      "total_frames": 9,
+      "samples": [
+        {
+          "iter": 0,
+          "rss_mb": 4.875,
+          "peak_mb": 4.875,
+          "source": "os:/proc",
+          "protocol_rss_mb": 4.375,
+          "protocol_peak_mb": 4.375,
+          "vertex_count": 576,
+          "triangle_count": 1058,
+          "accepted": true,
+          "start_state": "RUNNING",
+          "stop_state": "STOPPED",
+          "frame_index": 1
+        },
+        {
+          "iter": 1,
+          "rss_mb": 4.875,
+          "peak_mb": 4.875,
+          "source": "os:/proc",
+          "protocol_rss_mb": 4.875,
+          "protocol_peak_mb": 4.875,
+          "vertex_count": 576,
+          "triangle_count": 1058,
+          "accepted": true,
+          "start_state": "RUNNING",
+          "stop_state": "STOPPED",
+          "frame_index": 1
+        },
+        {
+          "iter": 2,
+          "rss_mb": 4.875,
+          "peak_mb": 4.875,
+          "source": "os:/proc",
+          "protocol_rss_mb": 4.875,
+          "protocol_peak_mb": 4.875,
+          "vertex_count": 576,
+          "triangle_count": 1058,
+          "accepted": true,
+          "start_state": "RUNNING",
+          "stop_state": "STOPPED",
+          "frame_index": 2
+        },
+        {
+          "iter": 3,
+          "rss_mb": 4.875,
+          "peak_mb": 4.875,
+          "source": "os:/proc",
+          "protocol_rss_mb": 4.875,
+          "protocol_peak_mb": 4.875,
+          "vertex_count": 576,
+          "triangle_count": 1058,
+          "accepted": true,
+          "start_state": "RUNNING",
+          "stop_state": "STOPPED",
+          "frame_index": 1
+        },
+        {
+          "iter": 4,
+          "rss_mb": 4.875,
+          "peak_mb": 4.875,
+          "source": "os:/proc",
+          "protocol_rss_mb": 4.875,
+          "protocol_peak_mb": 4.875,
+          "vertex_count": 576,
+          "triangle_count": 1058,
+          "accepted": true,
+          "start_state": "RUNNING",
+          "stop_state": "STOPPED",
+          "frame_index": 1
+        },
+        {
+          "iter": 5,
+          "rss_mb": 4.875,
+          "peak_mb": 4.875,
+          "source": "os:/proc",
+          "protocol_rss_mb": 4.875,
+          "protocol_peak_mb": 4.875,
+          "vertex_count": 576,
+          "triangle_count": 1058,
+          "accepted": true,
+          "start_state": "RUNNING",
+          "stop_state": "STOPPED",
+          "frame_index": 1
+        },
+        {
+          "iter": 6,
+          "rss_mb": 4.875,
+          "peak_mb": 4.875,
+          "source": "os:/proc",
+          "protocol_rss_mb": 4.875,
+          "protocol_peak_mb": 4.875,
+          "vertex_count": 576,
+          "triangle_count": 1058,
+          "accepted": true,
+          "start_state": "RUNNING",
+          "stop_state": "STOPPED",
+          "frame_index": 1
+        },
+        {
+          "iter": 7,
+          "rss_mb": 4.875,
+          "peak_mb": 4.875,
+          "source": "os:/proc",
+          "protocol_rss_mb": 4.875,
+          "protocol_peak_mb": 4.875,
+          "vertex_count": 576,
+          "triangle_count": 1058,
+          "accepted": true,
+          "start_state": "RUNNING",
+          "stop_state": "STOPPED",
+          "frame_index": 1
+        }
+      ],
+      "slope": {
+        "warmup": 2,
+        "samples_used": 6,
+        "slope_mb_per_iter": 0.0,
+        "rss_first_mb": 4.875,
+        "rss_last_mb": 4.875,
+        "delta_mb": 0.0,
+        "peak_max_mb": 4.875
+      }
+    },
+    "scene_switch": {
+      "sequence": [
+        "big",
+        "small",
+        "big",
+        "small",
+        "big"
+      ],
+      "big_grid": [
+        48,
+        48
+      ],
+      "small_grid": [
+        10,
+        10
+      ],
+      "samples": [
+        {
+          "iter": 0,
+          "rss_mb": 6.25,
+          "peak_mb": 6.25,
+          "source": "os:/proc",
+          "protocol_rss_mb": 5.0,
+          "protocol_peak_mb": 5.0,
+          "scene": "big",
+          "grid": [
+            48,
+            48
+          ],
+          "vertex_count": 2304,
+          "triangle_count": 4418,
+          "accepted": true,
+          "start_state": "RUNNING",
+          "stop_state": "STOPPED",
+          "frame_index": 1
+        },
+        {
+          "iter": 1,
+          "rss_mb": 6.25,
+          "peak_mb": 6.25,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.25,
+          "protocol_peak_mb": 6.25,
+          "scene": "small",
+          "grid": [
+            10,
+            10
+          ],
+          "vertex_count": 100,
+          "triangle_count": 162,
+          "accepted": true,
+          "start_state": "RUNNING",
+          "stop_state": "STOPPED",
+          "frame_index": 1
+        },
+        {
+          "iter": 2,
+          "rss_mb": 6.375,
+          "peak_mb": 6.375,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.25,
+          "protocol_peak_mb": 6.25,
+          "scene": "big",
+          "grid": [
+            48,
+            48
+          ],
+          "vertex_count": 2304,
+          "triangle_count": 4418,
+          "accepted": true,
+          "start_state": "RUNNING",
+          "stop_state": "STOPPED",
+          "frame_index": 1
+        },
+        {
+          "iter": 3,
+          "rss_mb": 6.375,
+          "peak_mb": 6.375,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.375,
+          "protocol_peak_mb": 6.375,
+          "scene": "small",
+          "grid": [
+            10,
+            10
+          ],
+          "vertex_count": 100,
+          "triangle_count": 162,
+          "accepted": true,
+          "start_state": "RUNNING",
+          "stop_state": "STOPPED",
+          "frame_index": 1
+        },
+        {
+          "iter": 4,
+          "rss_mb": 6.375,
+          "peak_mb": 6.375,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.375,
+          "protocol_peak_mb": 6.375,
+          "scene": "big",
+          "grid": [
+            48,
+            48
+          ],
+          "vertex_count": 2304,
+          "triangle_count": 4418,
+          "accepted": true,
+          "start_state": "RUNNING",
+          "stop_state": "STOPPED",
+          "frame_index": 1
+        }
+      ],
+      "summary": {
+        "big_rss_mb": [
+          6.25,
+          6.375,
+          6.375
+        ],
+        "small_rss_mb": [
+          6.25,
+          6.375
+        ],
+        "last_big_rss_mb": 6.375,
+        "last_small_rss_mb": 6.375,
+        "note": "RSS staying high after shrinking is high-watermark retention, not proof of a leak; only monotonic growth in same-scale rebuilds is treated as a leak signal."
+      }
+    },
+    "collider_mesh_update": {
+      "iterations": 10,
+      "samples": [
+        {
+          "iter": 0,
+          "rss_mb": 6.375,
+          "peak_mb": 6.375,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.375,
+          "protocol_peak_mb": 6.375,
+          "collider_vertices": 144,
+          "collider_triangles": 242,
+          "updated": 1
+        },
+        {
+          "iter": 1,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.375,
+          "protocol_peak_mb": 6.375,
+          "collider_vertices": 1024,
+          "collider_triangles": 1922,
+          "updated": 1
+        },
+        {
+          "iter": 2,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.375,
+          "protocol_peak_mb": 6.375,
+          "collider_vertices": 144,
+          "collider_triangles": 242,
+          "updated": 1
+        },
+        {
+          "iter": 3,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.375,
+          "protocol_peak_mb": 6.375,
+          "collider_vertices": 1024,
+          "collider_triangles": 1922,
+          "updated": 1
+        },
+        {
+          "iter": 4,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.375,
+          "protocol_peak_mb": 6.375,
+          "collider_vertices": 144,
+          "collider_triangles": 242,
+          "updated": 1
+        },
+        {
+          "iter": 5,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.375,
+          "protocol_peak_mb": 6.375,
+          "collider_vertices": 1024,
+          "collider_triangles": 1922,
+          "updated": 1
+        },
+        {
+          "iter": 6,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.375,
+          "protocol_peak_mb": 6.375,
+          "collider_vertices": 144,
+          "collider_triangles": 242,
+          "updated": 1
+        },
+        {
+          "iter": 7,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.375,
+          "protocol_peak_mb": 6.375,
+          "collider_vertices": 1024,
+          "collider_triangles": 1922,
+          "updated": 1
+        },
+        {
+          "iter": 8,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.375,
+          "protocol_peak_mb": 6.375,
+          "collider_vertices": 144,
+          "collider_triangles": 242,
+          "updated": 1
+        },
+        {
+          "iter": 9,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.375,
+          "protocol_peak_mb": 6.375,
+          "collider_vertices": 1024,
+          "collider_triangles": 1922,
+          "updated": 1
+        }
+      ],
+      "slope": {
+        "warmup": 2,
+        "samples_used": 8,
+        "slope_mb_per_iter": 0.0,
+        "rss_first_mb": 6.5,
+        "rss_last_mb": 6.5,
+        "delta_mb": 0.0,
+        "peak_max_mb": 6.5
+      }
+    },
+    "collider_transforms": {
+      "iterations": 200,
+      "samples": [
+        {
+          "iter": 0,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 1,
+          "updated": 1
+        },
+        {
+          "iter": 10,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 11,
+          "updated": 1
+        },
+        {
+          "iter": 20,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 21,
+          "updated": 1
+        },
+        {
+          "iter": 30,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 31,
+          "updated": 1
+        },
+        {
+          "iter": 40,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 41,
+          "updated": 1
+        },
+        {
+          "iter": 50,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 51,
+          "updated": 1
+        },
+        {
+          "iter": 60,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 61,
+          "updated": 1
+        },
+        {
+          "iter": 70,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 71,
+          "updated": 1
+        },
+        {
+          "iter": 80,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 81,
+          "updated": 1
+        },
+        {
+          "iter": 90,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 91,
+          "updated": 1
+        },
+        {
+          "iter": 100,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 101,
+          "updated": 1
+        },
+        {
+          "iter": 110,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 111,
+          "updated": 1
+        },
+        {
+          "iter": 120,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 121,
+          "updated": 1
+        },
+        {
+          "iter": 130,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 131,
+          "updated": 1
+        },
+        {
+          "iter": 140,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 141,
+          "updated": 1
+        },
+        {
+          "iter": 150,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 151,
+          "updated": 1
+        },
+        {
+          "iter": 160,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 161,
+          "updated": 1
+        },
+        {
+          "iter": 170,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 171,
+          "updated": 1
+        },
+        {
+          "iter": 180,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 181,
+          "updated": 1
+        },
+        {
+          "iter": 190,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 191,
+          "updated": 1
+        },
+        {
+          "iter": 199,
+          "rss_mb": 6.5,
+          "peak_mb": 6.5,
+          "source": "os:/proc",
+          "protocol_rss_mb": 6.5,
+          "protocol_peak_mb": 6.5,
+          "transforms_sent": 200,
+          "updated": 1
+        }
+      ],
+      "slope": {
+        "warmup": 2,
+        "samples_used": 19,
+        "slope_mb_per_iter": 0.0,
+        "rss_first_mb": 6.5,
+        "rss_last_mb": 6.5,
+        "delta_mb": 0.0,
+        "peak_max_mb": 6.5
+      },
+      "latest_frame_index": 2,
+      "latest_frame_version": 448
+    }
+  },
+  "checks": {
+    "same_scale_slope_ok": true,
+    "max_same_scale_slope": 0.01,
+    "collider_update_slope_ok": true,
+    "max_collider_update_slope": 0.01
+  },
+  "ok": true,
+  "finished_at": "2026-12-31T19:03:17.969618+00:00"
+}
