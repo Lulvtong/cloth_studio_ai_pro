@@ -1,0 +1,44 @@
+name: Release
+
+# Push a version tag to publish:  git tag -a v0.8.0 -m "v0.8.0" && git push origin v0.8.0
+# Assets are taken from dist/ClothStudioAIPro_<version>_*.zip for that tag only.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: publish release assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stage installers for this tag
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p release-assets
+          shopt -s nullglob
+          files=(dist/*"${VERSION}"*.zip)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::error::No dist/*${VERSION}*.zip found for tag ${GITHUB_REF_NAME}. Upload the build first, then re-tag."
+            exit 1
+          fi
+          cp "${files[@]}" release-assets/
+          ( cd release-assets && sha256sum *.zip > SHA256SUMS.txt )
+          ls -lh release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release-assets/*.zip
+            release-assets/SHA256SUMS.txt
+          generate_release_notes: true
+          prerelease: ${{ startsWith(github.ref_name, 'v0.') }}

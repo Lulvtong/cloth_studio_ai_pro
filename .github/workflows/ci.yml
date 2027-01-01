@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine-and-regression:
+    name: engine build + regression (linux-x64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build cloth_engine
+        run: |
+          cmake -S engine -B engine/build-linux -DCMAKE_BUILD_TYPE=Release
+          cmake --build engine/build-linux -j"$(nproc)"
+
+      - name: Engine version
+        run: ./engine/build-linux/bin/cloth_engine --version
+
+      - name: Engine self-test
+        run: ./engine/build-linux/bin/cloth_engine --self-test
+
+      - name: Python deps
+        run: python3 -m pip install --upgrade jsonschema
+
+      # Blender-dependent scripts (tools/blender_*.py) are NOT run here:
+      # they require a Blender 5.2.x install and a display-less bpy runtime.
+      - name: Regression (engine-facing, no Blender required)
+        run: |
+          set -euo pipefail
+          for t in \
+            test_error_hints \
+            test_protocol_cache \
+            test_windows_pipe_transport_mock \
+            test_backend_fallback \
+            test_runtime_fallback_warning \
+            test_garment_schema \
+            test_dxf_cdt_spike \
+            test_bridge_e2e \
+            test_physics_v2 \
+            test_diagnostics_exact \
+            test_moving_collider \
+            test_anisotropy \
+            test_shear_diagnostics \
+            test_seams \
+            test_inverse_fit ; do
+            echo "::group::$t"
+            python3 "blender_addon/tests/$t.py"
+            echo "::endgroup::"
+          done
