@@ -1,0 +1,39 @@
+{
+  "cmake.sourceDirectory": "${workspaceFolder}/engine",
+  "cmake.buildDirectory": "${workspaceFolder}/engine/build-windows",
+  "cmake.cmakePath": "C:/Program Files/CMake/bin/cmake.exe",
+  "cmake.generator": "Visual Studio 17 2022",
+  "cmake.platform": "x64",
+  "cmake.configureSettings": {
+    "CSP_WITH_CUDA": "OFF"
+  },
+  "cmake.buildArgs": [
+    "--config",
+    "Release"
+  ],
+  "cmake.configureOnOpen": false,
+  "C_Cpp.default.cppStandard": "c++20",
+  "C_Cpp.default.intelliSenseMode": "windows-msvc-x64",
+  "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+  "C_Cpp.codeAnalysis.clangTidy.enabled": true,
+  "C_Cpp.codeAnalysis.clangTidy.path": "C:/Program Files/LLVM/bin/clang-tidy.exe",
+  "C_Cpp.codeAnalysis.clangTidy.config": "${workspaceFolder}/.clang-tidy",
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "python.testing.pytestEnabled": true,
+  "python.testing.pytestArgs": [
+    "dev_env/tests"
+  ],
+  "python.testing.unittestEnabled": false,
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/blender_addon"
+  ],
+  "terminal.integrated.env.windows": {
+    "CSP_BLENDER_EXE": "D:\\Qprogram Files\\Blender\\blender.exe",
+    "CSP_PROJECT_ROOT": "${workspaceFolder}",
+    "CSP_ENGINE": "${workspaceFolder}\\engine\\build-windows\\bin\\cloth_engine.exe"
+  },
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true
+  }
+}

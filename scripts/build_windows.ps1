@@ -18,7 +18,7 @@ $ConfigureArgs = @(
     "-B", "engine/build-windows",
     "-G", "Visual Studio 17 2022",
     "-A", "x64",
-    "-DCSP_WITH_CUDA=" + ($(if ($WithCuda) { "ON" } else { "OFF" }))
+    ("-DCSP_WITH_CUDA=" + $(if ($WithCuda) { "ON" } else { "OFF" }))
 )
 cmake @ConfigureArgs
 cmake --build engine/build-windows --config Release

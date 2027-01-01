@@ -1,0 +1,25 @@
+{
+  "version": "0.2.0",
+  "mcpServers": {
+    "cloth-source-analysis": {
+      "command": "${CSP_PROJECT_ROOT}/.venv/Scripts/python.exe",
+      "args": ["${CSP_PROJECT_ROOT}/dev_env/mcp/source_analysis_mcp.py"]
+    },
+    "cloth-build-test": {
+      "command": "${CSP_PROJECT_ROOT}/.venv/Scripts/python.exe",
+      "args": ["${CSP_PROJECT_ROOT}/dev_env/mcp/build_test_mcp.py"]
+    },
+    "cloth-blender-control": {
+      "command": "${CSP_PROJECT_ROOT}/.venv/Scripts/python.exe",
+      "args": ["${CSP_PROJECT_ROOT}/dev_env/mcp/blender_control_mcp.py"]
+    },
+    "cloth-physics-diagnostics": {
+      "command": "${CSP_PROJECT_ROOT}/.venv/Scripts/python.exe",
+      "args": ["${CSP_PROJECT_ROOT}/dev_env/mcp/physics_diagnostics_mcp.py"]
+    },
+    "cloth-gpu-diagnostics": {
+      "command": "${CSP_PROJECT_ROOT}/.venv/Scripts/python.exe",
+      "args": ["${CSP_PROJECT_ROOT}/dev_env/mcp/gpu_diagnostics_mcp.py"]
+    }
+  }
+}

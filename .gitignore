@@ -10,3 +10,12 @@ __pycache__/
 *.cspc
 *.tmp
 .DS_Store
+
+# AI development environment local state
+.venv/
+.pytest_cache/
+dev_env/logs/
+dev_env/reports/
+dev_env/benchmarks/build/
+dev_env/**/__pycache__/
+

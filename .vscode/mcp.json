@@ -1,0 +1,29 @@
+{
+  "servers": {
+    "cloth-source-analysis": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/dev_env/mcp/source_analysis_mcp.py"]
+    },
+    "cloth-build-test": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/dev_env/mcp/build_test_mcp.py"]
+    },
+    "cloth-blender-control": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/dev_env/mcp/blender_control_mcp.py"]
+    },
+    "cloth-physics-diagnostics": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/dev_env/mcp/physics_diagnostics_mcp.py"]
+    },
+    "cloth-gpu-diagnostics": {
+      "type": "stdio",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/dev_env/mcp/gpu_diagnostics_mcp.py"]
+    }
+  }
+}

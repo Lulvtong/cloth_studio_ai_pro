@@ -1,0 +1,77 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Cloth: Build Windows Engine",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/dev_env/cli.py", "build"],
+      "group": {"kind": "build", "isDefault": true},
+      "problemMatcher": ["$msCompile"]
+    },
+    {
+      "label": "Cloth: Run Dev Env Tests (pytest)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/dev_env/cli.py", "pytest"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Cloth: Run Python Regression (15 tests)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/dev_env/cli.py", "test"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Cloth: Run Physics Regression",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/dev_env/cli.py", "physics"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Cloth: Blender Headless Smoke",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/dev_env/cli.py", "blender-smoke"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Cloth: Blender UI Structure Check",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/dev_env/cli.py", "ui-check"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Cloth: GPU Diagnostics",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/dev_env/cli.py", "gpu"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Cloth: Clang-Tidy",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/dev_env/cli.py", "clang-tidy"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Cloth: Google Benchmark (JSON)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": ["${workspaceFolder}/dev_env/cli.py", "benchmark"],
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}
