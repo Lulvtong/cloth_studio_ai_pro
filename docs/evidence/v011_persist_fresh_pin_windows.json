@@ -1,0 +1,152 @@
+{
+  "blend": "C:\\Users\\14709\\AppData\\Local\\Doubao\\User Data\\Default\\.doubao\\agent_mode\\workspace\\sessions\\38462562843880962\\agents\\m_0cwrwPVW5L6\\v011_pin_persist.blend",
+  "cloth_object": "ClothStudio_Cloth",
+  "checks": {
+    "cloth_object_saved": {
+      "pass": true,
+      "detail": {
+        "object": "ClothStudio_Cloth",
+        "verts": 300
+      }
+    },
+    "pin_group_and_weights_persisted": {
+      "pass": true,
+      "detail": {
+        "weighted": 90,
+        "sample": [
+          [
+            0,
+            1.0
+          ],
+          [
+            1,
+            1.0
+          ],
+          [
+            2,
+            1.0
+          ],
+          [
+            3,
+            1.0
+          ],
+          [
+            4,
+            1.0
+          ]
+        ]
+      }
+    },
+    "blender_cloth_link_persisted": {
+      "pass": true,
+      "detail": {
+        "count": 1,
+        "mods": [
+          {
+            "name": "ClothStudio_PinLink",
+            "group": "ClothStudio_Pin",
+            "stiffness": 1.0,
+            "viewport": false
+          }
+        ]
+      }
+    },
+    "property_group_persisted": {
+      "pass": true,
+      "detail": {
+        "pin_vertex_group": "ClothStudio_Pin",
+        "pin_region_ratio": 0.30000001192092896,
+        "pin_strength": 1.0,
+        "material_preset": "COTTON",
+        "density": 0.20000000298023224,
+        "stretch_compliance": 9.999999747378752e-06,
+        "bend_compliance": 9.999999747378752e-05
+      }
+    },
+    "custom_pin_group_persisted": {
+      "pass": true,
+      "detail": {
+        "exists": true,
+        "count": 10,
+        "weights": [
+          0.8,
+          0.8,
+          0.8,
+          0.8,
+          0.8,
+          0.8,
+          0.8,
+          0.8,
+          0.8,
+          0.8
+        ]
+      }
+    },
+    "fresh_pin_group_90_vertices": {
+      "pass": true,
+      "detail": {
+        "weighted": 90
+      }
+    }
+  },
+  "pin_group": {
+    "exists": true,
+    "weighted": 90,
+    "sample": [
+      [
+        0,
+        1.0
+      ],
+      [
+        1,
+        1.0
+      ],
+      [
+        2,
+        1.0
+      ],
+      [
+        3,
+        1.0
+      ],
+      [
+        4,
+        1.0
+      ]
+    ]
+  },
+  "cloth_modifiers": [
+    {
+      "name": "ClothStudio_PinLink",
+      "group": "ClothStudio_Pin",
+      "stiffness": 1.0,
+      "viewport": false
+    }
+  ],
+  "props": {
+    "pin_vertex_group": "ClothStudio_Pin",
+    "pin_region_ratio": 0.30000001192092896,
+    "pin_strength": 1.0,
+    "material_preset": "COTTON",
+    "density": 0.20000000298023224,
+    "stretch_compliance": 9.999999747378752e-06,
+    "bend_compliance": 9.999999747378752e-05
+  },
+  "custom_pin": {
+    "exists": true,
+    "count": 10,
+    "weights": [
+      0.8,
+      0.8,
+      0.8,
+      0.8,
+      0.8,
+      0.8,
+      0.8,
+      0.8,
+      0.8,
+      0.8
+    ]
+  },
+  "ok": true
+}

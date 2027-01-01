@@ -1,6 +1,67 @@
-# Cloth Studio AI Pro · 阶段 1 可运行原型（v0.8.0）
+# Cloth Studio AI Pro · 六页专业工作台版（v0.11.0）
 
 面向 **Blender 5.2+** 的布料模拟插件：Blender 纯 Python 扩展负责界面/呈现，独立 **C++20 `cloth_engine`** 负责布料 XPBD 求解、碰撞、烘焙与 `.cspc` 缓存。**不调用 Blender 自带 Cloth 求解器。**
+
+> 本文档顶部为 v0.11.0 当前说明；下方「v0.10.1 新增」及更早章节为历史版本记录，其中旧面板名称/版本号仅用于追溯。
+
+## v0.11.0 新增（六页实时工作台：模拟 / 布料 / 物理 / 缓存 / 导出 / 诊断）
+
+本轮把工作台升级为六页参考设计对应的**真实可操作界面**：只改 Python UI/绑定与必要的引脚接口，**未重写求解器**；全部控件绑定真实 `PropertyGroup`、`Operator`、`bpy.data` 与 C++ 引擎，无假按钮、无假进度条、无固定 FPS。
+
+- **统一顶栏与左侧导航**：始终显示 `Cloth Studio AI Pro` 品牌（`MOD_CLOTH` 图标，v0.11.0 已修复原截断）、`v0.11.0`、真实引擎状态（未启动/运行中/已暂停/已停止/烘焙中）、`GPU (OpenCL)`/`CPU` 后端、「设置」入口与返回布局；左侧六个入口：模拟/布料/物理/缓存/导出/诊断，当前页原生蓝色高亮。六页共用同一个 `scene.cloth_studio`、同一个 `runtime` 客户端与同一套遥测缓存，无重复状态源。
+- **模拟页**：传输控制（未启动「开始模拟」；运行中「暂停/停止」；已暂停「继续/单步/停止」；无重复开始按钮）；常用工具 2×2 大按钮「Grab 抓取 / 固定区域编辑 / 退出抓取 / 恢复初始」+ 抓取半径滑块；**固定设置（原生顶点组）**：默认 `ClothStudio_Pin`、上方 30%、权重 1.0，支持选组/创建/重新生成/编辑固定区域（Weight Paint）/同步到引擎/解除，按真实世界向上方向自动识别，不依赖顶点索引或假定世界 Z 轴；场景信息实时读取对象/集合/顶点/面/帧。
+- **顶点组 Pin 与 XPBD 同步**：Python 读取 Blender 原生顶点组逐顶点权重，经场景 payload `pins[].weights` 送入 C++ 引擎 0.9.5；引擎支持部分权重逆质量缩放与每子步混合，GPU 部分固定可用；`active_pin_weights` 回传诊断。用户权重不被 `pin_create_group`/开始模拟/`prepare_scene`/同步覆盖，仅「重新生成固定组」重置为 1.0；换组立即同步到引擎。对象无 Cloth 修改器时创建真实但默认禁用的 `ClothStudio_PinLink` 并同步 `vertex_group_mass`/`pin_stiffness`（避免与 XPBD 双重求解）；已有修改器则只同步。
+- **布料页**：棉布/丝绸/牛仔布/皮革/羊毛/自定义六预设在真实写物理参数（密度、拉伸/弯曲/剪切、摩擦、厚度等），手改转 `CUSTOM`；主参数滑块 + 高级折叠（XPBD、约束、各向异性等现有字段）；保留布料对象/集合管理。
+- **物理页**：标准/快速/精确模式写真实 `substeps`/`iterations`/`realtime_priority`；自碰撞、碰撞厚度、碰撞迭代、碰撞集合、碰撞对象 UIList 增删；地面碰撞开关/高度/地面材质；Seams 缝线区（布料 A/B、最大距离、柔量、自动生成、删除全部、当前对数）。
+- **缓存页**：路径输入 + Blender 目录浏览器；异步 Modal `bake` 与工作线程**真实进度**（`bake_progress_*`，实测 0/30→6/30→29/30→30/30）；同行三按钮「开始烘焙 / 停止烘焙 / 回放缓存」，开始/停止按 `bake_running` 互斥；时间轴回放复选框；校验缓存、清理缓存、刷新信息；真实大小/帧数/起止帧。**`.cspc v1` 结构未改**。
+- **导出页**：只显示实际支持的 `OBJ` 与 `BUNDLE`（不显示未实现 Alembic）；全部/当前帧/指定帧范围、起止帧、动画/法线/应用修改器选项；Blender 目录选择器；真实 `export_cloth` / `export_bundle` 调用和可读错误（缺缓存动画返回 `E_EXPORT_NO_CACHE`）；支持当前帧 OBJ、缓存动画 OBJ 序列、资产包（pattern.json + OBJ + 报告）。报告与迁移表见 `docs/功能测试报告_0.11.0.md`、`docs/旧版功能迁移清单_0.11.0.md`、`docs/已知问题清单_0.11.0.md`。
+- **诊断页**：6 项实时指标（FPS/单步耗时/碰撞对/自碰撞对/当前帧/引擎内存 RSS）、1 秒/10 秒/1 分钟真实采样曲线（无样本显示等待），查看日志/运行诊断/导出诊断报告/重置统计四工具，引擎连接状态/后端/GPU/CPU 信息/协议/错误日志均来自真实引擎/设备，不写死硬件；逆向拟合与质量诊断折叠保留在「专业工具」。
+- **保留原有功能**：旧 30 个操作符全部保留，新增 14 个页面操作符共 44 个；Grab、XPBD、Seams、Inverse、Quality、布料/碰撞对象管理、显示平滑、视角透传均保留；`inverse_fit` 与质量诊断入口保留但本轮未单独实机跑数值用例（见已知问题清单）。
+- **Windows 实机验收（Blender 5.2.6 LTS + GTX 970 OpenCL）**：最终包 SHA-256 `2bdbcd706d08059be5b2a98f24778bae3dfbd358c4cdc80d41f7e3d273fbca8d`；六页切换截图 6/6；核心功能 35/35；缓存/导出 14/14；全新布料 Pin/XPBD 9/9；独立进程重启持久化 5/5 + 6/6；Linux UI stub 139/139、加权 Pin 16/16。六页安装态截图在 `docs/screenshots/ui_011_installed_*.png`，原始 JSON 证据在 `docs/evidence/v011_*_windows.json`。
+- **已知边界**：原生 Blender UI 不能绘制网页式圆角卡片，采用原生深色布局；旧 `.cspc v1` 格式未改但未用 v0.10.1 时期旧文件样本回归；碰撞/Seams 未做数值 A/B；停止烘焙中途取消未实机验证；历史物理回归中 `test_moving_collider.py` 开放面片穿透为既有失败。完整清单见 `docs/已知问题清单_0.11.0.md`。
+
+## v0.10.1 新增（引擎 0.9.4 性能优化：单网格碰撞体查询缓存 + 自碰撞热路径整理）
+
+本轮按《执行摘要.pdf》与真实 Konark 场景基线，针对“碰撞查询占单步耗时 90% 以上”的瓶颈完成优化；**界面、操作符、协议 1.0、`.cspc` v1 缓存格式与场景文件保持不变**，只改 C++ 引擎碰撞/自碰撞热路径、测试与版本号。
+
+- **单网格碰撞体最近点查询跳过缓存（主要收益）**：仅当场景恰有 1 个网格碰撞体且网格闭合、朝向一致（`closed_consistent`）时启用；缓存最近点、平方距离与伪法向有符号距离，只有保守距离下界乘以全网格伪法向最小对齐余弦（`pseudonormal_cos_min`）仍大于碰撞厚度才跳过查询。跳过时保守更新 `last_body_dist2_` 供穿透预筛；不跳过/不遮蔽同一场景中的平面与球体碰撞体。开放、非流形、朝向不一致或多网格碰撞体自动退回完整查询。
+- **自碰撞热路径整理（逐顶点等价）**：复用 `self_applied_/self_cell_* / self_edge_*` 临时缓冲、`self_tri_min_/max_` 按需 resize；`apply_self` 用平方长度比较减少开方；循环内指针提升；整数网格索引 `floor_div_i64` 替代 `std::floor` 并保持位级一致。**不宣称自碰撞显著提速**。
+- **实测收益（同机 A/B，完整证据与限制见 `docs/属性测试与实证_0.10.1.md`）**：
+  - Linux 合成密集水密碰撞体（14146 顶点 / 28288 三角）+ 裙子（704 顶点 / 1280 三角），3 轮原始样本：步耗时中位 9.5937 → 5.2749 ms（**-45.02%**），碰撞阶段中位 8.0656 → 3.7647 ms（**-53.32%**），碰撞数 211 → 210.5，约束阶段基本不变（`docs/evidence/v0101_dense_collider_ab_linux.json`）。
+  - Windows QXS 实机 Blender 5.2.6 + GTX 970，真实 Konark 场景 16 次实时采样：**CPU** 步耗时中位 14.865 → 8.679 ms（**-41.61%**）、碰撞中位 13.671 → 7.506 ms（**-45.09%**）；**OpenCL**（请求/实际均为 opencl、`gpu_used=true`）步耗时中位 19.872 → 12.742 ms（**-35.88%**）、碰撞中位 15.357 → 9.077 ms（**-40.89%**）；两侧采样 16/16 `stable=true`。原始 4 份 JSON 与汇总 `v0101_konark_windows_ab.json` 在 `docs/evidence/`。
+  - Linux 自碰撞 3 轮 A/B：two-layer 37×74 步耗时 -0.91% / 碰撞 -2.36%，single-sheet 74×74 为 +2.43% / +4.2% 噪声级波动（不宣称收益）；自碰撞接触峰值 11643 不变（`docs/evidence/v0101_self_collision_ab_linux.json`）。
+- **语义等价**：3 个确定性场景（密集体、密集体 + y=0.80 平面、双层自碰撞）25–70 帧后逐顶点最大位置差均为 **0.0 m**，碰撞数（251/170/0）、自碰撞数（0/0/591）与最大穿透深度一致（`docs/evidence/v0101_semantic_equivalence_linux.json`）。关键回退修复：最初 `continue` 会跳过后续平面碰撞体，无符号距离跳过会改变“网格 + 平面”物理结果；最终以有符号距离 + 闭合/朝向 + 伪法向余弦门控通过验证。
+- **自动测试**：新增 `test_perf_caches.py` 3/3 PASS（闭合碰撞体 + 平面防遮蔽、朝向不一致网格关闭缓存、自碰撞 scratch 复用），已加入 `tools/run_physics_regression.py`；`test_diagnostics_exact.py` 改为手动 `c.step(frames)` 避免优化后超帧误报（不涉求解器改动）；Linux 统一物理回归 15/16 PASS，唯一失败为既有 `test_moving_collider.py`（开放双三角面片高速穿透，0.10.0 基线已失败，不在缓存路径内）；`test_ui_workbench_v010.py` 7/7 PASS。
+- **Windows 安装态验证**：最终 Windows 包经官方扩展 API 安装到 QXS `user_default`；版本 `0.10.1` / 30 操作符 / 1 面板；`Cloth Studio` 工作区 680×836；真实 Konark 裙子 `quick_start` 后 `RUNNING` /「运行中」/ `GPU (OpenCL)` / 138 帧 / FPS 42.89 / 步耗时 12.16 ms，引擎信息 `引擎 0.9.4`；暂停、返回布局、停止、禁用/重启用、最终禁用全部通过。证据 `docs/evidence/v0101_windows_installed_gui.json` 与 4 张安装态截图。
+- **未实现/边界**：残差控制器、弯曲/稳定性改造、缓存 I/O 分块与 CUDA 求解未在本轮实现；单网格缓存仅在闭合一致网格启用；Windows 真实场景为实时采样（优化版同 Blender 帧推进更多引擎步，不作逐顶点等价依据）；既有 `test_moving_collider.py` 失败未修复。
+
+## v0.10.0 新增（混合式专业工作台 UI/UX 重构）
+
+针对“v0.9.3 只是把旧灰色纵向参数面板重新排列”的反馈，本轮把插件界面从单个超长 N 面板重构为 **N 面板轻量快捷操作 + 独立 Blender 工作区完整工作台** 两种形态，只改 Python 展示层与工作区入口，**未改 C++ 求解器、协议、缓存格式或旧操作符调用逻辑**。
+
+- **轻量快捷面板（普通布局 N 面板）**：在真实 220px 最窄侧栏也能完整显示——品牌 `Cloth Studio AI Pro`、真实状态 + 版本、短后端 + 锁定徽标、按引擎状态变化的传输按钮（开始/暂停/继续/单步/停止）、布料预览摘要与空状态、打开完整工作台按钮、一行实时性能；不再把所有参数堆在 N 面板。
+- **独立宽侧栏工作台（`Cloth Studio` 工作区）**：通过 `cloth_studio_ai_pro.open_workbench` / 快捷面板底部按钮进入，自动追加并切换到 680px 宽侧栏的 `Cloth Studio` 工作区（3D 视口保留实时预览），`cloth_studio_ai_pro.leave_workbench` 返回进入前的工作区。顶部为品牌栏（品牌、版本、状态图标、后端芯片、活动会话「参数已锁定」徽标），底部为实时性能监控（FPS / 步耗时 / 帧 / 碰撞·自碰撞或后端摘要）。
+- **六个产品标签**（`workbench_tab` 持久保存）：`模拟 SIMULATION`（模拟操作中心、布料预览、模拟参数）、`布料 CLOTH`（快速开始、固定 Pin、布料对象与集合、场景同步、测试布料参数折叠区）、`物理 PHYSICS`（材质库预设、碰撞求解、碰撞集合、基础碰撞体）、`缓存 CACHE`（烘焙缓存、缓存回放与校验）、`导出 EXPORT`（导出设置、导出检查）、`诊断 DIAGNOSTICS`（引擎与连接、错误与日志、性能诊断、高级工具：鼠标抓取 / XPBD / Seams 缝线 / 逆向拟合 / 质量诊断，各自独立折叠）。宽侧栏下为两列原生卡片布局，窄于 520px 时自动降级单列。
+- **真实状态与锁定**：按钮启用/禁用、状态图标、错误横幅和性能数值全部来自真实 `state_text` / `client_state` / `perf_*`；运行、暂停、烘焙期间禁用求解器/材质/碰撞/测试布料等需重新提交场景的参数并显示 `LOCKED` 徽标，切标签不改物理参数。`runtime.tag_workbench_redraw()` 以 10Hz 限频给 VIEW_3D 打重绘标记。
+- **完整保留原有功能**：`operators/__init__.py` 共 30 个操作符 = 旧 28 个 + 新增 `open_workbench` / `leave_workbench` 2 个；旧 55 个属性全部保留，另新增 `workbench_tab`（6 项 Enum，持久）、`ui_previous_workspace`（`SKIP_SAVE`）、`ui_show_grab`（会话内）并将旧 5 个折叠 bool 改为持久。所有控件绑定真实属性/操作符，不造假按钮、不伪造后端不存在的「双面碰撞」字段。
+- **新增文件**：`blender_addon/ui/design.py`、`modules.py`、`quick_panel.py`、`full_workbench.py`、`workspace.py` 与工作区模板 `ui/assets/workbench_layout_wide.blend`（99,671 bytes）；`panels/__init__.py` 为单一原生面板 `CLOTHSTUDIO_PT_wb_root`（category `布料`），按工作区名/侧栏宽度分派快捷或完整工作台；`operators/workspace.py` 提供工作区入口操作符；`errors.py`、`runtime.py`、`operators/main.py` 中旧面板名提示同步改为新工作台页面/卡片名。
+- **验证**：Linux 属性测试 `blender_addon/tests/test_ui_workbench_v010.py` **7/7 PASS**（P25–P31，证据 `docs/evidence/v0100_ui_workbench_linux.json`）；全量 20 个 Python 测试脚本中 19 个通过，既有 `test_moving_collider.py` 仍失败（`fast cloth tunneled through mesh collider: min_y=-5.6328`，不经过 UI，本轮未改引擎）。Windows 5.2.6 真机：官方扩展 API 安装最终包后，`Cloth Studio` 工作区 680×836 侧栏、真实 OpenCL 模拟运行中 138 帧 / FPS 40.7 / 步耗时 12.38 ms（多次运行 40.7–44.6 FPS、约 12 ms），暂停/单步/停止/返回 Layout/禁用重启用全部成功；220px 快捷面板品牌、后端与「已锁定」徽标不截断。详见 `docs/属性测试与实证_0.10.0.md`。
+- **已知限制**：原生 Blender 主题不能任意绘制卡片底色/圆角，使用原生 box、图标、间距、`scale_y` 与 split 实现层级；模板缺失回退与窄宽单列降级仅 fake 属性测试覆盖，未在真机人为触发；XPBD/Seams/Inverse/Pin/Grab 控件绑定真实后端但未逐项真机点击，鼠标模态抓取仍需人工验证；真机验证统一加 `--factory-startup` 以绕开用户配置中另一个旧 legacy 插件 `bl_info` 导致的普通启动崩溃（与 v0.10.0 无关）。
+
+## v0.8.2 新增（拖拽显示流畅度：60 Hz 显示平滑 + 边网格自碰撞保留）
+
+- **插件新增 60 Hz 显示平滑层**（`blender_addon/display_smoothing.py`，`runtime.py` 的定时器每 tick 采样）：引擎快照仍按求解器节奏到达（Linux CPU 实时抓取约 30 包/秒、单步约 27 ms），插件在相邻包之间按有限提前量预测并指数平滑显示姿态；无新包超时后衰减收敛到末帧，换场景/重置/缓存回放自动重置，环境变量 `CLOTH_STUDIO_DISPLAY_SMOOTHING=0/false` 可关闭并回退旧行为。
+- **真实引擎实时抓取包流实测（Linux CPU，真实裙子 4645 顶点）**：拖动期间显示刷新占比 55.9% → **100%**，冻结帧 44.1% → **0%**，显示质心 jerk 0.01352 → **0.00339 m/帧²（-74.9%）**；平滑显示相对最新引擎包的平均/最大位置差 1.29 cm / 2.74 cm（拖动路径约 2.35 m）。这是显示层连续性提升，**不是求解器变成 100 倍快**；引擎单步仍约 26.4–27.0 ms。
+- **引擎**：保留专用边-边自碰撞边网格（edge-grid）改动，清理所有实验残余；固定全质量拖拽残余非邻接相交 10 → **0 对**，单步 26.89 → **26.41 ms（-1.8%）**，实时抓取残余 10 → 11 对、单步 26.23 → 26.49 ms（基本持平）。仅子步 2/4 自碰撞、降迭代 8→6 等换速度方案因 P1 穿模不变量失败已回退。
+- **属性测试与实证**：9 类属性 / 27 组生成用例（P1–P9，新增 P9 显示平滑），最终 v0.8.2 Linux 二进制 **27/27 PASS**；含新旧性能基准、实时包流 60 Hz 回放对比视频、并排截图、四联性能图与完整说明，见 `docs/属性测试与实证_0.8.2.md` 与 `docs/evidence/v082_*`。Windows 0.8.2 引擎为 Zig 交叉编译，**本轮未在 Windows/GTX970 实机复测**；对比视频是真实引擎包流软件渲染回放，不是 Blender 视口录屏。
+
+## v0.8.1 新增（抓取穿模与拖动卡顿修复）
+
+- 抓取改为运动学约束 + 子步目标插值；自碰撞网格改为稠密三维格 + 邻域戳记跳步，并在每帧最后子步加入 5 cm 边-边自碰撞，解决单点悬挂拖拽时的远层穿模与 X 形交叉。
+- `realtime_priority` 下按 `config.dt` 限帧并在等待期间继续轮询 IPC；抓取中锁定全质量（4 子步 / 8 迭代），松手后恢复自适应；插件 `MOUSEMOVE` 重绘节流到 60Hz。
+- Windows GTX 970 OpenCL 实测：真实 `裙子碰撞.blend` 拖动后残余非相邻相交 144 → 1 对（松手 0 对），固定抓取点 0/0 对；详细验证与已知边界见 `docs/修复说明_0.8.1.md`，下一阶段路线见 `docs/下一阶段研究路线.md`。
+- **属性测试与实证**：8 类属性 / 24 组生成用例（P1–P8），Linux CPU 新版 24/24 PASS、旧版 v0.8.0 11/24；含新旧性能对照、截图、MP4 录屏与 Windows GTX970 实测数据，详见 `docs/属性测试与实证_0.8.1.md`（证据在 `docs/evidence/`）。
+- 完整实现与历史版本记录仍见下文 v0.8.0 及更早章节。
 
 ## 已实现（v0.2.0）
 
@@ -146,34 +207,42 @@
 
 | 文件 | 说明 |
 |---|---|
-| `ClothStudioAIPro_0.8.0_windows-x64.zip` | Windows x64 扩展包（含 Zig 交叉编译的 0.8.0 `cloth_engine.exe`，PE 静态检查通过，未在 Windows 实机运行） |
-| `ClothStudioAIPro_0.8.0_linux-x64.zip` | Linux x64 扩展包（含 Linux 0.8.0 引擎；Blender 5.2.6 headless 回归与安装包冒烟通过） |
-| `ClothStudioAIPro_0.7.0_windows-x64.zip` | 上一版 Windows 扩展包（保留作回滚） |
-| `ClothStudioAIPro_0.7.0_linux-x64.zip` | 上一版 Linux 扩展包（保留作回滚） |
-| `ClothStudioAIPro_0.6.3_*.zip`（历史） | 上一版 0.6.3 包，保留作回滚 |
-| `ClothStudioAIPro_0.6.2_*.zip`（历史） | 0.6.2 包，保留作回滚 |
-| `ClothStudioAIPro_0.6.1_*.zip`（历史） | 0.6.1 性能优化版，保留作回滚 |
+| `ClothStudioAIPro_0.10.1_windows-x64.zip` | **当前版 Windows x64 扩展包**：插件 0.10.1 + 引擎 0.9.4；已在 Blender 5.2.6 实机安装并验证完整工作台/快捷面板/真实 Konark 模拟控制链路（SHA-256 `9e4c9c4e021472332fc95c443a98f8c30989b7c769326f62db19e896e9b78a41`） |
+| `ClothStudioAIPro_0.10.1_linux-x64.zip` | **当前版 Linux x64 扩展包**：插件 0.10.1 + 引擎 0.9.4；Linux 回归、语义等价与打包通过（SHA-256 `1949c124735c109b23fb8abea238d10f2a7d2d7ba58912cdc201e59e01985906`） |
+| `ClothStudioAIPro_0.10.0_*.zip`（历史） | 上一版混合式工作台包，保留作回滚 |
+| `ClothStudioAIPro_0.9.3_*.zip`（历史） | 0.9.3 紧凑工作台包，保留作回滚 |
+| `ClothStudioAIPro_0.8.0_*.zip` 及更早 | 历史版本包，保留作回滚 |
 
-每个压缩包根目录即扩展根目录（`blender_manifest.toml`、`__init__.py`、`bin/<platform>/cloth_engine(.exe)`、`使用说明.md`、`LICENSE`）。
+每个压缩包根目录即扩展根目录（`blender_manifest.toml`、`__init__.py`、`ui/`、`bin/<platform>/cloth_engine(.exe)`、`使用说明.md`、`LICENSE`）。完整源码包 `ClothStudioAIPro_0.10.1_full_source.zip` 位于项目上级目录。
 
 ## 文档
 
-- `docs/使用说明.md`：安装、快速开始、v0.2.0 新功能上手、参数、缓存格式、Windows/Linux 构建、自动测试、限制与排查。
+- `docs/属性测试与实证_0.10.1.md`：v0.10.1 性能瓶颈分析、查询缓存门控与自碰撞整理、Linux A/B 原始样本、Windows 真实 Konark CPU/OpenCL A/B、语义等价、守卫测试、安装态验证与限制。
+- `docs/属性测试与实证_0.10.0.md`：v0.10.0 混合式工作台架构、六标签映射、P25–P31 属性测试、Linux 回归、Windows 实机安装态验证、截图与已知限制（历史）。
+- `docs/属性测试与实证_0.9.3.md`：上一版单标签紧凑工作台报告（历史）。
+- `docs/使用说明.md`：安装、快速开始、**v0.10.1 性能优化说明与 v0.10.0 混合式界面使用**、参数、缓存格式、Windows/Linux 构建、自动测试、限制与排查。
 - `docs/03_阶段1实现与验证报告.md`：代码结构、验证结果、未验证项与目标机（RTX 4060 / Windows）验收清单。
 - `docs/04_执行附件A_MVP功能清单_数据结构_第一阶段验收表.md`：面向完整 AI 服装生产系统的执行附件（MVP 范围、核心数据结构、第一阶段验收表与当前差距）。
 - `docs/01_第一阶段技术可行性报告与实施方案.md`、`docs/02_通信协议草案_v0.1.md`、`docs/架构图.png/.svg`、`schemas/protocol_envelope_v1.json`：阶段 0/1 前期方案（历史交付）。
 
-## 验证摘要（Linux x64 云主机 + Blender 5.2.6 LTS 无界面）
+## 验证摘要（v0.10.1，Linux x64 云主机 + Windows QXS 实机 Blender 5.2.6 LTS）
 
-- `engine/build-linux/bin/cloth_engine --self-test`：通过（`cloth_engine 0.8.0`，含 GPU 传输/故障注入、GarmentDocument、DXF/CDT spike 自检）。
-- `python3 blender_addon/tests/test_protocol_cache.py`、`test_windows_pipe_transport_mock.py`、`test_backend_fallback.py`、`test_bridge_e2e.py`：全部通过。
-- `python3 blender_addon/tests/test_physics_v2.py`：通过（网格碰撞体/自碰撞对照/抓取摆动，`PHYSICS_V2_TESTS_OK`）。
-- Blender 5.2.6 source/installed：`tools/blender_state_recovery_test.py`（17 项）`STATE_RECOVERY_OK`；`tools/blender_physics_v2_test.py` `PHYSICS_V2_BLENDER_OK`；`tools/blender_smoke_test.py` B1–B8 通过（见 `docs/03_阶段1实现与验证报告.md` 与 `docs/验证_*`）。
-- Windows 0.8.0 包内 `.exe` 为 Linux 下 Zig 交叉编译产物（PE32+；导入表仅 `KERNEL32.dll` + Windows 内置 `api-ms-win-crt-*`，无额外运行时 DLL，静态检查无 AVX，版本字符串 `0.8.0` / `0.8.0-zig`），**未在 Windows 上执行**；需按使用说明在目标机验证。
+- 引擎：Linux / Windows 均为 `cloth_engine 0.9.4`；Linux SHA-256 `0524525fafd994a00c96b23c722db1e4c076cf7319ed588aeaf8b8c624455c91`，Windows SHA-256 `ce670ed8eb958e74ae226fb61efb5195c702ce4f34a1255c5a99bb37c9837ed7`。
+- Linux A/B（3 轮原始样本）：密集水密碰撞体 + 裙子步耗时中位 9.5937 → 5.2749 ms（-45.02%），碰撞阶段 8.0656 → 3.7647 ms（-53.32%）；自碰撞 two-layer -0.91% / -2.36%，single-sheet 为噪声级波动；语义对照 3 场景逐顶点最大差 0.0 m。证据 `docs/evidence/v0101_dense_collider_ab_linux.json`、`v0101_self_collision_ab_linux.json`、`v0101_semantic_equivalence_linux.json`。
+- Windows 真实 Konark A/B（16 次实时采样）：CPU 步耗时中位 14.865 → 8.679 ms（-41.61%）、碰撞中位 13.671 → 7.506 ms（-45.09%）；OpenCL 实际 `opencl`、`gpu_used=true`，步耗时中位 19.872 → 12.742 ms（-35.88%）、碰撞中位 15.357 → 9.077 ms（-40.89%）；两侧 16/16 稳定。证据 `docs/evidence/v0101_konark_windows_ab.json` 与 4 份原始 JSON。
+- 自动测试：`test_perf_caches.py` 3/3 PASS；`test_ui_workbench_v010.py` 7/7 PASS；Linux 统一物理回归 15/16 PASS，唯一失败为既有 `test_moving_collider.py`（开放面片高速穿透，非本轮引入）。证据 `docs/evidence/v0101_physics_regression_linux.json`。
+- `python3 scripts/package_addon.py --version 0.10.1 --out dist --platform all`：生成 Windows / Linux 两个安装包；Windows SHA-256 `9e4c9c4e021472332fc95c443a98f8c30989b7c769326f62db19e896e9b78a41`，Linux SHA-256 `1949c124735c109b23fb8abea238d10f2a7d2d7ba58912cdc201e59e01985906`。
+- Windows 0.10.1 安装态（Blender 5.2.6 LTS，`--factory-startup`）：官方扩展 API 安装最终 Windows 包；插件 `0.10.1`、30 Operator / 1 Panel；`Cloth Studio` 工作区 VIEW_3D 1916×888、UI 680×836、category「布料」；真实 Konark 裙子 `quick_start` 后 `RUNNING` /「运行中」/ `GPU (OpenCL)` / 138 帧 / FPS 42.89 / 步耗时 12.16 ms，引擎信息 `引擎 0.9.4 | 协议 1.0 | 请求 auto / 实际 opencl`；暂停帧 156；返回 Layout 后快捷面板「已暂停」；停止「已停止」；禁用/重启用/最终禁用通过；5 张截图生成成功（4 张归档）。证据 `docs/evidence/v0101_windows_installed_gui.json`。
+- 说明：用户机器普通启动会被另一个旧 legacy 插件的 `bl_info` 解析错误打断，与 v0.10.1 无关；验证均在 `--factory-startup` 下进行，扩展仍从 `user_default` 正式安装目录加载。
 
-## 已知限制
+## 已知限制（v0.10.1）
 
-- CUDA 求解未接入；无 GPU 性能数据；RTX 4060 8GB 目标机尚未实测。
-- 物理为单块布料 + 平面/球体 + 静态三角网格碰撞体 + 自碰撞；无两块独立布料间碰撞、运动网格碰撞体、撕裂、缝纫、风场；材质预设为工程起步常数。
-- 鼠标模态操作符 `grab_cloth` 的屏幕拾取/拖动事件无法在无界面模式模拟，需要在带窗口的 Blender 中实测；底层抓取/释放路径已通过 Blender 定时器测试。
-- AI 本地模块（`ai_local/`）为占位，无联网/上传逻辑。
+- 性能收益仅覆盖已验证工作负载：单网格碰撞体查询跳过只在**恰有一个闭合且朝向一致的网格碰撞体**时启用；开放/非流形/朝向不一致/多网格碰撞体自动退回完整查询；自碰撞仅小幅/噪声级收益，不宣称显著提速。
+- Windows 真实 Konark 数据为实时采样，同一 Blender 帧下优化版推进更多引擎步，耗时对比不等同于逐顶点等价；严格语义等价以 Linux 确定性对照为准。
+- 本轮未实现残差控制器、弯曲/稳定性改造、缓存 I/O 分块、CUDA 求解器与 GPU 碰撞；既有 `test_moving_collider.py` 开放面片穿透失败未修复。
+- 原生 Blender 主题不允许插件绘制任意卡片底色、圆角或自定义字体，本轮以原生 box、图标、间距、`scale_y` 与两列 split 构造层级；未使用位图截图伪造界面。
+- 原生面板不能嵌入实时位图，「布料预览」为实时数据摘要 + 「在视口查看」，真实 3D 视口承担实时预览。
+- 后端没有「双面碰撞」字段，界面不放无效开关；导出仍只有后端真实支持的资产包格式；材质库位于「物理」页。
+- 工作区模板缺失/加载失败时的 `_duplicate_workspace` 回退与窄于 520px 的单列降级仅由 fake 属性测试验证，未在真机人为触发；10Hz 重绘限频只有 P31 纯测试与真机观察，未做真机 FPS A/B 基准。
+- XPBD / Seams / Inverse / Pin / Grab / Quality 控件均绑定既有真实操作符与属性（P25/P29 覆盖），真机自动化实际点击的是模拟开始/暂停/单步/停止/返回/开关插件；其余专业工具未逐项真机点击，鼠标模态抓取仍需人工在视口验证。
+- 历史版本 / 旧功能边界仍适用于对应模块：CUDA 求解未接入（CUDA 仅设备探测与自检）、物理范围（无布料-布料碰撞、撕裂、风场等）、材质预设为工程起步常数而非实测标定、`ai_local/` 为占位。

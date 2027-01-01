@@ -1,0 +1,86 @@
+{
+  "new_summary": {
+    "passed_cases": 24,
+    "total_cases": 24,
+    "ok": true
+  },
+  "old_summary": {
+    "passed_cases": 11,
+    "total_cases": 24,
+    "ok": false
+  },
+  "per_property": [
+    {
+      "property": "P1_grab_drag_penetration",
+      "description": "真实裙子拖拽抓取跟随且残余相交<0.50%",
+      "new_passed_cases": 3,
+      "old_passed_cases": 2,
+      "cases": 3,
+      "new_ok": true,
+      "old_ok": false
+    },
+    {
+      "property": "P2_edge_edge_crossing",
+      "description": "边-边交叉1帧内消解",
+      "new_passed_cases": 5,
+      "old_passed_cases": 0,
+      "cases": 5,
+      "new_ok": true,
+      "old_ok": false
+    },
+    {
+      "property": "P3_self_collision_layers",
+      "description": "双层自碰撞不穿透",
+      "new_passed_cases": 2,
+      "old_passed_cases": 2,
+      "cases": 2,
+      "new_ok": true,
+      "old_ok": true
+    },
+    {
+      "property": "P4_grab_quality_lock",
+      "description": "抓取期间保持q0/4子步",
+      "new_passed_cases": 2,
+      "old_passed_cases": 0,
+      "cases": 2,
+      "new_ok": true,
+      "old_ok": false
+    },
+    {
+      "property": "P5_release_quality_recovery",
+      "description": "松手后前5帧出现全质量",
+      "new_passed_cases": 2,
+      "old_passed_cases": 0,
+      "cases": 2,
+      "new_ok": true,
+      "old_ok": false
+    },
+    {
+      "property": "P6_realtime_pacing",
+      "description": "实时限帧/关闭后不限帧",
+      "new_passed_cases": 5,
+      "old_passed_cases": 2,
+      "cases": 5,
+      "new_ok": true,
+      "old_ok": false
+    },
+    {
+      "property": "P7_gpu_first_step_no_grab",
+      "description": "GPU首步无抓取不崩溃",
+      "new_passed_cases": 2,
+      "old_passed_cases": 2,
+      "cases": 2,
+      "new_ok": true,
+      "old_ok": true
+    },
+    {
+      "property": "P8_mouse_redraw_throttle",
+      "description": "MOUSEMOVE重绘<=61次/秒",
+      "new_passed_cases": 3,
+      "old_passed_cases": 3,
+      "cases": 3,
+      "new_ok": true,
+      "old_ok": true
+    }
+  ]
+}

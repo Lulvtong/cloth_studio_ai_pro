@@ -1,0 +1,104 @@
+{
+  "ok": true,
+  "steps": [
+    "addon 0.9.3",
+    "file opened",
+    "setup done",
+    "ui_region=<bpy_struct, Region at 0x00000197D8751020> has_attr=True",
+    "initial_category=View",
+    "active_category=布料",
+    "shot ui_093_module_模拟.png ok=True",
+    "shot ui_093_module_碰撞.png ok=True",
+    "shot ui_093_module_材质.png ok=True",
+    "shot ui_093_module_布料.png ok=True",
+    "shot ui_093_module_缓存.png ok=True",
+    "shot ui_093_module_导出.png ok=True",
+    "shot ui_093_module_工具.png ok=True",
+    "shot ui_093_module_诊断.png ok=True",
+    "shot ui_093_tools_expanded.png ok=True",
+    "shot ui_093_cloth_expanded.png ok=True"
+  ],
+  "shots": [
+    {
+      "shot": "ui_093_module_模拟.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 447896,
+      "module": "SIMULATION",
+      "label": "模拟"
+    },
+    {
+      "shot": "ui_093_module_碰撞.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 443411,
+      "module": "COLLISION",
+      "label": "碰撞"
+    },
+    {
+      "shot": "ui_093_module_材质.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 443925,
+      "module": "MATERIAL",
+      "label": "材质"
+    },
+    {
+      "shot": "ui_093_module_布料.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 457483,
+      "module": "CLOTH",
+      "label": "布料"
+    },
+    {
+      "shot": "ui_093_module_缓存.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 430719,
+      "module": "CACHE",
+      "label": "缓存"
+    },
+    {
+      "shot": "ui_093_module_导出.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 435334,
+      "module": "EXPORT",
+      "label": "导出"
+    },
+    {
+      "shot": "ui_093_module_工具.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 442542,
+      "module": "TOOLS",
+      "label": "工具"
+    },
+    {
+      "shot": "ui_093_module_诊断.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 432119,
+      "module": "DIAGNOSTICS",
+      "label": "诊断"
+    },
+    {
+      "shot": "ui_093_tools_expanded.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 458488,
+      "module": "TOOLS",
+      "variant": "expanded"
+    },
+    {
+      "shot": "ui_093_cloth_expanded.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 459159,
+      "module": "CLOTH",
+      "variant": "expanded"
+    }
+  ],
+  "error": null
+}

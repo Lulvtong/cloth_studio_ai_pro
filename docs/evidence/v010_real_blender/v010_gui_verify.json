@@ -1,0 +1,283 @@
+{
+  "ok": true,
+  "steps": [
+    "addon registered 0.10.0",
+    "file opened",
+    "shot ui_010_quick_layout.png ok=True",
+    "shot ui_010_full_sim_idle.png ok=True",
+    "shot ui_010_full_cloth.png ok=True",
+    "shot ui_010_full_physics.png ok=True",
+    "shot ui_010_full_cache.png ok=True",
+    "shot ui_010_full_export.png ok=True",
+    "shot ui_010_full_diagnostics.png ok=True",
+    "shot ui_010_full_diagnostics_expanded.png ok=True",
+    "shot ui_010_full_sim_running.png ok=True",
+    "shot ui_010_full_sim_paused.png ok=True",
+    "shot ui_010_quick_after_return.png ok=True"
+  ],
+  "shots": [
+    {
+      "shot": "ui_010_quick_layout.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 625531,
+      "screen": "quick_Layout_280"
+    },
+    {
+      "shot": "ui_010_full_sim_idle.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 214021,
+      "screen": "full_SIMULATION_idle"
+    },
+    {
+      "shot": "ui_010_full_cloth.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 186078,
+      "tab": "CLOTH"
+    },
+    {
+      "shot": "ui_010_full_physics.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 203384,
+      "tab": "PHYSICS"
+    },
+    {
+      "shot": "ui_010_full_cache.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 166563,
+      "tab": "CACHE"
+    },
+    {
+      "shot": "ui_010_full_export.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 167905,
+      "tab": "EXPORT"
+    },
+    {
+      "shot": "ui_010_full_diagnostics.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 183672,
+      "tab": "DIAGNOSTICS"
+    },
+    {
+      "shot": "ui_010_full_diagnostics_expanded.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 222509,
+      "tab": "DIAGNOSTICS",
+      "variant": "expanded"
+    },
+    {
+      "shot": "ui_010_full_sim_running.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 243855,
+      "screen": "full_SIMULATION_running"
+    },
+    {
+      "shot": "ui_010_full_sim_paused.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 245737,
+      "screen": "full_SIMULATION_paused"
+    },
+    {
+      "shot": "ui_010_quick_after_return.png",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 643261,
+      "screen": "quick_after_return"
+    }
+  ],
+  "error": null,
+  "states": {
+    "running": {
+      "state_text": "运行中",
+      "client_state": "RUNNING",
+      "connected": true,
+      "scene_info": "704 顶点 / 1280 三角面 | 布料 1 件 | 固定点 64 | 缝线 0 | 剪切 640 | 碰撞体 1 | 网格碰撞体 0 (0 三角面) | 自碰撞 开",
+      "stats_text": "帧 136 | 步耗时 10.53 ms\n碰撞 0 | 自碰撞 40\n约束误差 0.00414 | GPU(OpenCL)",
+      "perf_frame": 136,
+      "perf_step_ms": 10.525799751281738,
+      "perf_fps": 45.14628219604492,
+      "perf_backend": "GPU (OpenCL)",
+      "last_error": "",
+      "engine_info": "引擎 0.9.3 | 协议 1.0 | 平台 windows-x64 | 请求 auto / 实际 opencl | 可用 cpu,opencl | 设备: NVIDIA GeForce GTX 970 (OpenCL 3.0 CUDA | NVIDIA CUDA, 4095 MB)",
+      "is_session_active_design": true
+    },
+    "paused": {
+      "state_text": "已暂停",
+      "client_state": "PAUSED",
+      "last_error": ""
+    },
+    "after_step": {
+      "state_text": "已暂停",
+      "client_state": "PAUSED",
+      "perf_frame": 159,
+      "last_error": ""
+    },
+    "stopped": {
+      "state_text": "已停止",
+      "client_state": "STOPPED",
+      "last_error": ""
+    }
+  },
+  "addon_version": "0.10.0",
+  "operator_count_registered": 30,
+  "panel_count_registered": 1,
+  "template_exists": true,
+  "quick_layout": {
+    "workspace": "Layout",
+    "ui_width": 220,
+    "ui_height": 766,
+    "category": "布料",
+    "active_category": "布料",
+    "areas": [
+      {
+        "type": "PROPERTIES",
+        "width": 551,
+        "height": 471
+      },
+      {
+        "type": "OUTLINER",
+        "width": 551,
+        "height": 486
+      },
+      {
+        "type": "DOPESHEET_EDITOR",
+        "width": 1362,
+        "height": 110
+      },
+      {
+        "type": "VIEW_3D",
+        "width": 1362,
+        "height": 818,
+        "ui_width": 220,
+        "ui_height": 766,
+        "active_category": "布料",
+        "show_region_ui": true
+      },
+      {
+        "type": "DOPESHEET_EDITOR",
+        "width": 1362,
+        "height": 26
+      }
+    ]
+  },
+  "props_initial": {
+    "cloth_object": null,
+    "cloth_collection": null,
+    "collision_collection": null,
+    "state_text": "未启动",
+    "active_module": "SIMULATION",
+    "workbench_tab": "SIMULATION",
+    "enable_pins": true
+  },
+  "before_open_workspace": "Layout",
+  "open_workbench_ret": [
+    "FINISHED"
+  ],
+  "after_open": {
+    "workspace": "Cloth Studio",
+    "areas": [
+      {
+        "type": "DOPESHEET_EDITOR",
+        "width": 1916,
+        "height": 69
+      },
+      {
+        "type": "VIEW_3D",
+        "width": 1916,
+        "height": 888,
+        "ui_width": 680,
+        "ui_height": 836,
+        "active_category": "布料",
+        "show_region_ui": true
+      }
+    ],
+    "workspace_names": [
+      "Animation",
+      "Cloth Studio",
+      "Compositing",
+      "Geometry Nodes",
+      "Layout",
+      "Modeling",
+      "Rendering",
+      "Scripting",
+      "Sculpting",
+      "Shading",
+      "Texture Paint",
+      "UV Editing"
+    ],
+    "prev_saved": "Layout"
+  },
+  "quick_start_ret": [
+    "FINISHED"
+  ],
+  "pause_ret": [
+    "FINISHED"
+  ],
+  "step_ret": [
+    "FINISHED"
+  ],
+  "stop_ret": [
+    "FINISHED"
+  ],
+  "leave_ret": [
+    "FINISHED"
+  ],
+  "after_leave": {
+    "workspace": "Layout",
+    "areas": [
+      {
+        "type": "PROPERTIES",
+        "width": 551,
+        "height": 471
+      },
+      {
+        "type": "OUTLINER",
+        "width": 551,
+        "height": 486
+      },
+      {
+        "type": "DOPESHEET_EDITOR",
+        "width": 1362,
+        "height": 110
+      },
+      {
+        "type": "VIEW_3D",
+        "width": 1362,
+        "height": 818,
+        "ui_width": 220,
+        "ui_height": 766,
+        "active_category": "布料",
+        "show_region_ui": true
+      },
+      {
+        "type": "DOPESHEET_EDITOR",
+        "width": 1362,
+        "height": 26
+      }
+    ],
+    "reveal": {
+      "ui_width": 220,
+      "ui_height": 766,
+      "category": "布料",
+      "active_category": "布料"
+    }
+  },
+  "quick_after": {
+    "state_text": "已停止",
+    "cloth_object": "skirt_object",
+    "workbench_tab": "SIMULATION",
+    "ui_show_grab": false
+  },
+  "unregister_ok": true,
+  "post_unregister_has_timer": false
+}

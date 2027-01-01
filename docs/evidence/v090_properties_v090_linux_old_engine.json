@@ -1,0 +1,214 @@
+{
+  "engine": "/tmp/old_engine/build-linux/bin/cloth_engine",
+  "passed": false,
+  "total_cases": 18,
+  "failed_cases": 10,
+  "properties": [
+    {
+      "property": "P14_outward_shell_ejection",
+      "description": "闭合壳内向伪法线投影把内部点推到壳外",
+      "seeds": [
+        1,
+        4,
+        9,
+        16
+      ],
+      "passed": false,
+      "cases": [
+        {
+          "seed": 1,
+          "passed": false,
+          "error": "AssertionError: P14 violated seed=1: {'inside_before': 4, 'inside_after': 4, 'min_surface_clearance_m': 0.05643, 'max_patch_move_m': 0.0}"
+        },
+        {
+          "seed": 4,
+          "passed": false,
+          "error": "AssertionError: P14 violated seed=4: {'inside_before': 4, 'inside_after': 4, 'min_surface_clearance_m': 0.04963, 'max_patch_move_m': 0.0}"
+        },
+        {
+          "seed": 9,
+          "passed": false,
+          "error": "AssertionError: P14 violated seed=9: {'inside_before': 4, 'inside_after': 4, 'min_surface_clearance_m': 0.06062, 'max_patch_move_m': 0.0}"
+        },
+        {
+          "seed": 16,
+          "passed": false,
+          "error": "AssertionError: P14 violated seed=16: {'inside_before': 4, 'inside_after': 4, 'min_surface_clearance_m': 0.05349, 'max_patch_move_m': 0.0}"
+        }
+      ]
+    },
+    {
+      "property": "P15_self_collision_displacement_cap",
+      "description": "自碰撞限幅使多层折叠布料不发生坐标爆炸",
+      "seeds": [
+        2,
+        5,
+        11
+      ],
+      "passed": true,
+      "cases": [
+        {
+          "seed": 2,
+          "passed": true,
+          "metrics": {
+            "layers": 4,
+            "self_th": 0.0047,
+            "self_contacts_max": 858,
+            "max_edge_ratio": 1.0,
+            "max_span_m": 0.189,
+            "max_travel_m": 0.188,
+            "allowed_travel_m": 0.83,
+            "finite": true
+          }
+        },
+        {
+          "seed": 5,
+          "passed": true,
+          "metrics": {
+            "layers": 6,
+            "self_th": 0.0047,
+            "self_contacts_max": 3486,
+            "max_edge_ratio": 1.0,
+            "max_span_m": 0.23,
+            "max_travel_m": 0.226,
+            "allowed_travel_m": 0.829,
+            "finite": true
+          }
+        },
+        {
+          "seed": 11,
+          "passed": true,
+          "metrics": {
+            "layers": 5,
+            "self_th": 0.0057,
+            "self_contacts_max": 2001,
+            "max_edge_ratio": 1.0,
+            "max_span_m": 0.214,
+            "max_travel_m": 0.218,
+            "allowed_travel_m": 0.973,
+            "finite": true
+          }
+        }
+      ]
+    },
+    {
+      "property": "P16_kabsch_rigid_pin_targets",
+      "description": "固定点加权Kabsch刚体跟随旋转且腰口不撕裂",
+      "seeds": [
+        3,
+        7,
+        15,
+        21
+      ],
+      "passed": true,
+      "cases": [
+        {
+          "seed": 3,
+          "passed": true,
+          "metrics": {
+            "max_rigid_target_err_m": 0.0,
+            "max_pair_distance_err_m": 0.0,
+            "translation_only_rot_gain_m": 0.1353,
+            "legacy_per_pin_pair_err_m": 0.2206
+          }
+        },
+        {
+          "seed": 7,
+          "passed": true,
+          "metrics": {
+            "max_rigid_target_err_m": 0.0,
+            "max_pair_distance_err_m": 0.0,
+            "translation_only_rot_gain_m": 0.0713,
+            "legacy_per_pin_pair_err_m": 0.0701
+          }
+        },
+        {
+          "seed": 15,
+          "passed": true,
+          "metrics": {
+            "max_rigid_target_err_m": 0.0,
+            "max_pair_distance_err_m": 0.0,
+            "translation_only_rot_gain_m": 0.1203,
+            "legacy_per_pin_pair_err_m": 0.2107
+          }
+        },
+        {
+          "seed": 21,
+          "passed": true,
+          "metrics": {
+            "max_rigid_target_err_m": 0.0,
+            "max_pair_distance_err_m": 0.0,
+            "translation_only_rot_gain_m": 0.0766,
+            "legacy_per_pin_pair_err_m": 0.1046
+          }
+        }
+      ]
+    },
+    {
+      "property": "P17_multi_shell_union_escape",
+      "description": "重叠闭合壳内点全部弹出且不被最近外表面漏检",
+      "seeds": [
+        1,
+        5,
+        8,
+        13
+      ],
+      "passed": false,
+      "cases": [
+        {
+          "seed": 1,
+          "passed": false,
+          "error": "AssertionError: P17 violated seed=1: {'inside_A_only_before': 4, 'inside_both_before': 4, 'inside_union_after': 8, 'max_move_m': 0.0023}"
+        },
+        {
+          "seed": 5,
+          "passed": false,
+          "error": "AssertionError: P17 violated seed=5: {'inside_A_only_before': 4, 'inside_both_before': 4, 'inside_union_after': 8, 'max_move_m': 0.0}"
+        },
+        {
+          "seed": 8,
+          "passed": false,
+          "error": "AssertionError: P17 violated seed=8: {'inside_A_only_before': 4, 'inside_both_before': 4, 'inside_union_after': 8, 'max_move_m': 0.0018}"
+        },
+        {
+          "seed": 13,
+          "passed": false,
+          "error": "AssertionError: P17 violated seed=13: {'inside_A_only_before': 4, 'inside_both_before': 4, 'inside_union_after': 8, 'max_move_m': 0.0016}"
+        }
+      ]
+    },
+    {
+      "property": "P18_bvh_rebuild_deformed_collider",
+      "description": "大旋转变形碰撞体更新后布料仍被挡在壳外",
+      "seeds": [
+        2,
+        6,
+        14
+      ],
+      "passed": false,
+      "cases": [
+        {
+          "seed": 2,
+          "passed": false,
+          "error": "AssertionError: P18 violated seed=2: {'rotation_deg': 68.5, 'shift_y_m': 0.062, 'collisions': 24, 'inside_after': 12, 'finite': True}"
+        },
+        {
+          "seed": 6,
+          "passed": false,
+          "error": "AssertionError: P18 violated seed=6: {'rotation_deg': 62.8, 'shift_y_m': 0.079, 'collisions': 18, 'inside_after': 7, 'finite': True}"
+        },
+        {
+          "seed": 14,
+          "passed": true,
+          "metrics": {
+            "rotation_deg": 38.7,
+            "shift_y_m": 0.086,
+            "collisions": 20,
+            "inside_after": 0,
+            "finite": true
+          }
+        }
+      ]
+    }
+  ]
+}

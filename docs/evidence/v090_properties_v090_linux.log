@@ -1,0 +1,19 @@
+[PASS] P14_outward_shell_ejection seed=1 {'inside_before': 4, 'inside_after': 0, 'min_surface_clearance_m': 0.002, 'max_patch_move_m': 0.0694}
+[PASS] P14_outward_shell_ejection seed=4 {'inside_before': 4, 'inside_after': 0, 'min_surface_clearance_m': 0.002, 'max_patch_move_m': 0.0709}
+[PASS] P14_outward_shell_ejection seed=9 {'inside_before': 4, 'inside_after': 0, 'min_surface_clearance_m': 0.002, 'max_patch_move_m': 0.0908}
+[PASS] P14_outward_shell_ejection seed=16 {'inside_before': 4, 'inside_after': 0, 'min_surface_clearance_m': 0.002, 'max_patch_move_m': 0.0749}
+[PASS] P15_self_collision_displacement_cap seed=2 {'layers': 4, 'self_th': 0.0047, 'self_contacts_max': 858, 'max_edge_ratio': 1.0, 'max_span_m': 0.189, 'max_travel_m': 0.188, 'allowed_travel_m': 0.83, 'finite': True}
+[PASS] P15_self_collision_displacement_cap seed=5 {'layers': 6, 'self_th': 0.0047, 'self_contacts_max': 3474, 'max_edge_ratio': 1.0, 'max_span_m': 0.23, 'max_travel_m': 0.226, 'allowed_travel_m': 0.829, 'finite': True}
+[PASS] P15_self_collision_displacement_cap seed=11 {'layers': 5, 'self_th': 0.0057, 'self_contacts_max': 2002, 'max_edge_ratio': 1.0, 'max_span_m': 0.214, 'max_travel_m': 0.218, 'allowed_travel_m': 0.973, 'finite': True}
+[PASS] P16_kabsch_rigid_pin_targets seed=3 {'max_rigid_target_err_m': 0.0, 'max_pair_distance_err_m': 0.0, 'translation_only_rot_gain_m': 0.1353, 'legacy_per_pin_pair_err_m': 0.2206}
+[PASS] P16_kabsch_rigid_pin_targets seed=7 {'max_rigid_target_err_m': 0.0, 'max_pair_distance_err_m': 0.0, 'translation_only_rot_gain_m': 0.0713, 'legacy_per_pin_pair_err_m': 0.0701}
+[PASS] P16_kabsch_rigid_pin_targets seed=15 {'max_rigid_target_err_m': 0.0, 'max_pair_distance_err_m': 0.0, 'translation_only_rot_gain_m': 0.1203, 'legacy_per_pin_pair_err_m': 0.2107}
+[PASS] P16_kabsch_rigid_pin_targets seed=21 {'max_rigid_target_err_m': 0.0, 'max_pair_distance_err_m': 0.0, 'translation_only_rot_gain_m': 0.0766, 'legacy_per_pin_pair_err_m': 0.1046}
+[PASS] P17_multi_shell_union_escape seed=1 {'inside_A_only_before': 4, 'inside_both_before': 4, 'inside_union_after': 0, 'max_move_m': 0.0681}
+[PASS] P17_multi_shell_union_escape seed=5 {'inside_A_only_before': 4, 'inside_both_before': 4, 'inside_union_after': 0, 'max_move_m': 0.0781}
+[PASS] P17_multi_shell_union_escape seed=8 {'inside_A_only_before': 4, 'inside_both_before': 4, 'inside_union_after': 0, 'max_move_m': 0.0716}
+[PASS] P17_multi_shell_union_escape seed=13 {'inside_A_only_before': 4, 'inside_both_before': 4, 'inside_union_after': 0, 'max_move_m': 0.0683}
+[PASS] P18_bvh_rebuild_deformed_collider seed=2 {'rotation_deg': 68.5, 'shift_y_m': 0.062, 'collisions': 68, 'inside_after': 0, 'finite': True}
+[PASS] P18_bvh_rebuild_deformed_collider seed=6 {'rotation_deg': 62.8, 'shift_y_m': 0.079, 'collisions': 68, 'inside_after': 0, 'finite': True}
+[PASS] P18_bvh_rebuild_deformed_collider seed=14 {'rotation_deg': 38.7, 'shift_y_m': 0.086, 'collisions': 40, 'inside_after': 0, 'finite': True}
+PROPERTY_SUITE_V090_OK: 18/18 cases passed

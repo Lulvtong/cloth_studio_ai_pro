@@ -1,0 +1,164 @@
+{
+  "ok": true,
+  "error": null,
+  "version": "0.9.3",
+  "registered_panel_classes": [
+    {
+      "idname": "CLOTHSTUDIO_PT_wb_root",
+      "label": "Cloth Studio AI Pro",
+      "category": "布料",
+      "options": [],
+      "registered": true
+    }
+  ],
+  "panel_class_count": 1,
+  "categories": [
+    "布料"
+  ],
+  "modules_table": [
+    {
+      "key": "SIMULATION",
+      "label": "模拟",
+      "panel": "CLOTHSTUDIO_PT_wb_root",
+      "order": 10
+    },
+    {
+      "key": "COLLISION",
+      "label": "碰撞",
+      "panel": "CLOTHSTUDIO_PT_wb_root",
+      "order": 20
+    },
+    {
+      "key": "MATERIAL",
+      "label": "材质",
+      "panel": "CLOTHSTUDIO_PT_wb_root",
+      "order": 30
+    },
+    {
+      "key": "CLOTH",
+      "label": "布料",
+      "panel": "CLOTHSTUDIO_PT_wb_root",
+      "order": 40
+    },
+    {
+      "key": "CACHE",
+      "label": "缓存",
+      "panel": "CLOTHSTUDIO_PT_wb_root",
+      "order": 50
+    },
+    {
+      "key": "EXPORT",
+      "label": "导出",
+      "panel": "CLOTHSTUDIO_PT_wb_root",
+      "order": 60
+    },
+    {
+      "key": "TOOLS",
+      "label": "工具",
+      "panel": "CLOTHSTUDIO_PT_wb_root",
+      "order": 70
+    },
+    {
+      "key": "DIAGNOSTICS",
+      "label": "诊断",
+      "panel": "CLOTHSTUDIO_PT_wb_root",
+      "order": 80
+    }
+  ],
+  "active_module_default": "SIMULATION",
+  "ui_show_defaults": {
+    "ui_show_test_params": false,
+    "ui_show_xpbd": false,
+    "ui_show_seams": false,
+    "ui_show_inverse": false,
+    "ui_show_quality": false
+  },
+  "module_switches": [
+    {
+      "set": "SIMULATION",
+      "read": "SIMULATION"
+    },
+    {
+      "set": "COLLISION",
+      "read": "COLLISION"
+    },
+    {
+      "set": "MATERIAL",
+      "read": "MATERIAL"
+    },
+    {
+      "set": "CLOTH",
+      "read": "CLOTH"
+    },
+    {
+      "set": "CACHE",
+      "read": "CACHE"
+    },
+    {
+      "set": "EXPORT",
+      "read": "EXPORT"
+    },
+    {
+      "set": "TOOLS",
+      "read": "TOOLS"
+    },
+    {
+      "set": "DIAGNOSTICS",
+      "read": "DIAGNOSTICS"
+    }
+  ],
+  "physics_unchanged_by_switching": true,
+  "sim_modes": {
+    "FAST": {
+      "sim_mode": "FAST",
+      "substeps": 2,
+      "iterations": 4,
+      "realtime_priority": true
+    },
+    "EXACT": {
+      "sim_mode": "EXACT",
+      "substeps": 6,
+      "iterations": 12,
+      "realtime_priority": false
+    },
+    "STANDARD": {
+      "sim_mode": "STANDARD",
+      "substeps": 4,
+      "iterations": 8,
+      "realtime_priority": true
+    },
+    "manual_change": {
+      "sim_mode": "CUSTOM",
+      "substeps": 5
+    }
+  },
+  "perf_fields": {
+    "perf_frame": 0,
+    "perf_step_ms": 0.0,
+    "perf_fps": 0.0,
+    "perf_collisions": 0,
+    "perf_self_collisions": 0,
+    "perf_constraint_error": 0.0,
+    "perf_backend": "",
+    "perf_gpu_used": false,
+    "perf_quality_level": 0,
+    "perf_substeps": 0,
+    "perf_iterations": 0,
+    "perf_sparkline": ""
+  },
+  "icon_enum_count": 1033,
+  "icon_check": {
+    "MOD_CLOTH": true,
+    "TRIA_RIGHT": true,
+    "TRIA_DOWN": true,
+    "OUTLINER_OB_MESH": true,
+    "ZOOM_SELECTED": true,
+    "MATERIAL": true,
+    "SETTINGS": true,
+    "PINNED": true,
+    "HAND": true,
+    "MESH_GRID": true,
+    "LOOP_BACK": true,
+    "FRAME_NEXT": true
+  }
+}

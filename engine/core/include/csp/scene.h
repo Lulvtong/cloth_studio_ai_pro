@@ -71,6 +71,11 @@ struct CollisionObject {
 
 struct Pin {
     std::vector<uint32_t> indices;
+    // Optional per-vertex pin weights, parallel to indices.  Empty means the
+    // legacy binary semantics (all indices weight 1.0).  Values are clamped to
+    // [0, 1]: 1.0 is a hard pin, 0 < w < 1 is a soft pin that is blended toward
+    // the anchor every solver pass.
+    std::vector<double> weights;
     bool has_target = false;
     Vec3 target;
 };

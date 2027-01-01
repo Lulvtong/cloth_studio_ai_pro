@@ -184,7 +184,7 @@ def humanize_error(code: str, message: str = "", suggestion: str = "") -> Dict[s
             return _result(
                 code, message, suggestion,
                 "开启自碰撞时，自碰撞厚度必须大于 0。",
-                "在 4 · Collision 碰撞面板把“自碰撞厚度”设为大于 0（例如 0.004 m），再重新提交场景。",
+                "在「物理」页的「碰撞求解」卡片把“自碰撞厚度”设为大于 0（例如 0.004 m），再重新提交场景。",
             )
 
     # ---- code-family rules -------------------------------------------------
@@ -263,7 +263,7 @@ def humanize_error(code: str, message: str = "", suggestion: str = "") -> Dict[s
         return _result(
             code, message, suggestion,
             "还没有指定要模拟的布料对象或布料集合。",
-            "点击“创建测试布料”，或在 2 · Cloth 布料与场景面板选择/新建布料集合并加入网格后再试。",
+            "点击“创建测试布料”，或在「布料」页的「布料对象与集合」卡片选择/新建布料集合并加入网格后再试。",
         )
     if code == "E_INTERNAL":
         return _result(

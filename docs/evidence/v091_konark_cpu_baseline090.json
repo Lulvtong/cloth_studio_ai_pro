@@ -1,0 +1,908 @@
+{
+  "frames": [
+    {
+      "frame": 2,
+      "engine_frame": 4,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.09,
+      "edge_ratio_min": 0.817,
+      "step_ms": 12.24,
+      "constraint_ms": 1.25,
+      "collision_ms": 10.96,
+      "collisions": 65,
+      "quality": 0,
+      "max_depth": 0.0045,
+      "constraint_err": 0.0033,
+      "stretch_max": 1.09,
+      "self_collisions": 0,
+      "max_edge_len": 0.144,
+      "max_edge_verts": [
+        14,
+        415
+      ],
+      "bbox_min": [
+        -0.44,
+        0.4,
+        -0.29
+      ],
+      "bbox_max": [
+        0.25,
+        1.09,
+        0.53
+      ]
+    },
+    {
+      "frame": 3,
+      "engine_frame": 6,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.09,
+      "edge_ratio_min": 0.8859,
+      "step_ms": 12.23,
+      "constraint_ms": 1.27,
+      "collision_ms": 10.93,
+      "collisions": 113,
+      "quality": 0,
+      "max_depth": 0.0041,
+      "constraint_err": 0.0043,
+      "stretch_max": 1.09,
+      "self_collisions": 0,
+      "max_edge_len": 0.144,
+      "max_edge_verts": [
+        14,
+        415
+      ],
+      "bbox_min": [
+        -0.44,
+        0.4,
+        -0.29
+      ],
+      "bbox_max": [
+        0.25,
+        1.09,
+        0.52
+      ]
+    },
+    {
+      "frame": 4,
+      "engine_frame": 8,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.07,
+      "edge_ratio_min": 0.8988,
+      "step_ms": 12.7,
+      "constraint_ms": 1.25,
+      "collision_ms": 11.42,
+      "collisions": 95,
+      "quality": 0,
+      "max_depth": 0.0032,
+      "constraint_err": 0.0029,
+      "stretch_max": 1.11,
+      "self_collisions": 0,
+      "max_edge_len": 0.144,
+      "max_edge_verts": [
+        14,
+        415
+      ],
+      "bbox_min": [
+        -0.43,
+        0.4,
+        -0.28
+      ],
+      "bbox_max": [
+        0.24,
+        1.1,
+        0.51
+      ]
+    },
+    {
+      "frame": 5,
+      "engine_frame": 10,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.09,
+      "edge_ratio_min": 0.9118,
+      "step_ms": 12.39,
+      "constraint_ms": 1.28,
+      "collision_ms": 11.09,
+      "collisions": 66,
+      "quality": 0,
+      "max_depth": 0.0017,
+      "constraint_err": 0.0042,
+      "stretch_max": 1.09,
+      "self_collisions": 0,
+      "max_edge_len": 0.144,
+      "max_edge_verts": [
+        14,
+        415
+      ],
+      "bbox_min": [
+        -0.42,
+        0.4,
+        -0.28
+      ],
+      "bbox_max": [
+        0.23,
+        1.1,
+        0.5
+      ]
+    },
+    {
+      "frame": 6,
+      "engine_frame": 12,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.1,
+      "edge_ratio_min": 0.9308,
+      "step_ms": 11.96,
+      "constraint_ms": 1.28,
+      "collision_ms": 10.65,
+      "collisions": 74,
+      "quality": 0,
+      "max_depth": 0.0021,
+      "constraint_err": 0.0047,
+      "stretch_max": 1.1,
+      "self_collisions": 0,
+      "max_edge_len": 0.144,
+      "max_edge_verts": [
+        141,
+        147
+      ],
+      "bbox_min": [
+        -0.4,
+        0.39,
+        -0.27
+      ],
+      "bbox_max": [
+        0.23,
+        1.11,
+        0.49
+      ]
+    },
+    {
+      "frame": 7,
+      "engine_frame": 14,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.1,
+      "edge_ratio_min": 0.9265,
+      "step_ms": 11.81,
+      "constraint_ms": 1.26,
+      "collision_ms": 10.53,
+      "collisions": 122,
+      "quality": 0,
+      "max_depth": 0.0037,
+      "constraint_err": 0.0047,
+      "stretch_max": 1.1,
+      "self_collisions": 0,
+      "max_edge_len": 0.144,
+      "max_edge_verts": [
+        14,
+        415
+      ],
+      "bbox_min": [
+        -0.38,
+        0.39,
+        -0.27
+      ],
+      "bbox_max": [
+        0.23,
+        1.12,
+        0.47
+      ]
+    },
+    {
+      "frame": 8,
+      "engine_frame": 16,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.26,
+      "edge_ratio_min": 0.8772,
+      "step_ms": 11.61,
+      "constraint_ms": 1.26,
+      "collision_ms": 10.32,
+      "collisions": 198,
+      "quality": 0,
+      "max_depth": 0.0093,
+      "constraint_err": 0.0057,
+      "stretch_max": 1.26,
+      "self_collisions": 8,
+      "max_edge_len": 0.145,
+      "max_edge_verts": [
+        141,
+        147
+      ],
+      "bbox_min": [
+        -0.36,
+        0.4,
+        -0.28
+      ],
+      "bbox_max": [
+        0.23,
+        1.13,
+        0.45
+      ]
+    },
+    {
+      "frame": 9,
+      "engine_frame": 18,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.23,
+      "edge_ratio_min": 0.6042,
+      "step_ms": 11.68,
+      "constraint_ms": 1.28,
+      "collision_ms": 10.37,
+      "collisions": 226,
+      "quality": 0,
+      "max_depth": 0.0116,
+      "constraint_err": 0.011,
+      "stretch_max": 1.33,
+      "self_collisions": 4,
+      "max_edge_len": 0.145,
+      "max_edge_verts": [
+        141,
+        147
+      ],
+      "bbox_min": [
+        -0.33,
+        0.42,
+        -0.3
+      ],
+      "bbox_max": [
+        0.23,
+        1.15,
+        0.44
+      ]
+    },
+    {
+      "frame": 10,
+      "engine_frame": 20,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.28,
+      "edge_ratio_min": 0.7958,
+      "step_ms": 12.31,
+      "constraint_ms": 1.28,
+      "collision_ms": 11.0,
+      "collisions": 308,
+      "quality": 0,
+      "max_depth": 0.0269,
+      "constraint_err": 0.0259,
+      "stretch_max": 1.3,
+      "self_collisions": 25,
+      "max_edge_len": 0.155,
+      "max_edge_verts": [
+        129,
+        416
+      ],
+      "bbox_min": [
+        -0.3,
+        0.43,
+        -0.33
+      ],
+      "bbox_max": [
+        0.23,
+        1.16,
+        0.44
+      ]
+    },
+    {
+      "frame": 11,
+      "engine_frame": 22,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.59,
+      "edge_ratio_min": 0.8007,
+      "step_ms": 12.26,
+      "constraint_ms": 1.27,
+      "collision_ms": 10.96,
+      "collisions": 278,
+      "quality": 0,
+      "max_depth": 0.0483,
+      "constraint_err": 0.0619,
+      "stretch_max": 1.92,
+      "self_collisions": 44,
+      "max_edge_len": 0.167,
+      "max_edge_verts": [
+        128,
+        127
+      ],
+      "bbox_min": [
+        -0.28,
+        0.43,
+        -0.35
+      ],
+      "bbox_max": [
+        0.22,
+        1.16,
+        0.43
+      ]
+    },
+    {
+      "frame": 12,
+      "engine_frame": 24,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.49,
+      "edge_ratio_min": 0.8192,
+      "step_ms": 12.04,
+      "constraint_ms": 1.26,
+      "collision_ms": 10.75,
+      "collisions": 216,
+      "quality": 0,
+      "max_depth": 0.0423,
+      "constraint_err": 0.0512,
+      "stretch_max": 1.57,
+      "self_collisions": 35,
+      "max_edge_len": 0.173,
+      "max_edge_verts": [
+        130,
+        418
+      ],
+      "bbox_min": [
+        -0.28,
+        0.41,
+        -0.37
+      ],
+      "bbox_max": [
+        0.21,
+        1.14,
+        0.45
+      ]
+    },
+    {
+      "frame": 13,
+      "engine_frame": 26,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.27,
+      "edge_ratio_min": 0.7935,
+      "step_ms": 12.53,
+      "constraint_ms": 1.28,
+      "collision_ms": 11.23,
+      "collisions": 139,
+      "quality": 0,
+      "max_depth": 0.0251,
+      "constraint_err": 0.0312,
+      "stretch_max": 1.6,
+      "self_collisions": 7,
+      "max_edge_len": 0.145,
+      "max_edge_verts": [
+        14,
+        415
+      ],
+      "bbox_min": [
+        -0.27,
+        0.38,
+        -0.38
+      ],
+      "bbox_max": [
+        0.2,
+        1.11,
+        0.49
+      ]
+    },
+    {
+      "frame": 14,
+      "engine_frame": 28,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.28,
+      "edge_ratio_min": 0.6662,
+      "step_ms": 12.47,
+      "constraint_ms": 1.26,
+      "collision_ms": 11.18,
+      "collisions": 235,
+      "quality": 0,
+      "max_depth": 0.0268,
+      "constraint_err": 0.0325,
+      "stretch_max": 1.82,
+      "self_collisions": 9,
+      "max_edge_len": 0.144,
+      "max_edge_verts": [
+        14,
+        415
+      ],
+      "bbox_min": [
+        -0.22,
+        0.35,
+        -0.39
+      ],
+      "bbox_max": [
+        0.18,
+        1.07,
+        0.52
+      ]
+    },
+    {
+      "frame": 15,
+      "engine_frame": 30,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.22,
+      "edge_ratio_min": 0.6356,
+      "step_ms": 12.1,
+      "constraint_ms": 1.23,
+      "collision_ms": 10.84,
+      "collisions": 203,
+      "quality": 0,
+      "max_depth": 0.0226,
+      "constraint_err": 0.0283,
+      "stretch_max": 1.71,
+      "self_collisions": 4,
+      "max_edge_len": 0.144,
+      "max_edge_verts": [
+        141,
+        147
+      ],
+      "bbox_min": [
+        -0.23,
+        0.32,
+        -0.4
+      ],
+      "bbox_max": [
+        0.18,
+        1.04,
+        0.53
+      ]
+    },
+    {
+      "frame": 16,
+      "engine_frame": 32,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.23,
+      "edge_ratio_min": 0.7226,
+      "step_ms": 12.12,
+      "constraint_ms": 1.25,
+      "collision_ms": 10.84,
+      "collisions": 186,
+      "quality": 0,
+      "max_depth": 0.0209,
+      "constraint_err": 0.0259,
+      "stretch_max": 1.51,
+      "self_collisions": 11,
+      "max_edge_len": 0.144,
+      "max_edge_verts": [
+        141,
+        147
+      ],
+      "bbox_min": [
+        -0.26,
+        0.3,
+        -0.42
+      ],
+      "bbox_max": [
+        0.19,
+        1.02,
+        0.54
+      ]
+    },
+    {
+      "frame": 17,
+      "engine_frame": 34,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.24,
+      "edge_ratio_min": 0.7132,
+      "step_ms": 11.95,
+      "constraint_ms": 1.25,
+      "collision_ms": 10.67,
+      "collisions": 189,
+      "quality": 0,
+      "max_depth": 0.0223,
+      "constraint_err": 0.0271,
+      "stretch_max": 1.54,
+      "self_collisions": 11,
+      "max_edge_len": 0.144,
+      "max_edge_verts": [
+        141,
+        147
+      ],
+      "bbox_min": [
+        -0.3,
+        0.29,
+        -0.39
+      ],
+      "bbox_max": [
+        0.19,
+        1.01,
+        0.54
+      ]
+    },
+    {
+      "frame": 18,
+      "engine_frame": 36,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.28,
+      "edge_ratio_min": 0.6374,
+      "step_ms": 11.82,
+      "constraint_ms": 1.25,
+      "collision_ms": 10.54,
+      "collisions": 307,
+      "quality": 0,
+      "max_depth": 0.0244,
+      "constraint_err": 0.0303,
+      "stretch_max": 1.52,
+      "self_collisions": 29,
+      "max_edge_len": 0.144,
+      "max_edge_verts": [
+        14,
+        415
+      ],
+      "bbox_min": [
+        -0.33,
+        0.29,
+        -0.36
+      ],
+      "bbox_max": [
+        0.2,
+        1.01,
+        0.54
+      ]
+    },
+    {
+      "frame": 19,
+      "engine_frame": 38,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 1.78,
+      "edge_ratio_min": 0.54,
+      "step_ms": 11.51,
+      "constraint_ms": 1.25,
+      "collision_ms": 10.24,
+      "collisions": 265,
+      "quality": 0,
+      "max_depth": 0.0268,
+      "constraint_err": 0.0429,
+      "stretch_max": 1.78,
+      "self_collisions": 49,
+      "max_edge_len": 0.148,
+      "max_edge_verts": [
+        416,
+        417
+      ],
+      "bbox_min": [
+        -0.38,
+        0.32,
+        -0.33
+      ],
+      "bbox_max": [
+        0.2,
+        1.03,
+        0.51
+      ]
+    },
+    {
+      "frame": 20,
+      "engine_frame": 40,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 3.51,
+      "edge_ratio_min": 0.2803,
+      "step_ms": 13.07,
+      "constraint_ms": 1.25,
+      "collision_ms": 11.79,
+      "collisions": 393,
+      "quality": 0,
+      "max_depth": 0.0466,
+      "constraint_err": 0.0587,
+      "stretch_max": 4.34,
+      "self_collisions": 532,
+      "max_edge_len": 0.158,
+      "max_edge_verts": [
+        128,
+        417
+      ],
+      "bbox_min": [
+        -0.43,
+        0.35,
+        -0.28
+      ],
+      "bbox_max": [
+        0.19,
+        1.07,
+        0.48
+      ]
+    },
+    {
+      "frame": 21,
+      "engine_frame": 42,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 5.32,
+      "edge_ratio_min": 0.3073,
+      "step_ms": 14.14,
+      "constraint_ms": 1.25,
+      "collision_ms": 12.85,
+      "collisions": 438,
+      "quality": 0,
+      "max_depth": 0.0532,
+      "constraint_err": 0.0789,
+      "stretch_max": 5.32,
+      "self_collisions": 530,
+      "max_edge_len": 0.163,
+      "max_edge_verts": [
+        128,
+        417
+      ],
+      "bbox_min": [
+        -0.46,
+        0.38,
+        -0.25
+      ],
+      "bbox_max": [
+        0.16,
+        1.12,
+        0.46
+      ]
+    },
+    {
+      "frame": 22,
+      "engine_frame": 44,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 5.03,
+      "edge_ratio_min": 0.0962,
+      "step_ms": 16.09,
+      "constraint_ms": 1.28,
+      "collision_ms": 14.78,
+      "collisions": 499,
+      "quality": 0,
+      "max_depth": 0.0597,
+      "constraint_err": 0.0995,
+      "stretch_max": 5.88,
+      "self_collisions": 787,
+      "max_edge_len": 0.162,
+      "max_edge_verts": [
+        128,
+        417
+      ],
+      "bbox_min": [
+        -0.48,
+        0.41,
+        -0.23
+      ],
+      "bbox_max": [
+        0.19,
+        1.16,
+        0.44
+      ]
+    },
+    {
+      "frame": 23,
+      "engine_frame": 46,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 4.42,
+      "edge_ratio_min": 0.0361,
+      "step_ms": 16.92,
+      "constraint_ms": 1.25,
+      "collision_ms": 15.63,
+      "collisions": 489,
+      "quality": 0,
+      "max_depth": 0.0498,
+      "constraint_err": 0.0715,
+      "stretch_max": 4.42,
+      "self_collisions": 895,
+      "max_edge_len": 0.161,
+      "max_edge_verts": [
+        128,
+        417
+      ],
+      "bbox_min": [
+        -0.49,
+        0.43,
+        -0.19
+      ],
+      "bbox_max": [
+        0.23,
+        1.19,
+        0.47
+      ]
+    },
+    {
+      "frame": 24,
+      "engine_frame": 48,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 4.75,
+      "edge_ratio_min": 0.2882,
+      "step_ms": 17.82,
+      "constraint_ms": 1.27,
+      "collision_ms": 16.51,
+      "collisions": 472,
+      "quality": 0,
+      "max_depth": 0.0582,
+      "constraint_err": 0.0911,
+      "stretch_max": 4.75,
+      "self_collisions": 855,
+      "max_edge_len": 0.16,
+      "max_edge_verts": [
+        128,
+        417
+      ],
+      "bbox_min": [
+        -0.46,
+        0.43,
+        -0.14
+      ],
+      "bbox_max": [
+        0.27,
+        1.21,
+        0.5
+      ]
+    },
+    {
+      "frame": 25,
+      "engine_frame": 50,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 5.62,
+      "edge_ratio_min": 0.142,
+      "step_ms": 18.94,
+      "constraint_ms": 1.26,
+      "collision_ms": 17.64,
+      "collisions": 447,
+      "quality": 0,
+      "max_depth": 0.083,
+      "constraint_err": 0.122,
+      "stretch_max": 5.62,
+      "self_collisions": 925,
+      "max_edge_len": 0.181,
+      "max_edge_verts": [
+        489,
+        206
+      ],
+      "bbox_min": [
+        -0.4,
+        0.42,
+        -0.09
+      ],
+      "bbox_max": [
+        0.27,
+        1.21,
+        0.51
+      ]
+    },
+    {
+      "frame": 26,
+      "engine_frame": 52,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 5.49,
+      "edge_ratio_min": 0.2038,
+      "step_ms": 20.17,
+      "constraint_ms": 1.25,
+      "collision_ms": 18.88,
+      "collisions": 268,
+      "quality": 0,
+      "max_depth": 0.0515,
+      "constraint_err": 0.0799,
+      "stretch_max": 5.49,
+      "self_collisions": 917,
+      "max_edge_len": 0.145,
+      "max_edge_verts": [
+        14,
+        415
+      ],
+      "bbox_min": [
+        -0.43,
+        0.41,
+        -0.05
+      ],
+      "bbox_max": [
+        0.26,
+        1.19,
+        0.54
+      ]
+    },
+    {
+      "frame": 27,
+      "engine_frame": 54,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 5.24,
+      "edge_ratio_min": 0.2771,
+      "step_ms": 19.32,
+      "constraint_ms": 1.25,
+      "collision_ms": 18.03,
+      "collisions": 270,
+      "quality": 0,
+      "max_depth": 0.0488,
+      "constraint_err": 0.0816,
+      "stretch_max": 5.24,
+      "self_collisions": 795,
+      "max_edge_len": 0.146,
+      "max_edge_verts": [
+        26,
+        469
+      ],
+      "bbox_min": [
+        -0.44,
+        0.4,
+        0.01
+      ],
+      "bbox_max": [
+        0.22,
+        1.18,
+        0.56
+      ]
+    },
+    {
+      "frame": 28,
+      "engine_frame": 56,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 5.24,
+      "edge_ratio_min": 0.2081,
+      "step_ms": 19.44,
+      "constraint_ms": 1.23,
+      "collision_ms": 18.18,
+      "collisions": 264,
+      "quality": 0,
+      "max_depth": 0.0507,
+      "constraint_err": 0.0883,
+      "stretch_max": 6.07,
+      "self_collisions": 983,
+      "max_edge_len": 0.144,
+      "max_edge_verts": [
+        141,
+        147
+      ],
+      "bbox_min": [
+        -0.45,
+        0.39,
+        0.07
+      ],
+      "bbox_max": [
+        0.26,
+        1.16,
+        0.55
+      ]
+    },
+    {
+      "frame": 29,
+      "engine_frame": 58,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 4.95,
+      "edge_ratio_min": 0.1445,
+      "step_ms": 19.32,
+      "constraint_ms": 1.26,
+      "collision_ms": 18.03,
+      "collisions": 214,
+      "quality": 0,
+      "max_depth": 0.0437,
+      "constraint_err": 0.0872,
+      "stretch_max": 6.01,
+      "self_collisions": 924,
+      "max_edge_len": 0.144,
+      "max_edge_verts": [
+        141,
+        147
+      ],
+      "bbox_min": [
+        -0.46,
+        0.39,
+        0.12
+      ],
+      "bbox_max": [
+        0.26,
+        1.14,
+        0.55
+      ]
+    },
+    {
+      "frame": 30,
+      "engine_frame": 60,
+      "pin_err_max": 0.0,
+      "edge_ratio_max": 4.63,
+      "edge_ratio_min": 0.3469,
+      "step_ms": 19.09,
+      "constraint_ms": 1.26,
+      "collision_ms": 17.8,
+      "collisions": 190,
+      "quality": 0,
+      "max_depth": 0.0399,
+      "constraint_err": 0.0789,
+      "stretch_max": 5.66,
+      "self_collisions": 1082,
+      "inside_vertices": 0,
+      "inside_pins": 0,
+      "max_edge_len": 0.144,
+      "max_edge_verts": [
+        14,
+        415
+      ],
+      "bbox_min": [
+        -0.5,
+        0.38,
+        0.16
+      ],
+      "bbox_max": [
+        0.22,
+        1.13,
+        0.57
+      ]
+    }
+  ],
+  "pin_count": 64,
+  "backend": "cpu",
+  "hold_steps": 2
+}

@@ -1,0 +1,293 @@
+{
+  "ok": true,
+  "shots": [
+    {
+      "shot": "ui_011_installed_sim.png",
+      "ok": true,
+      "bytes": 193162
+    },
+    {
+      "shot": "ui_011_installed_cloth.png",
+      "ok": true,
+      "bytes": 191415
+    },
+    {
+      "shot": "ui_011_installed_physics.png",
+      "ok": true,
+      "bytes": 200481
+    },
+    {
+      "shot": "ui_011_installed_cache.png",
+      "ok": true,
+      "bytes": 163824
+    },
+    {
+      "shot": "ui_011_installed_export.png",
+      "ok": true,
+      "bytes": 178491
+    },
+    {
+      "shot": "ui_011_installed_diag.png",
+      "ok": true,
+      "bytes": 211541
+    }
+  ],
+  "steps": [
+    "set SIMULATION ws=Cloth Studio",
+    "shot sim tab=SIMULATION ws=Cloth Studio",
+    "set CLOTH ws=Cloth Studio",
+    "shot cloth tab=CLOTH ws=Cloth Studio",
+    "set PHYSICS ws=Cloth Studio",
+    "shot physics tab=PHYSICS ws=Cloth Studio",
+    "set CACHE ws=Cloth Studio",
+    "shot cache tab=CACHE ws=Cloth Studio",
+    "set EXPORT ws=Cloth Studio",
+    "shot export tab=EXPORT ws=Cloth Studio",
+    "set DIAGNOSTICS ws=Cloth Studio",
+    "shot diag tab=DIAGNOSTICS ws=Cloth Studio"
+  ],
+  "states": {
+    "sim": {
+      "tab": "SIMULATION",
+      "ws": "Cloth Studio"
+    },
+    "cloth": {
+      "tab": "CLOTH",
+      "ws": "Cloth Studio"
+    },
+    "physics": {
+      "tab": "PHYSICS",
+      "ws": "Cloth Studio"
+    },
+    "cache": {
+      "tab": "CACHE",
+      "ws": "Cloth Studio"
+    },
+    "export": {
+      "tab": "EXPORT",
+      "ws": "Cloth Studio"
+    },
+    "diag": {
+      "tab": "DIAGNOSTICS",
+      "ws": "Cloth Studio"
+    }
+  },
+  "errors": [],
+  "repo": "C:\\Users\\14709\\AppData\\Roaming\\Blender Foundation\\Blender\\5.2\\extensions\\user_default",
+  "pre_enable": [
+    "FINISHED"
+  ],
+  "version": "0.11.0",
+  "ops": 44,
+  "panels": 1,
+  "has_prop_top": true,
+  "trace": [
+    [
+      0,
+      "before",
+      "Layout"
+    ],
+    [
+      0,
+      "after",
+      "Layout",
+      2.2
+    ],
+    [
+      1,
+      "before",
+      "Cloth Studio"
+    ],
+    [
+      1,
+      "after",
+      "Cloth Studio",
+      0.6
+    ],
+    [
+      2,
+      "before",
+      "Cloth Studio"
+    ],
+    [
+      2,
+      "after",
+      "Cloth Studio",
+      0.8
+    ],
+    [
+      3,
+      "before",
+      "Cloth Studio"
+    ],
+    [
+      3,
+      "after",
+      "Cloth Studio",
+      0.35
+    ],
+    [
+      4,
+      "before",
+      "Cloth Studio"
+    ],
+    [
+      4,
+      "after",
+      "Cloth Studio",
+      0.8
+    ],
+    [
+      5,
+      "before",
+      "Cloth Studio"
+    ],
+    [
+      5,
+      "after",
+      "Cloth Studio",
+      0.35
+    ],
+    [
+      6,
+      "before",
+      "Cloth Studio"
+    ],
+    [
+      6,
+      "after",
+      "Cloth Studio",
+      0.8
+    ],
+    [
+      7,
+      "before",
+      "Cloth Studio"
+    ],
+    [
+      7,
+      "after",
+      "Cloth Studio",
+      0.35
+    ],
+    [
+      8,
+      "before",
+      "Cloth Studio"
+    ],
+    [
+      8,
+      "after",
+      "Cloth Studio",
+      0.8
+    ],
+    [
+      9,
+      "before",
+      "Cloth Studio"
+    ],
+    [
+      9,
+      "after",
+      "Cloth Studio",
+      0.35
+    ],
+    [
+      10,
+      "before",
+      "Cloth Studio"
+    ],
+    [
+      10,
+      "after",
+      "Cloth Studio",
+      0.8
+    ],
+    [
+      11,
+      "before",
+      "Cloth Studio"
+    ],
+    [
+      11,
+      "after",
+      "Cloth Studio",
+      0.35
+    ],
+    [
+      12,
+      "before",
+      "Cloth Studio"
+    ],
+    [
+      12,
+      "after",
+      "Cloth Studio",
+      0.8
+    ],
+    [
+      13,
+      "before",
+      "Cloth Studio"
+    ],
+    [
+      13,
+      "after",
+      "Cloth Studio",
+      0.35
+    ],
+    [
+      14,
+      "before",
+      "Cloth Studio"
+    ],
+    [
+      14,
+      "after",
+      "Cloth Studio",
+      0.2
+    ]
+  ],
+  "open": [
+    "FINISHED"
+  ],
+  "ws": {
+    "workspace": "Cloth Studio",
+    "areas": [
+      {
+        "type": "DOPESHEET_EDITOR",
+        "width": 1916,
+        "height": 69
+      },
+      {
+        "type": "VIEW_3D",
+        "width": 1916,
+        "height": 888,
+        "ui_width": 680,
+        "ui_height": 836,
+        "active_category": "布料",
+        "show_region_ui": true
+      }
+    ]
+  },
+  "ctx_ws": "Cloth Studio",
+  "final_ws": {
+    "workspace": "Cloth Studio",
+    "areas": [
+      {
+        "type": "DOPESHEET_EDITOR",
+        "width": 1916,
+        "height": 69
+      },
+      {
+        "type": "VIEW_3D",
+        "width": 1916,
+        "height": 888,
+        "ui_width": 680,
+        "ui_height": 836,
+        "active_category": "布料",
+        "show_region_ui": true
+      }
+    ]
+  }
+}

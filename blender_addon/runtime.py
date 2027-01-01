@@ -17,8 +17,16 @@ import bpy
 from .bridge import EngineClient, EngineError, FramePacket
 from .cache import CspcError, CspcReader
 from .errors import humanize_error
+from .display_smoothing import DisplaySmoother
 
 active_client: Optional[EngineClient] = None
+# Decouple the 60 Hz viewport refresh from the solver's packet rate.  While a
+# real garment is dragged the engine can deliver frames at 30-50 Hz; the
+# smoother predicts/heads each packet slightly and applies interpolated poses
+# on every timer tick so the mesh never freezes between packets.
+_display_smoother = DisplaySmoother()
+_display_parts: List[Dict[str, Any]] = []
+_display_smoothing_enabled = os.environ.get("CLOTH_STUDIO_DISPLAY_SMOOTHING", "1") not in ("0", "false", "False")
 last_applied_frame_version: int = 0
 _cache_reader: Optional[CspcReader] = None
 _cache_reader_path: str = ""
@@ -36,6 +44,21 @@ _last_deform_change_time: float = 0.0
 _was_playing: bool = False
 _last_seen_frame: int = -1
 _active_cloth_sig: tuple = ()
+# Animated collider follow state (v0.9.0). Colliders are streamed as world-space
+# vertex arrays on an unchanged topology, and pins can follow their local skin
+# displacement so garment waistbands stay on a moving character.
+_collider_topology: Dict[str, int] = {}
+_collider_rest_positions: Dict[str, Any] = {}
+_collider_current_positions: Dict[str, Any] = {}
+_scene_rest_positions: Any = None
+_pin_indices: List[int] = []
+_pin_rest_targets: Any = None
+_pin_bindings: Optional[List[List[Tuple[str, int, float]]]] = None
+_pin_bound_names: set = set()
+_PIN_FOLLOW_MAX_DISTANCE = 0.35
+_active_pin_indices: List[int] = []
+_active_pin_weights: List[float] = []
+_pin_sync_busy: bool = False
 
 # Background collider/grab transport: Blender's main thread only enqueues tiny tasks
 # and never waits for engine round-trips, so playback/drag FPS stays unaffected.
@@ -48,8 +71,26 @@ _sync_worker: Optional[threading.Thread] = None
 # picked up on the very next redraw instead of waiting up to 50ms (20 Hz).
 # _timer_tick itself costs ~0.04-1.3ms on the main thread (see fps guard test).
 _TIMER_INTERVAL = 1.0 / 60.0
+# The sidebar buttons and live monitor read props.state_text / perf_* every
+# draw.  Tagging VIEW_3D areas at a bounded 10 Hz keeps those controls in sync
+# with the real engine state without adding per-frame redraw pressure.
+_UI_REDRAW_INTERVAL = 0.10
+_last_ui_redraw: float = 0.0
 _sync_error: str = ""
 GEOM_IDLE_DELAY = 0.6
+# Workbench performance monitor state (live preview FPS is measured over a
+# short wall-clock window of accepted preview packets; step_ms comes from the
+# engine FRAME_RESULT stats).
+_PERF_WINDOW_SECONDS = 0.5
+_PERF_HISTORY_SIZE = 16
+_perf_window_start: float = time.perf_counter()
+_perf_packet_count: int = 0
+_perf_last_packet_time: float = 0.0
+_perf_step_history: List[float] = []
+# Real timestamped telemetry samples for the 1s / 10s / 60s Diagnostics curves.
+_PERF_SAMPLE_LIMIT = 6000
+_perf_samples: List[Dict[str, float]] = []
+_perf_series_cache: Dict[tuple, Dict[str, Any]] = {}
 
 STATE_LABELS = {
     "DISCONNECTED": "未连接",
@@ -159,6 +200,159 @@ def reset_engine_memory_props(props) -> None:
     props.diag_engine_peak_mb = 0.0
 
 
+def reset_perf_runtime(now: Optional[float] = None) -> None:
+    """Reset only the in-memory performance monitor accumulators."""
+    global _perf_window_start, _perf_packet_count, _perf_last_packet_time
+    _perf_window_start = time.perf_counter() if now is None else float(now)
+    _perf_packet_count = 0
+    _perf_last_packet_time = 0.0
+    _perf_step_history.clear()
+    _perf_samples.clear()
+    _perf_series_cache.clear()
+
+
+def reset_perf_props(props) -> None:
+    """Clear live performance fields shown in the workbench footer."""
+    reset_perf_runtime()
+    values = {
+        "perf_frame": 0,
+        "perf_step_ms": 0.0,
+        "perf_fps": 0.0,
+        "perf_collisions": 0,
+        "perf_self_collisions": 0,
+        "perf_constraint_error": 0.0,
+        "perf_backend": "",
+        "perf_gpu_used": False,
+        "perf_quality_level": 0,
+        "perf_substeps": 0,
+        "perf_iterations": 0,
+        "perf_sparkline": "",
+    }
+    for name, value in values.items():
+        if hasattr(props, name):
+            setattr(props, name, value)
+
+
+def _perf_sparkline(values: List[float]) -> str:
+    if not values:
+        return ""
+    blocks = "▁▂▃▄▅▆▇█"
+    peak = max(values)
+    if peak <= 0.0:
+        return blocks[0] * len(values)
+    return "".join(blocks[min(7, max(0, int(round(7.0 * v / peak))))] for v in values)
+
+
+def update_perf_props(props, stats: dict, frame_index: int, now: Optional[float] = None) -> None:
+    """Write real engine telemetry into workbench performance properties."""
+    global _perf_window_start, _perf_packet_count, _perf_last_packet_time
+    if not hasattr(props, "perf_step_ms"):
+        return
+    st = stats or {}
+    current = time.perf_counter() if now is None else float(now)
+    step_ms = float(st.get("step_ms", 0.0) or 0.0)
+    props.perf_frame = int(frame_index)
+    props.perf_step_ms = max(0.0, step_ms)
+    props.perf_collisions = int(st.get("collisions", 0) or 0)
+    props.perf_self_collisions = int(st.get("self_collisions", 0) or 0)
+    props.perf_constraint_error = max(0.0, float(st.get("constraint_max_error", 0.0) or 0.0))
+    gpu_used = bool(st.get("gpu_used", False)) and str(st.get("backend", "")).lower() == "opencl"
+    props.perf_gpu_used = gpu_used
+    props.perf_backend = "GPU (OpenCL)" if gpu_used else "CPU"
+    props.perf_quality_level = int(st.get("quality_level", 0) or 0)
+    if "substeps" in st:
+        props.perf_substeps = int(st.get("substeps", 0) or 0)
+    if "iterations" in st:
+        props.perf_iterations = int(st.get("iterations", 0) or 0)
+    _perf_step_history.append(max(0.0, step_ms))
+    while len(_perf_step_history) > _PERF_HISTORY_SIZE:
+        _perf_step_history.pop(0)
+    props.perf_sparkline = _perf_sparkline(_perf_step_history)
+    _perf_packet_count += 1
+    elapsed = current - _perf_window_start
+    if elapsed >= _PERF_WINDOW_SECONDS and elapsed > 0.0:
+        props.perf_fps = _perf_packet_count / elapsed
+        _perf_window_start = current
+        _perf_packet_count = 0
+    prev_packet_time = _perf_last_packet_time
+    inst_fps = 0.0
+    if prev_packet_time > 0.0:
+        dt_packet = current - prev_packet_time
+        if 1e-5 < dt_packet < 2.0:
+            inst_fps = 1.0 / dt_packet
+    if inst_fps <= 0.0:
+        inst_fps = float(getattr(props, "perf_fps", 0.0) or 0.0)
+    _perf_samples.append({
+        "t": float(current),
+        "step_ms": max(0.0, step_ms),
+        "fps": float(inst_fps),
+        "collisions": float(props.perf_collisions),
+        "self_collisions": float(props.perf_self_collisions),
+        "frame": float(frame_index),
+        "rss_mb": float(getattr(props, "diag_engine_rss_mb", 0.0) or 0.0),
+    })
+    if len(_perf_samples) > _PERF_SAMPLE_LIMIT:
+        del _perf_samples[: len(_perf_samples) - _PERF_SAMPLE_LIMIT]
+    _perf_series_cache.clear()
+    _perf_last_packet_time = current
+
+
+def _sparkline_values(values: List[float]) -> str:
+    if not values:
+        return ""
+    blocks = "▁▂▃▄▅▆▇█"
+    lo = min(values)
+    hi = max(values)
+    if hi - lo <= 1e-9:
+        return blocks[3] * len(values)
+    return "".join(blocks[min(7, max(0, int(round(7.0 * (v - lo) / (hi - lo)))))] for v in values)
+
+
+def perf_series(window_key: str = "10S", metric: str = "step_ms",
+                max_points: int = 48, now: Optional[float] = None) -> Dict[str, Any]:
+    """Return a real sampled curve for the Diagnostics page.
+
+    Samples are appended only when FRAME_RESULT packets arrive, so an idle
+    engine yields an empty/insufficient series instead of fabricated motion.
+    """
+    seconds = {"1S": 1.0, "10S": 10.0, "60S": 60.0}.get(str(window_key), 10.0)
+    current = time.perf_counter() if now is None else float(now)
+    key = (str(window_key), str(metric), int(max_points), len(_perf_samples),
+           round(_perf_samples[-1]["t"], 4) if _perf_samples else 0.0)
+    cached = _perf_series_cache.get(key)
+    if cached is not None:
+        return cached
+    start_t = current - seconds
+    rows = [row for row in _perf_samples if row.get("t", 0.0) >= start_t]
+    result: Dict[str, Any] = {
+        "window": str(window_key), "window_seconds": seconds, "metric": metric,
+        "ready": False, "sample_count": len(rows), "text": "", "buckets": 0,
+        "min": 0.0, "max": 0.0, "avg": 0.0, "current": 0.0,
+    }
+    if len(rows) < 2:
+        _perf_series_cache[key] = result
+        return result
+    values = [float(row.get(metric, 0.0) or 0.0) for row in rows]
+    # Bucket by real time so a 60s window at 60Hz remains readable (<=48 chars).
+    buckets = min(int(max_points), len(values))
+    result["buckets"] = buckets
+    bvals: List[float] = []
+    for b in range(buckets):
+        a = (b * len(values)) // buckets
+        c = ((b + 1) * len(values)) // buckets
+        seg = values[a:max(a + 1, c)]
+        bvals.append(sum(seg) / max(1, len(seg)) if str(metric) != "step_ms" else max(seg))
+    result.update({
+        "ready": True,
+        "text": _sparkline_values(bvals),
+        "min": min(values), "max": max(values),
+        "avg": sum(values) / len(values), "current": values[-1],
+        "duration": max(rows[0].get("t", 0.0), rows[-1].get("t", 0.0)) - min(rows[0].get("t", 0.0), rows[-1].get("t", 0.0)),
+    })
+    _perf_series_cache[key] = result
+    return result
+
+
 def get_client() -> Optional[EngineClient]:
     global active_client
     return active_client
@@ -182,7 +376,7 @@ def ensure_client(context, props) -> EngineClient:
         raise EngineError(
             "E_ENGINE_NOT_FOUND",
             f"找不到引擎可执行文件: {engine_path}",
-            "请重新安装扩展包，或在 Engine 面板中指定正确路径",
+            "请重新安装扩展包，或在「诊断」页的「引擎与连接」卡片中指定正确路径",
         )
     # Extension zips may not preserve the executable bit on Linux/macOS after
     # Blender extracts them; restore it for the bundled engine when needed.
@@ -199,6 +393,7 @@ def ensure_client(context, props) -> EngineClient:
     )
     client.launch(timeout=20.0)
     active_client = client
+    reset_display_smoothing()
     last_applied_frame_version = 0
     props.last_warning = ""
     props.log_path = default_log_dir()
@@ -206,10 +401,17 @@ def ensure_client(context, props) -> EngineClient:
     return client
 
 
+def reset_display_smoothing() -> None:
+    _display_smoother.reset()
+    _display_parts.clear()
+
+
 def close_client() -> None:
     global active_client
     client = active_client
     active_client = None
+    reset_display_smoothing()
+    reset_perf_runtime()
     if client is not None:
         try:
             client.close(graceful=True)
@@ -223,6 +425,34 @@ def ensure_timer() -> None:
             bpy.app.timers.register(_timer_tick, first_interval=_TIMER_INTERVAL)
     except Exception:
         pass
+
+
+def tag_workbench_redraw(now: Optional[float] = None) -> bool:
+    """Bounded-rate redraw so workbench controls track the live engine state.
+
+    Returns True when a redraw tag was actually issued this call.  Safe to call
+    from tests and background contexts without windows.
+    """
+    global _last_ui_redraw
+    current = time.perf_counter() if now is None else float(now)
+    if (current - _last_ui_redraw) < _UI_REDRAW_INTERVAL:
+        return False
+    _last_ui_redraw = current
+    tagged = False
+    try:
+        wm = getattr(bpy.context, "window_manager", None)
+        for win in (getattr(wm, "windows", None) or ()):
+            try:
+                screen = getattr(win, "screen", None)
+                for area in (getattr(screen, "areas", None) or ()):
+                    if getattr(area, "type", "") == "VIEW_3D":
+                        area.tag_redraw()
+                        tagged = True
+            except Exception:
+                continue
+    except Exception:
+        pass
+    return tagged
 
 
 def _animation_playing(context=None) -> bool:
@@ -248,6 +478,11 @@ def _sync_worker_loop() -> None:
                     client.update_collider_transforms(list(payload.values()))
                 elif kind == "mesh":
                     client.update_mesh_colliders(payload)
+                elif kind == "deform":
+                    client.update_collider_deform(
+                        list(payload["colliders"].values()), payload.get("pin_targets"))
+                elif kind == "pins":
+                    client.update_pin_targets(payload)
                 elif kind == "grab":
                     client.grab(payload["indices"], payload["target"], payload["offsets"])
                 elif kind == "release_grab":
@@ -272,6 +507,23 @@ def _enqueue_sync(kind: str, client, payload) -> None:
                 _sync_tasks[-1][3].update(entries)
             else:
                 _sync_tasks.append(["transforms", client, gen, entries])
+        elif kind == "deform":
+            entries = {str(e.get("id", "")): e for e in payload.get("colliders", [])}
+            pins = payload.get("pin_targets")
+            if (_sync_tasks and _sync_tasks[-1][0] == "deform"
+                    and _sync_tasks[-1][1] is client and _sync_tasks[-1][2] == gen):
+                last_payload = _sync_tasks[-1][3]
+                last_payload["colliders"].update(entries)
+                if pins is not None:
+                    last_payload["pin_targets"] = pins
+            else:
+                _sync_tasks.append(["deform", client, gen, {"colliders": entries, "pin_targets": pins}])
+        elif kind == "pins":
+            if (_sync_tasks and _sync_tasks[-1][0] == "pins"
+                    and _sync_tasks[-1][1] is client and _sync_tasks[-1][2] == gen):
+                _sync_tasks[-1][3] = payload
+            else:
+                _sync_tasks.append(["pins", client, gen, payload])
         elif kind == "grab":
             if (_sync_tasks and _sync_tasks[-1][0] == "grab"
                     and _sync_tasks[-1][1] is client and _sync_tasks[-1][2] == gen):
@@ -347,6 +599,13 @@ def _timer_tick():
         return None
     try:
         props.state_text = STATE_LABELS.get(client.state, client.state)
+        try:
+            if (hasattr(props, "perf_fps") and float(props.perf_fps) > 0.0
+                    and _perf_last_packet_time > 0.0
+                    and time.perf_counter() - _perf_last_packet_time > 1.0):
+                props.perf_fps = 0.0
+        except Exception:
+            pass
         apply_engine_memory(props, client)
         apply_client_warnings(props, client)
         if client.last_error:
@@ -386,15 +645,26 @@ def _timer_tick():
             props.last_error = f"移动碰撞体同步失败: {format_error(sync_exc)}"
             props.last_error_detail = error_record(sync_exc)["detail"]
         version, packet = client.frame_snapshot()
+        if props.use_cache_playback:
+            reset_display_smoothing()
         # While timeline cache playback is enabled, the frame_change handler owns
         # the mesh; applying a live preview packet here would fight the cache.
         if packet is not None and version != last_applied_frame_version and not props.use_cache_playback:
             parts = active_cloth_parts(props)
             total_verts = sum(int(p.get("vertex_count", 0)) for p in parts)
             if parts and total_verts * 3 == len(packet.positions):
-                apply_engine_positions_parts(parts, packet.positions)
+                now_disp = time.perf_counter()
+                if _display_smoothing_enabled:
+                    # Register the new target; the sample below (and every
+                    # subsequent 60 Hz tick) renders smoothed display poses.
+                    _display_smoother.push(packet.positions, packet.frame_index, now_disp)
+                    _display_parts[:] = parts
+                else:
+                    reset_display_smoothing()
+                    apply_engine_positions_parts(parts, packet.positions)
                 last_applied_frame_version = version
                 st = packet.stats or {}
+                update_perf_props(props, st, packet.frame_index, now_disp)
                 quality = int(st.get("quality_level", 0) or 0)
                 quality_note = ""
                 if quality > 0:
@@ -403,10 +673,12 @@ def _timer_tick():
                         f"/碰撞{int(st.get('collision_iterations', 0))})"
                     )
                 backend_note = " | GPU(OpenCL)" if (st.get("gpu_used") and st.get("backend") == "opencl") else " | CPU"
+                # Newlines keep the live summary readable in the narrow default
+                # Blender sidebar (~180 px) without clipping any metric.
                 props.stats_text = (
-                    f"帧 {packet.frame_index} | 步耗时 {float(st.get('step_ms', 0.0)):.2f} ms"
-                    f" | 碰撞 {int(st.get('collisions', 0))} | 自碰撞 {int(st.get('self_collisions', 0))}"
-                    f" | 约束误差 {float(st.get('constraint_max_error', 0.0)):.5f}{quality_note}{backend_note}"
+                    f"帧 {packet.frame_index} | 步耗时 {float(st.get('step_ms', 0.0)):.2f} ms\n"
+                    f"碰撞 {int(st.get('collisions', 0))} | 自碰撞 {int(st.get('self_collisions', 0))}\n"
+                    f"约束误差 {float(st.get('constraint_max_error', 0.0)):.5f}{quality_note}{backend_note}"
                 )
                 try:
                     s_max = float(st.get("stretch_max_ratio", 1.0))
@@ -441,9 +713,17 @@ def _timer_tick():
                         props.diag_status = "正常：无明显拉伸/压缩/缝线异常"
                 except Exception:
                     pass
+        if _display_smoothing_enabled and _display_parts and not props.use_cache_playback:
+            display_positions = _display_smoother.sample(time.perf_counter())
+            if display_positions is not None:
+                apply_engine_positions_parts(_display_parts, display_positions)
     except Exception as exc:  # timer must never raise into Blender
         props.last_error = f"预览更新失败: {format_error(exc)}"
         props.last_error_detail = f"{type(exc).__name__}: {exc}"
+    try:
+        tag_workbench_redraw()
+    except Exception:
+        pass
     return _TIMER_INTERVAL if client.connected else None
 
 
@@ -665,6 +945,563 @@ def collect_cloth_objects(context, props) -> List[Any]:
     return []
 
 
+# ---------------------------------------------------------------------------
+# v0.11 native vertex-group pin system
+# ---------------------------------------------------------------------------
+DEFAULT_PIN_GROUP_NAME = "ClothStudio_Pin"
+
+
+def compute_pin_region_indices(local_coords, world_matrix=None, ratio: float = 0.30,
+                               gravity_z: float = -9.81) -> List[int]:
+    """Select the top ``ratio`` fraction of a mesh using geometry, not indices.
+
+    The primary direction is world "up" opposite gravity (so the cloth can be
+    rotated/transformed arbitrarily and local Z is never assumed to be up).
+    If the cloth is nearly horizontal to gravity, the fallback is the mesh's
+    own longest bounding-box axis, with ties resolved toward local -Y so a
+    flat generated sheet pins its back edge.  Vertices are selected by their
+    projected coordinate; vertex order/index has no effect on the result.
+    """
+    coords = [(float(c[0]), float(c[1]), float(c[2])) for c in local_coords]
+    n = len(coords)
+    if n == 0:
+        return []
+    r = max(0.01, min(1.0, float(ratio)))
+    # Row-major 4x4 (identity if omitted) without requiring mathutils at import.
+    R = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+    t = (0.0, 0.0, 0.0)
+    if world_matrix is not None:
+        try:
+            R = tuple(tuple(float(world_matrix[i][j]) for j in range(3)) for i in range(3))
+            t = tuple(float(world_matrix[i][3]) for i in range(3))
+        except Exception:
+            try:
+                R = tuple(tuple(float(world_matrix[i][j]) for j in range(3)) for i in range(3))
+                t = (float(world_matrix[0][3]), float(world_matrix[1][3]), float(world_matrix[2][3]))
+            except Exception:
+                R = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+                t = (0.0, 0.0, 0.0)
+    world = []
+    for x, y, z in coords:
+        wx = R[0][0] * x + R[0][1] * y + R[0][2] * z + t[0]
+        wy = R[1][0] * x + R[1][1] * y + R[1][2] * z + t[1]
+        wz = R[2][0] * x + R[2][1] * y + R[2][2] * z + t[2]
+        world.append((wx, wy, wz))
+    xs = [p[0] for p in world]; ys = [p[1] for p in world]; zs = [p[2] for p in world]
+    diag = math.sqrt((max(xs) - min(xs)) ** 2 + (max(ys) - min(ys)) ** 2 + (max(zs) - min(zs)) ** 2)
+    up = (0.0, 0.0, 1.0) if float(gravity_z) <= 0.0 else (0.0, 0.0, -1.0)
+    proj = [p[0] * up[0] + p[1] * up[1] + p[2] * up[2] for p in world]
+    span_up = max(proj) - min(proj)
+    if diag > 1e-9 and span_up >= 0.25 * diag:
+        pass  # gravity-aligned top band
+    else:
+        # Geometric fallback: longest local bounding-box axis; deterministic
+        # tie preference Y > X > Z.  Orient the axis upward when gravity has
+        # a component along it, otherwise use the negative local axis (back edge).
+        ext = [
+            max(c[0] for c in coords) - min(c[0] for c in coords),
+            max(c[1] for c in coords) - min(c[1] for c in coords),
+            max(c[2] for c in coords) - min(c[2] for c in coords),
+        ]
+        order = sorted((1, 0, 2), key=lambda a: (-ext[a], {1: 0, 0: 1, 2: 2}[a]))
+        axis = order[0]
+        e = [0.0, 0.0, 0.0]
+        e[axis] = 1.0
+        wax = (R[0][0] * e[0] + R[0][1] * e[1] + R[0][2] * e[2],
+               R[1][0] * e[0] + R[1][1] * e[1] + R[1][2] * e[2],
+               R[2][0] * e[0] + R[2][1] * e[1] + R[2][2] * e[2])
+        dot_up = wax[0] * up[0] + wax[1] * up[1] + wax[2] * up[2]
+        sign = 1.0 if abs(dot_up) > 0.2 and dot_up > 0.0 else (-1.0 if abs(dot_up) > 0.2 else -1.0)
+        proj = [sign * c[axis] for c in coords]
+    lo = min(proj); hi = max(proj)
+    span = hi - lo
+    if span <= 1e-9:
+        return list(range(n))
+    threshold = hi - r * span
+    eps = 1e-6 * max(1.0, abs(hi), abs(lo))
+    picked = [i for i, val in enumerate(proj) if val >= threshold - eps]
+    if not picked:
+        top = max(range(n), key=lambda i: proj[i])
+        picked = [top]
+    return sorted(picked)
+
+
+def _clamp_unit_weight(value) -> float:
+    try:
+        return max(0.0, min(1.0, float(value)))
+    except Exception:
+        return 1.0
+
+
+def _mesh_world_matrix(obj):
+    mw = getattr(obj, "matrix_world", None)
+    if mw is None:
+        return None
+    try:
+        return [[float(mw[i][j]) for j in range(4)] for i in range(4)]
+    except Exception:
+        return None
+
+
+def read_pin_vertex_group(obj, group_name: str = DEFAULT_PIN_GROUP_NAME) -> Tuple[List[int], List[float]]:
+    """Read (indices, weights) from a native Blender vertex group."""
+    try:
+        vg = obj.vertex_groups.get(str(group_name))
+    except Exception:
+        vg = None
+    if vg is None:
+        return [], []
+    indices: List[int] = []
+    weights: List[float] = []
+    try:
+        for v in obj.data.vertices:
+            w = 0.0
+            for g in v.groups:
+                if int(g.group) == int(vg.index):
+                    w = float(g.weight)
+                    break
+            if w > 1e-4:
+                indices.append(int(v.index))
+                weights.append(_clamp_unit_weight(w))
+    except Exception:
+        return [], []
+    return indices, weights
+
+
+def write_pin_vertex_group(obj, group_name: str, indices: List[int], weights: List[float] = None,
+                           overwrite: bool = True) -> Dict[str, Any]:
+    """Create or update a native vertex group and return real stats."""
+    name = str(group_name or DEFAULT_PIN_GROUP_NAME).strip() or DEFAULT_PIN_GROUP_NAME
+    try:
+        mesh = obj.data
+        vg = obj.vertex_groups.get(name)
+        created = False
+        if vg is None:
+            vg = obj.vertex_groups.new(name=name)
+            created = True
+        elif not overwrite:
+            idx, w = read_pin_vertex_group(obj, name)
+            return {"group": name, "created": False, "modified": False,
+                    "pinned": len(idx), "vertices": len(mesh.vertices),
+                    "weights": w}
+        if overwrite:
+            try:
+                vg.remove([int(v.index) for v in mesh.vertices])
+            except Exception:
+                pass
+        # weights is parallel to indices; default 1.0
+        if weights is None or len(weights) != len(indices):
+            weights = [1.0] * len(indices)
+        for i, w in zip(indices, weights):
+            vg.add([int(i)], _clamp_unit_weight(w), 'REPLACE')
+        try:
+            obj.vertex_groups.active_index = vg.index
+        except Exception:
+            pass
+        return {"group": name, "created": created, "modified": True,
+                "pinned": len(indices), "vertices": len(mesh.vertices),
+                "weights": [float(w) for w in weights]}
+    except Exception as exc:
+        raise EngineError("E_PIN_GROUP", f"创建/写入顶点组失败: {exc}", "确认布料对象为可编辑网格") from exc
+
+
+def associate_pin_group_with_blender_cloth(obj, group_name: str = DEFAULT_PIN_GROUP_NAME,
+                                            strength: float = 1.0,
+                                            create_if_missing: bool = True) -> Dict[str, Any]:
+    """Mirror the native pin vertex group onto a real Blender Cloth modifier.
+
+    If the object already owns Cloth modifier(s), their Pin Group
+    (``settings.vertex_group_mass``) and Pin Stiffness are synchronised.  When
+    none exists, a real Blender Cloth modifier named ``ClothStudio_PinLink`` is
+    created with viewport/render evaluation disabled: the C++ XPBD engine stays
+    the single solver (enabling Blender's own cloth would double-simulate the
+    mesh), while users/other tools can still see and inspect the native
+    vertex-group ↔ Cloth association in Blender's modifier panel.
+    """
+    name = str(group_name or DEFAULT_PIN_GROUP_NAME).strip() or DEFAULT_PIN_GROUP_NAME
+    out: Dict[str, Any] = {"group": name, "modifiers": [], "created": False, "enabled_existing": []}
+    if obj is None or getattr(obj, "type", None) != "MESH":
+        return out
+    try:
+        cloth_mods = [m for m in obj.modifiers if getattr(m, "type", "") == "CLOTH"]
+    except Exception:
+        cloth_mods = []
+    if not cloth_mods and create_if_missing:
+        try:
+            mod = obj.modifiers.new("ClothStudio_PinLink", "CLOTH")
+            mod.show_viewport = False
+            mod.show_render = False
+            cloth_mods = [mod]
+            out["created"] = True
+        except Exception:
+            cloth_mods = []
+    for mod in cloth_mods:
+        try:
+            settings = getattr(mod, "settings", None)
+            if settings is None:
+                continue
+            settings.vertex_group_mass = name
+            try:
+                settings.pin_stiffness = max(0.0, min(1.0, float(strength)))
+            except Exception:
+                pass
+            out["modifiers"].append(mod.name)
+            if bool(getattr(mod, "show_viewport", False)) or bool(getattr(mod, "show_render", False)):
+                out["enabled_existing"].append(mod.name)
+        except Exception:
+            continue
+    return out
+
+
+def ensure_pin_vertex_group(obj, props, group_name: Optional[str] = None,
+                            overwrite: bool = False, ratio: Optional[float] = None,
+                            strength: Optional[float] = None) -> Dict[str, Any]:
+    """Ensure one cloth object has the selected native pin vertex group.
+
+    When the group is missing it is created from the geometric top region
+    (default upper 30%).  Existing groups are never overwritten unless the
+    caller explicitly requests it (the "重新生成固定组" operator).
+    """
+    name = str(group_name if group_name is not None else getattr(props, "pin_vertex_group", DEFAULT_PIN_GROUP_NAME))
+    name = name.strip() or DEFAULT_PIN_GROUP_NAME
+    r = float(getattr(props, "pin_region_ratio", 0.30) if ratio is None else ratio)
+    w = _clamp_unit_weight(getattr(props, "pin_strength", 1.0) if strength is None else strength)
+    try:
+        existing = obj.vertex_groups.get(name) is not None
+    except Exception:
+        existing = False
+    if existing and not overwrite:
+        idx, weights = read_pin_vertex_group(obj, name)
+        assoc = associate_pin_group_with_blender_cloth(obj, name, w, create_if_missing=True)
+        return {"group": name, "created": False, "modified": False,
+                "pinned": len(idx), "vertices": len(getattr(obj.data, "vertices", [])),
+                "weights": weights, "cloth_modifier": assoc}
+    coords = []
+    try:
+        for v in obj.data.vertices:
+            co = v.co
+            coords.append((float(co.x), float(co.y), float(co.z)))
+    except Exception as exc:
+        raise EngineError("E_PIN_GROUP", f"读取网格顶点失败: {exc}", "选择有效的布料网格") from exc
+    picked = compute_pin_region_indices(coords, _mesh_world_matrix(obj), r, float(getattr(props, "gravity_z", -9.81)))
+    weights = [w] * len(picked)
+    info = write_pin_vertex_group(obj, name, picked, weights, overwrite=True)
+    info["cloth_modifier"] = associate_pin_group_with_blender_cloth(obj, name, w, create_if_missing=True)
+    return info
+
+
+def ensure_pin_groups_for_context(context, props, overwrite: bool = False,
+                                  group_name: Optional[str] = None) -> Dict[str, Any]:
+    objs = collect_cloth_objects(context, props)
+    if not objs:
+        raise EngineError("E_NO_CLOTH_OBJECT", "请先选择或创建布料对象/集合", "在布料页选择布料对象或创建测试布料")
+    name = str(group_name if group_name is not None else getattr(props, "pin_vertex_group", DEFAULT_PIN_GROUP_NAME))
+    name = name.strip() or DEFAULT_PIN_GROUP_NAME
+    total = 0; created = 0; modified = 0; per_obj = []
+    modifier_names = []
+    for obj in objs:
+        info = ensure_pin_vertex_group(obj, props, name, overwrite=overwrite)
+        total += int(info.get("pinned", 0))
+        created += 1 if info.get("created") else 0
+        modified += 1 if info.get("modified") else 0
+        cm = info.get("cloth_modifier") or {}
+        for mname in cm.get("modifiers", []):
+            if mname not in modifier_names:
+                modifier_names.append(mname)
+        per_obj.append({"object": obj.name, **{k: info.get(k) for k in ("group", "pinned", "created", "modified")}})
+    props.pin_vertex_group = name
+    action = "重新生成" if overwrite else ("创建" if created else "读取")
+    second_infos = [ensure_pin_vertex_group(o, props, name, overwrite=False) for o in objs]
+    weights = [float(w) for info_obj in second_infos for w in info_obj.get("weights", [])]
+    w_min = min(weights) if weights else 0.0
+    w_max = max(weights) if weights else 0.0
+    mod_note = ""
+    if modifier_names:
+        mod_note = f"；关联 Blender Cloth 修改器 {'、'.join(modifier_names)}（Pin Group={name}）"
+    props.pin_status = (
+        f"固定组 {name} 已{action}：{len(objs)} 件布料，固定 {total} 个顶点，"
+        f"权重 {w_min:.2f}–{w_max:.2f}，上方区域 {float(getattr(props, 'pin_region_ratio', 0.30))*100:.0f}%{mod_note}"
+    )
+    return {"group": name, "objects": per_obj, "pinned": total, "created": created, "modified": modified,
+            "weight_min": w_min, "weight_max": w_max, "cloth_modifiers": modifier_names}
+
+
+def _resolve_part_pin_weights(obj, n: int, props) -> Tuple[List[int], List[float], str]:
+    """Resolve one cloth part's native vertex-group pins (weights included)."""
+    name = str(getattr(props, "pin_vertex_group", DEFAULT_PIN_GROUP_NAME) or DEFAULT_PIN_GROUP_NAME).strip()
+    name = name or DEFAULT_PIN_GROUP_NAME
+    try:
+        existing = obj.vertex_groups.get(name) is not None
+    except Exception:
+        existing = False
+    if not existing:
+        migrated = False
+        if name == DEFAULT_PIN_GROUP_NAME:
+            # Backward compatibility: old projects stored a hard-pin index list
+            # as object custom property "csp_pin_indices".  Migrate it once into
+            # a native vertex group (weight 1.0) instead of silently losing the
+            # user's old boundary pins; new cloth/top-30% behavior is untouched.
+            try:
+                raw = obj.get("csp_pin_indices")
+            except Exception:
+                raw = None
+            if raw:
+                try:
+                    inds = []
+                    for tok in str(raw).replace(" ", "").split(","):
+                        if tok:
+                            iv = int(tok)
+                            if 0 <= iv < n and iv not in inds:
+                                inds.append(iv)
+                    if inds:
+                        write_pin_vertex_group(obj, name, inds, [1.0] * len(inds), overwrite=True)
+                        migrated = True
+                        props.pin_status = (
+                            f"已将旧工程 csp_pin_indices 迁移为原生顶点组 {name}：{len(inds)} 个顶点（权重 1.0）"
+                        )
+                except Exception:
+                    migrated = False
+        if not migrated:
+            ensure_pin_vertex_group(obj, props, name, overwrite=False)
+    idx, weights = read_pin_vertex_group(obj, name)
+    idx2, w2 = [], []
+    for i, w in zip(idx, weights):
+        if 0 <= int(i) < n:
+            idx2.append(int(i)); w2.append(_clamp_unit_weight(w))
+    associate_pin_group_with_blender_cloth(
+        obj, name, float(getattr(props, "pin_strength", 1.0)), create_if_missing=True)
+    return idx2, w2, name
+
+
+def sync_pin_group_if_active(context, props, preserve_running: bool = True) -> bool:
+    """Re-submit the current scene so engine pins match the selected vertex group.
+
+    Called when the user picks another vertex group.  When no engine is active
+    this only updates the status; the next prepare/start reads the same group.
+    """
+    global _pin_sync_busy
+    if _pin_sync_busy:
+        return False
+    name = str(getattr(props, "pin_vertex_group", DEFAULT_PIN_GROUP_NAME) or DEFAULT_PIN_GROUP_NAME).strip()
+    name = name or DEFAULT_PIN_GROUP_NAME
+    if not bool(getattr(props, "enable_pins", True)):
+        props.pin_status = f"固定已关闭；已选择顶点组 {name}（开启固定后生效）"
+        return False
+    client = active_client
+    objs = []
+    try:
+        objs = collect_cloth_objects(context, props)
+    except Exception:
+        objs = []
+    if not objs:
+        props.pin_status = f"已选择固定顶点组：{name}（尚未选择布料对象）"
+        return False
+    if client is None or not client.connected:
+        props.pin_status = f"已选择固定顶点组：{name}；开始模拟/提交场景时读取原生顶点组权重"
+        return False
+    if client.state == "BAKING":
+        props.pin_status = "烘焙进行中：请停止或等待完成后再切换固定顶点组"
+        return False
+    was_state = client.state
+    was_running = was_state == "RUNNING"
+    was_paused = was_state == "PAUSED"
+    _pin_sync_busy = True
+    try:
+        prepare_scene(context, props, client)
+        if preserve_running and was_running:
+            client.start()
+        elif preserve_running and was_paused:
+            client.start()
+            client.pause()
+        props.state_text = STATE_LABELS.get(client.state, client.state)
+        apply_engine_memory(props, client)
+        pinned = 0
+        try:
+            pins = active_pin_weights(props)
+            pinned = len(pins.get("indices", []))
+        except Exception:
+            pinned = 0
+        props.pin_status = f"已同步固定顶点组 {name} 到引擎：{pinned} 个顶点（权重 0–1 生效）"
+        props.last_error = ""
+        return True
+    except Exception as exc:
+        props.last_error = format_error(exc)
+        props.last_error_detail = error_record(exc)["detail"]
+        props.pin_status = f"固定顶点组 {name} 同步失败"
+        return False
+    finally:
+        _pin_sync_busy = False
+
+
+def active_pin_weights(props) -> Dict[str, Any]:
+    """Return the last submitted pin indices/weights (for diagnostics/tests)."""
+    return {
+        "group": str(getattr(props, "pin_vertex_group", DEFAULT_PIN_GROUP_NAME) or DEFAULT_PIN_GROUP_NAME),
+        "indices": list(_active_pin_indices),
+        "weights": list(_active_pin_weights),
+    }
+
+
+def cache_file_info(path: str) -> Optional[Dict[str, Any]]:
+    if not path or not os.path.isfile(path):
+        return None
+    reader = CspcReader(path)
+    try:
+        hdr = dict(reader.header)
+        start, end = reader.frame_range
+        return {
+            "path": str(path),
+            "file_size": int(os.path.getsize(path)),
+            "frame_start": int(start), "frame_end": int(end),
+            "frame_count": int(len(reader.index)),
+            "vertex_count": int(hdr.get("vertex_count", 0) or 0),
+            "triangle_count": int(hdr.get("triangle_count", 0) or 0),
+            "engine_version": str(hdr.get("engine_version", "") or ""),
+            "cache_version": int(hdr.get("cache_version", 0) or 0),
+        }
+    finally:
+        try:
+            reader.close()
+        except Exception:
+            pass
+
+
+def update_cache_info_props(props) -> Optional[Dict[str, Any]]:
+    path = bpy.path.abspath(props.cache_path) if getattr(props, "cache_path", "") else ""
+    props.cache_file_size = 0
+    props.cache_frame_start = 0
+    props.cache_frame_end = 0
+    props.cache_frame_count = 0
+    if not path or not os.path.isfile(path):
+        props.cache_info_text = "未找到缓存文件（烘焙成功后自动刷新，或点击“刷新缓存信息”）"
+        return None
+    try:
+        info = cache_file_info(path)
+    except Exception as exc:
+        props.cache_info_text = f"读取缓存信息失败：{format_error(exc)}"
+        return None
+    if info is None:
+        props.cache_info_text = "未找到缓存文件"
+        return None
+    props.cache_file_size = int(info["file_size"])
+    props.cache_frame_start = int(info["frame_start"])
+    props.cache_frame_end = int(info["frame_end"])
+    props.cache_frame_count = int(info["frame_count"])
+    props.cache_info_text = (
+        f"{info['frame_count']} 帧（{info['frame_start']}–{info['frame_end']}） · "
+        f"{info['file_size'] / 1024.0:.1f} KiB · {info['vertex_count']} 顶点 / "
+        f"{info['triangle_count']} 三角面 · 引擎 {info['engine_version']} · .cspc v{info['cache_version']}"
+    )
+    return info
+
+
+def engine_diag_info(props) -> Dict[str, Any]:
+    """Real connection/capability view for the Diagnostics page (no invented hardware)."""
+    client = active_client
+    connected = bool(client is not None and getattr(client, "connected", False))
+    caps = getattr(client, "capabilities", {}) if (client is not None and isinstance(getattr(client, "capabilities", None), dict)) else {}
+    raw_info = str(getattr(props, "engine_info", "") or "")
+    devices = caps.get("devices") if isinstance(caps.get("devices"), list) else []
+    gpu_text = ", ".join(
+        str(d.get("name") or "GPU") + (f" ({d.get('vram_total_mb')} MB)" if d.get("vram_total_mb") else "")
+        for d in devices if isinstance(d, dict)
+    ) or ""
+    protocol = str(caps.get("protocol_version", "") or "")
+    platform = str(caps.get("platform", "") or "")
+    version = str(caps.get("engine_version", "") or "")
+    active_backend = str(caps.get("active_backend", "") or "")
+    if not protocol and "协议" in raw_info:
+        # Fall back to the saved real engine_info string.
+        import re
+        m = re.search(r"协议\s*([0-9.]+)", raw_info)
+        if m:
+            protocol = m.group(1)
+    return {
+        "connected": connected,
+        "state_text": str(getattr(props, "state_text", "") or ""),
+        "active_backend": active_backend,
+        "backend_chip": "GPU (OpenCL)" if active_backend == "opencl" else (
+            "CUDA" if active_backend == "cuda" else ("CPU" if active_backend == "cpu" else "未连接")),
+        "protocol": protocol or "—",
+        "engine_version": version or "—",
+        "platform": platform or "—",
+        "gpu_text": gpu_text or "无已探测 GPU 设备（仅显示引擎真实上报）",
+        "raw_info": raw_info,
+        "log_dir": str(getattr(client, "log_dir", "") or str(getattr(props, "log_path", "") or "")),
+        "last_error": str(getattr(props, "last_error", "") or ""),
+        "last_warning": str(getattr(props, "last_warning", "") or ""),
+    }
+
+
+def _top_boundary_pin_indices(obj, world_z, zmax: float, zmin: float) -> Optional[List[int]]:
+    """Return the open top boundary loop (waistband/collar) vertices, if identifiable.
+
+    A flat cloth sheet's boundary is a single loop that runs all the way down the
+    sides (large z span), so it is rejected here and falls back to the top band.
+    An open skirt/shirt waistband is a separate loop near zmax with small z span,
+    even when the waistband is sloped or curved.
+    """
+    height = zmax - zmin
+    if height <= 1e-4:
+        return None
+    try:
+        mesh = getattr(obj, "data", None)
+        polys = getattr(mesh, "polygons", None)
+        if polys is None:
+            return None
+        edge_counts: Dict[Tuple[int, int], int] = {}
+        for poly in polys:
+            vs = [int(v) for v in poly.vertices]
+            m = len(vs)
+            if m < 3:
+                continue
+            for k in range(m):
+                a, b = vs[k], vs[(k + 1) % m]
+                if a == b:
+                    continue
+                key = (a, b) if a < b else (b, a)
+                edge_counts[key] = edge_counts.get(key, 0) + 1
+        boundary = [e for e, c in edge_counts.items() if c == 1]
+        if not boundary:
+            return None
+        adj: Dict[int, List[int]] = {}
+        for a, b in boundary:
+            adj.setdefault(a, []).append(b)
+            adj.setdefault(b, []).append(a)
+        seen = set()
+        picked: List[int] = []
+        n_z = len(world_z)
+        for start in adj.keys():
+            if start in seen:
+                continue
+            stack = [start]
+            seen.add(start)
+            comp = []
+            while stack:
+                v = stack.pop()
+                if 0 <= v < n_z:
+                    comp.append(v)
+                for nb in adj.get(v, ()):
+                    if nb not in seen:
+                        seen.add(nb)
+                        stack.append(nb)
+            if len(comp) < 4:
+                continue
+            zs = [world_z[i] for i in comp]
+            czmax = max(zs)
+            czmin = min(zs)
+            cmean = sum(zs) / len(zs)
+            if (czmax >= zmax - 0.08 * height and
+                    (czmax - czmin) <= 0.30 * height and
+                    cmean >= zmax - 0.15 * height):
+                picked.extend(comp)
+        if picked:
+            return sorted(set(picked))
+    except Exception:
+        return None
+    return None
+
+
 def _resolve_part_pins(obj, n: int, world_z) -> List[int]:
     """Resolve pin indices for one cloth object, preserving auto pins across re-submits."""
     raw_pins = obj.get("csp_pin_indices")
@@ -681,16 +1518,34 @@ def _resolve_part_pins(obj, n: int, world_z) -> List[int]:
         if pin_indices:
             return sorted({i for i in pin_indices if 0 <= i < n})
     snap = obj.get("csp_pin_snapshot")
-    if isinstance(snap, str) and snap.strip():
+    rule_ver = obj.get("csp_pin_rule_version")
+    try:
+        rule_ver = int(rule_ver) if rule_ver is not None else 0
+    except Exception:
+        rule_ver = 0
+    if isinstance(snap, str) and snap.strip() and rule_ver >= 2:
         cached = sorted({int(x) for x in snap.split(",") if x.strip().isdigit() and 0 <= int(x) < n})
         if cached:
             return cached
     if len(world_z) > 0:
         zmax = max(world_z)
         zmin = min(world_z)
-        if zmax - zmin > 1e-4:
-            pin_indices = [i for i, z in enumerate(world_z) if z >= zmax - 1e-3]
+        height = zmax - zmin
+        if height > 1e-4:
+            # v0.9.0: pin the whole top waistband instead of only vertices within
+            # 1 mm of the single highest vertex. Sloped/curved waistbands (e.g.
+            # the Konark skirt) only have 4 vertices within 1 mm of zmax, which
+            # left the rest of the waistband unpinned and made the skirt stay
+            # behind/collapse. Prefer the open top boundary loop; otherwise use a
+            # 3%-of-height top band (keeps a regular 16-row grid pinned to one row).
+            boundary_pins = _top_boundary_pin_indices(obj, world_z, zmax, zmin)
+            if boundary_pins:
+                pin_indices = boundary_pins
+            else:
+                band = max(1e-3, 0.03 * height)
+                pin_indices = [i for i, z in enumerate(world_z) if z >= zmax - band]
         obj["csp_pin_snapshot"] = ",".join(str(i) for i in pin_indices)
+        obj["csp_pin_rule_version"] = 2
     return sorted({i for i in pin_indices if 0 <= i < n})
 
 
@@ -747,6 +1602,8 @@ def build_scene_data(context, props) -> Tuple[Dict[str, Any], List[float], List[
     pos_values: List[float] = []
     triangles: List[int] = []
     pin_indices: List[int] = []
+    pin_weights: List[float] = []
+    pin_group_used = ""
     shear_local_pairs: List[Tuple[int, int]] = []
     parts: List[Dict[str, Any]] = []
     offset = 0
@@ -800,8 +1657,9 @@ def build_scene_data(context, props) -> Tuple[Dict[str, Any], List[float], List[
                 if u != v:
                     shear_local_pairs.append((offset + u, offset + v))
         if pins_enabled:
-            part_pins = _resolve_part_pins(obj, n, world_z)
+            part_pins, part_pin_weights, pin_group_used = _resolve_part_pin_weights(obj, n, props)
             pin_indices.extend(offset + i for i in part_pins)
+            pin_weights.extend(float(w) for w in part_pin_weights)
         parts.append({
             "name": obj.name,
             "vertex_count": n,
@@ -814,8 +1672,12 @@ def build_scene_data(context, props) -> Tuple[Dict[str, Any], List[float], List[
             raise EngineError("E_INVALID_MESH", "布料总三角面超过 2,000,000 上限", "简化布料网格或拆分布料集合")
     if not triangles:
         raise EngineError("E_INVALID_MESH", "布料网格没有三角面", "检查网格面或重新三角化")
-    pin_indices = sorted({i for i in pin_indices if 0 <= i < offset})
-    pins = [{"indices": pin_indices, "mode": "fixed"}] if pin_indices else []
+    if len(pin_weights) != len(pin_indices):
+        pin_weights = [1.0] * len(pin_indices)
+    order = sorted(range(len(pin_indices)), key=lambda k: pin_indices[k])
+    pin_indices = [int(pin_indices[k]) for k in order if 0 <= pin_indices[k] < offset]
+    pin_weights = [_clamp_unit_weight(pin_weights[k]) for k in order if 0 <= pin_indices[k] < offset]
+    pins = [{"indices": pin_indices, "weights": pin_weights, "mode": "fixed"}] if pin_indices else []
 
     collisions = []
     if props.add_ground:
@@ -938,7 +1800,8 @@ def build_scene_data(context, props) -> Tuple[Dict[str, Any], List[float], List[
         scene_payload,
         pos_values,
         triangles,
-        {"pins": pins, "seams": seams, "shears": shears, "collisions": collisions, "mesh_colliders": mesh_colliders, "parts": parts},
+        {"pins": pins, "pin_group": pin_group_used, "seams": seams, "shears": shears,
+         "collisions": collisions, "mesh_colliders": mesh_colliders, "parts": parts},
         config,
     )
 
@@ -1020,17 +1883,279 @@ def reset_collider_tracking(context, props) -> None:
         _last_seen_frame = -1
 
 
-def sync_moving_colliders(context, props, client: Optional[EngineClient] = None) -> int:
-    """Queue collider updates to a background thread; never block Blender's main thread.
+def _collider_key(mc: Dict[str, Any]) -> str:
+    return str(mc.get("name") or str(mc.get("id", "")).split(":", 1)[-1])
 
-    - Rigid move/rotate/scale: tiny transform matrix task (no BVH rebuild).
-    - Deformed mesh (armature pose/shape keys): expensive extraction happens only after
-      posing/playback has been idle for GEOM_IDLE_DELAY seconds, and is skipped entirely
-      while Blender's timeline is playing so playback FPS is not affected.
+
+def _as_float32_positions(mc: Dict[str, Any]):
+    np = _numpy()
+    pos = mc.get("positions", [])
+    if np is None:
+        return None
+    n = len(pos) // 3
+    if n <= 0:
+        return None
+    return np.asarray(pos, dtype=np.float32).reshape(n, 3)
+
+
+def _setup_pin_follow(cloth_positions, scene_payload: Dict[str, Any], mesh_colliders: List[Dict[str, Any]]) -> None:
+    """Bind every fixed pin to nearby collider skin vertices at submission time.
+
+    Each pin stores the rest offset from up to 4 collider vertices. When the
+    collider deforms (armature/shape keys) or moves rigidly, the pin target is
+    moved by the weighted displacement of those bound vertices, keeping the
+    garment waistband on the character instead of freezing in world space.
+    """
+    global _scene_rest_positions, _pin_indices, _pin_rest_targets, _pin_bindings, _pin_bound_names
+    _scene_rest_positions = None
+    _pin_indices = []
+    _pin_rest_targets = None
+    _pin_bindings = None
+    _pin_bound_names = set()
+    np = _numpy()
+    if np is None:
+        return
+    try:
+        rest = np.asarray(cloth_positions, dtype=np.float64).reshape(-1, 3)
+    except Exception:
+        return
+    _scene_rest_positions = rest
+    pins = scene_payload.get("pins") or []
+    indices = sorted({int(i) for p in pins for i in p.get("indices", [])
+                      if isinstance(i, (int, float)) and 0 <= int(i) < rest.shape[0]})
+    if not indices:
+        return
+    _pin_indices = indices
+    _pin_rest_targets = rest[indices].copy()
+    if not mesh_colliders:
+        return
+    rest_by: Dict[str, Any] = {}
+    for mc in mesh_colliders:
+        arr = _collider_rest_positions.get(_collider_key(mc))
+        if arr is None:
+            arr = _as_float32_positions(mc)
+        if arr is not None and len(arr) > 0:
+            rest_by[_collider_key(mc)] = np.asarray(arr, dtype=np.float64).reshape(-1, 3)
+    if not rest_by:
+        return
+    names = []
+    chunks = []
+    off = 0
+    for name, arr in rest_by.items():
+        names.append((name, off, int(arr.shape[0])))
+        chunks.append(arr)
+        off += int(arr.shape[0])
+    allpos = np.concatenate(chunks, axis=0)
+    bindings: List[List[Tuple[str, int, float]]] = []
+    bound_names = set()
+    max_d = float(_PIN_FOLLOW_MAX_DISTANCE)
+    for k in range(len(indices)):
+        p = _pin_rest_targets[k]
+        d2 = ((allpos - p) ** 2).sum(axis=1)
+        k_near = min(4, int(d2.shape[0]))
+        if k_near <= 0:
+            bindings.append([])
+            continue
+        if k_near < int(d2.shape[0]):
+            idx = np.argpartition(d2, k_near - 1)[:k_near]
+        else:
+            idx = np.arange(int(d2.shape[0]))
+        idx = idx[np.argsort(d2[idx])]
+        dmin = float(d2[int(idx[0])]) ** 0.5
+        if dmin > max_d:
+            bindings.append([])
+            continue
+        anchors = []
+        weights = []
+        for j in idx:
+            jj = int(j)
+            d = float(d2[jj]) ** 0.5
+            if d > max(dmin * 1.5 + 0.01, dmin + 0.02):
+                continue
+            for name, start, count in names:
+                if start <= jj < start + count:
+                    anchors.append((name, jj - start))
+                    weights.append(1.0 / (d + 1e-4))
+                    break
+        if not anchors:
+            bindings.append([])
+            continue
+        wsum = sum(weights)
+        row = [(name, vi, float(w / wsum)) for (name, vi), w in zip(anchors, weights)]
+        bindings.append(row)
+        bound_names.update(name for name, _vi, _w in row)
+    _pin_bindings = bindings
+    _pin_bound_names = bound_names
+
+
+def _setup_collider_follow(mesh_colliders: List[Dict[str, Any]], cloth_positions, scene_payload: Dict[str, Any]) -> None:
+    """Seed rest/current collider vertex buffers and pin bindings after scene submit."""
+    global _collider_topology, _collider_rest_positions, _collider_current_positions
+    _collider_topology = {}
+    _collider_rest_positions = {}
+    _collider_current_positions = {}
+    for mc in mesh_colliders or []:
+        name = _collider_key(mc)
+        arr = _as_float32_positions(mc)
+        if arr is not None:
+            _collider_topology[name] = int(arr.shape[0])
+            _collider_rest_positions[name] = arr.copy()
+            _collider_current_positions[name] = arr.copy()
+        else:
+            _collider_topology[name] = len(mc.get("positions", [])) // 3
+    _setup_pin_follow(cloth_positions, scene_payload, mesh_colliders or [])
+
+
+def _extract_collider_positions(context, obj, expected_count: int):
+    """Fast world-space vertex extraction for an evaluated mesh collider.
+
+    Reads only vertex coordinates from the evaluated mesh (no to_mesh triangle
+    extraction and no Python loop over vertices with numpy) so it can run on
+    every animation frame while staying well under the Blender main-thread
+    budget. Returns float32 ndarray[N,3] in engine coords, or None if topology
+    changed/unavailable.
+    """
+    try:
+        depsgraph = context.evaluated_depsgraph_get()
+        eval_obj = obj.evaluated_get(depsgraph)
+        mesh = None
+        temp = False
+        try:
+            mesh = eval_obj.data
+            if mesh is None or len(mesh.vertices) != expected_count:
+                mesh = None
+        except Exception:
+            mesh = None
+        if mesh is None:
+            mesh = eval_obj.to_mesh()
+            temp = True
+        try:
+            n = len(mesh.vertices)
+            if n != expected_count:
+                return None
+            np = _numpy()
+            if np is not None:
+                co = np.empty(n * 3, dtype=np.float32)
+                mesh.vertices.foreach_get("co", co)
+                co = co.reshape(n, 3).astype(np.float64)
+                mat = np.array(eval_obj.matrix_world, dtype=np.float64)
+                world = co @ mat[:3, :3].T + mat[:3, 3]
+                eng = np.empty((n, 3), dtype=np.float32)
+                eng[:, 0] = world[:, 0]
+                eng[:, 1] = world[:, 2]
+                eng[:, 2] = -world[:, 1]
+                return eng
+            out = []
+            mw = eval_obj.matrix_world
+            for v in mesh.vertices:
+                w = mw @ v.co
+                out.extend((float(w.x), float(w.z), -float(w.y)))
+            return out
+        finally:
+            if temp:
+                try:
+                    eval_obj.to_mesh_clear()
+                except Exception:
+                    pass
+    except Exception:
+        return None
+
+
+def _compute_pin_targets(rigid_deltas: Dict[str, list]):
+    """World-space targets for fixed pins, following the collider rigidly.
+
+    Every pin is bound to up to 4 nearby collider skin vertices, but each pin's
+    target is NOT computed by applying its own anchors' raw displacements:
+    adjacent waistband pins then bind to different skin islands (waist vs arm
+    vs thigh), move apart non-rigidly and tear the waistband (observed 12.7x
+    stretch on a 7 mm rest edge of the real Konark skirt while every pin
+    individually matched its target).  Instead fit one best rigid rotation +
+    translation from all rest anchor samples to their current positions with
+    weighted Kabsch/SVD, then transform every rest pin by that same rigid
+    transform.  Pairwise pin distances stay constant (zero tearing), and the
+    waistband now follows torso rotation/falling instead of translation only.
+    """
+    np = _numpy()
+    if np is None or not _pin_bindings or _pin_rest_targets is None:
+        return None
+    if not _pin_bound_names:
+        return None
+    rest_by = _collider_rest_positions
+    cur_by = _collider_current_positions
+    rest_pins = np.asarray(_pin_rest_targets, dtype=np.float64)
+    rest_samples = []
+    cur_samples = []
+    weights = []
+    for anchors in _pin_bindings:
+        if not anchors:
+            continue
+        for name, vi, w in anchors:
+            cur = cur_by.get(name)
+            rest = rest_by.get(name)
+            if cur is None or rest is None or vi >= len(cur) or vi >= len(rest):
+                continue
+            base_p = np.asarray(cur[vi], dtype=np.float64)
+            if name in rigid_deltas:
+                D = rigid_deltas[name]
+                x, y, z = float(base_p[0]), float(base_p[1]), float(base_p[2])
+                new_p = np.array([
+                    D[0] * x + D[1] * y + D[2] * z + D[3],
+                    D[4] * x + D[5] * y + D[6] * z + D[7],
+                    D[8] * x + D[9] * y + D[10] * z + D[11],
+                ], dtype=np.float64)
+            else:
+                new_p = base_p
+            rest_samples.append(np.asarray(rest[vi], dtype=np.float64))
+            cur_samples.append(new_p)
+            weights.append(max(0.0, float(w)))
+    if not weights or float(sum(weights)) <= 0.0:
+        return None
+    A = np.asarray(rest_samples, dtype=np.float64).reshape(-1, 3)
+    B = np.asarray(cur_samples, dtype=np.float64).reshape(-1, 3)
+    W = np.asarray(weights, dtype=np.float64)
+    W = W / max(float(W.sum()), 1e-12)
+    ca = (A * W[:, None]).sum(axis=0)
+    cb = (B * W[:, None]).sum(axis=0)
+    Ac = A - ca
+    Bc = B - cb
+    spread = float(np.sqrt(max(0.0, float((W * (Ac * Ac).sum(axis=1)).sum()))))
+    targets = None
+    if A.shape[0] >= 3 and spread > 1e-9:
+        try:
+            H = (Ac * W[:, None]).T @ Bc
+            U, _S, Vt = np.linalg.svd(H)
+            Vt_fix = Vt.copy()
+            if float(np.linalg.det(Vt_fix.T @ U.T)) < 0.0:
+                Vt_fix[-1, :] *= -1.0
+            R = Vt_fix.T @ U.T
+            if np.isfinite(R).all():
+                targets = (rest_pins - ca) @ R.T + cb
+        except Exception:
+            targets = None
+    if targets is None:
+        # Degenerate anchor cloud: fall back to weighted translation.
+        targets = rest_pins + (cb - ca)
+    if float(np.abs(targets - rest_pins).max()) <= 1e-12:
+        return None
+    return targets.astype(np.float32)
+
+
+def sync_moving_colliders(context, props, client: Optional[EngineClient] = None) -> int:
+    """Stream collider updates to the engine without blocking Blender's main thread.
+
+    - Rigid move/rotate/scale: tiny transform delta (no BVH rebuild, no vertex read).
+    - Animated/deformed mesh (armature pose, shape keys, timeline playback): read
+      evaluated world-space vertices with a cached topology and send only positions;
+      the engine refits its BVH bounds in place. This runs during timeline playback
+      so a skinned body collider follows the character instead of freezing.
+    - Pins: when props.pin_follow_collider is enabled, fixed pins follow the local
+      displacement of nearby collider skin vertices and are sent with the same
+      atomic command as the collider update.
     """
     global _collider_move_sig, _collider_base_world, _collider_deform_sigs
     global _last_seen_frame, _pending_geom_updates, _last_geom_update
     global _last_deform_change_time, _was_playing
+    global _collider_topology, _collider_current_positions
     client = client or active_client
     if client is None or not client.connected or not client.scene_id:
         return 0
@@ -1043,64 +2168,112 @@ def sync_moving_colliders(context, props, client: Optional[EngineClient] = None)
         return 0
     now = time.monotonic()
     playing = _animation_playing(context)
-    if playing:
-        _was_playing = True
-    elif _was_playing:
-        # Playback just stopped: refresh deformed colliders once after a short idle delay.
-        _was_playing = False
-        for obj in objs:
-            if _has_deform_geometry(obj):
-                _pending_geom_updates.add(obj.name)
-        _last_deform_change_time = now
-    moved_objs = []
-    for obj in objs:
-        sig = _collider_matrix_sig(obj)
-        if _collider_move_sig.get(obj.name) != sig:
-            _collider_move_sig[obj.name] = sig
-            moved_objs.append(obj)
-        if obj.name not in _collider_base_world:
-            _collider_base_world[obj.name] = _matrix_rows(obj.matrix_world)
-        if not playing:
-            dsig = _collider_deform_sig(obj)
-            if obj.name in _collider_deform_sigs and _collider_deform_sigs.get(obj.name) != dsig:
-                _pending_geom_updates.add(obj.name)
-                _last_deform_change_time = now
-            _collider_deform_sigs[obj.name] = dsig
+    _was_playing = bool(playing)
     try:
         frame = int(context.scene.frame_current)
     except Exception:
         frame = _last_seen_frame
-    if frame != _last_seen_frame:
-        _last_seen_frame = frame
-        if not playing:
-            for obj in objs:
-                if _has_deform_geometry(obj):
-                    _pending_geom_updates.add(obj.name)
-                    _last_deform_change_time = now
-    # Heavy mesh extraction/upload is debounced until posing/scrubbing stops and is
-    # deferred completely during timeline playback.
+    frame_changed = frame != _last_seen_frame
+    _last_seen_frame = frame
+
     geom_names = set()
-    if (not playing and _pending_geom_updates
-            and (now - _last_deform_change_time) >= GEOM_IDLE_DELAY):
-        geom_names = set(_pending_geom_updates)
-        _pending_geom_updates.clear()
-        _last_geom_update = now
+    rigid_moved = []
+    deform_sig_updates = {}
+    for obj in objs:
+        matrix_sig = _collider_matrix_sig(obj)
+        matrix_changed = _collider_move_sig.get(obj.name) != matrix_sig
+        if matrix_changed:
+            _collider_move_sig[obj.name] = matrix_sig
+        if obj.name not in _collider_base_world:
+            _collider_base_world[obj.name] = _matrix_rows(obj.matrix_world)
+        has_deform = _has_deform_geometry(obj)
+        deform_changed = False
+        dsig = None
+        if has_deform:
+            if frame_changed:
+                deform_changed = True
+                if not playing:
+                    dsig = _collider_deform_sig(obj)
+                    deform_sig_updates[obj.name] = dsig
+            elif not playing:
+                dsig = _collider_deform_sig(obj)
+                prev_sig = _collider_deform_sigs.get(obj.name)
+                if prev_sig is not None and prev_sig != dsig:
+                    deform_changed = True
+        if deform_changed:
+            geom_names.add(obj.name)
+            if dsig is not None:
+                deform_sig_updates[obj.name] = dsig
+        elif matrix_changed:
+            rigid_moved.append(obj)
+    if frame_changed and not playing:
+        # Scrubbing while paused must also update all deformation-capable colliders.
+        for obj in objs:
+            if _has_deform_geometry(obj):
+                geom_names.add(obj.name)
+
+    deform_entries = []
+    full_update_names = set(_pending_geom_updates)
+    _pending_geom_updates.clear()
     updated = 0
-    if geom_names:
+    for obj in objs:
+        if obj.name not in geom_names:
+            continue
+        expected = int(_collider_topology.get(obj.name, 0))
+        if expected <= 0:
+            full_update_names.add(obj.name)
+            continue
+        pos = _extract_collider_positions(context, obj, expected)
+        if pos is None:
+            full_update_names.add(obj.name)
+            continue
+        prev = _collider_current_positions.get(obj.name)
+        changed = True
+        if prev is not None and len(prev) == len(pos):
+            np = _numpy()
+            if np is not None:
+                try:
+                    changed = float(np.abs(np.asarray(pos) - np.asarray(prev)).max()) > 1e-5
+                except Exception:
+                    changed = True
+            else:
+                changed = True
+        if changed:
+            _collider_current_positions[obj.name] = pos.copy() if hasattr(pos, "copy") else list(pos)
+            deform_entries.append({"id": f"collection:{obj.name}", "positions": pos})
+            updated += 1
+        # The extracted world positions already include the current object transform.
+        _collider_base_world[obj.name] = _matrix_rows(obj.matrix_world)
+        _collider_move_sig[obj.name] = _collider_matrix_sig(obj)
+        if obj.name in deform_sig_updates:
+            _collider_deform_sigs[obj.name] = deform_sig_updates[obj.name]
+
+    if full_update_names:
+        # Rare: vertex topology changed. Fall back to a full topology upload.
         try:
             context.view_layer.update()
         except Exception:
             pass
-        mesh_colliders = collect_collision_collection(context, props, only_names=geom_names)
+        mesh_colliders = collect_collision_collection(context, props, only_names=full_update_names)
         if mesh_colliders:
             _enqueue_sync("mesh", client, mesh_colliders)
             updated += len(mesh_colliders)
-        for obj in objs:
-            if obj.name in geom_names:
-                _collider_base_world[obj.name] = _matrix_rows(obj.matrix_world)
-    # Rigid object moves: enqueue tiny transform deltas; the worker sends them asynchronously.
-    pose_entries = []
-    for obj in moved_objs:
+            for mc in mesh_colliders:
+                name = _collider_key(mc)
+                arr = _as_float32_positions(mc)
+                if arr is None:
+                    continue
+                _collider_topology[name] = int(arr.shape[0])
+                _collider_rest_positions[name] = arr.copy()
+                _collider_current_positions[name] = arr.copy()
+                obj = next((o for o in objs if o.name == name), None)
+                if obj is not None:
+                    _collider_base_world[name] = _matrix_rows(obj.matrix_world)
+                    _collider_move_sig[name] = _collider_matrix_sig(obj)
+
+    rigid_entries = []
+    rigid_deltas: Dict[str, list] = {}
+    for obj in rigid_moved:
         if obj.name in geom_names:
             continue
         base = _collider_base_world.get(obj.name)
@@ -1112,11 +2285,28 @@ def sync_moving_colliders(context, props, client: Optional[EngineClient] = None)
             _pending_geom_updates.add(obj.name)
             _last_deform_change_time = now
             continue
-        pose_entries.append({"id": f"collection:{obj.name}", "matrix": mat})
-    if pose_entries:
-        _enqueue_sync("transforms", client, pose_entries)
-        updated += len(pose_entries)
+        rigid_entries.append({"id": f"collection:{obj.name}", "matrix": mat})
+        rigid_deltas[obj.name] = mat
+        updated += 1
+
+    pin_follow = bool(getattr(props, "pin_follow_collider", True))
+    pin_targets = None
+    touched_for_pins = set(rigid_deltas.keys())
+    for e in deform_entries:
+        touched_for_pins.add(str(e["id"]).split(":", 1)[-1])
+    if pin_follow and _pin_bindings and (_pin_bound_names & touched_for_pins):
+        pin_targets = _compute_pin_targets(rigid_deltas)
+
+    # Transforms must reach the engine before pins that were computed including
+    # that rigid motion; deform updates carry their pin targets atomically.
+    if rigid_entries:
+        _enqueue_sync("transforms", client, rigid_entries)
+    if deform_entries:
+        _enqueue_sync("deform", client, {"colliders": deform_entries, "pin_targets": pin_targets})
+    elif pin_targets is not None:
+        _enqueue_sync("pins", client, pin_targets)
     return updated
+
 
 def capture_initial_cloth_geometry(objs) -> None:
     """Snapshot local mesh vertex coordinates for later one-click restore."""
@@ -1174,6 +2364,8 @@ def restore_initial_cloth_geometry() -> Tuple[List[str], List[str]]:
 def restore_initial_state(context, props) -> Dict[str, Any]:
     """One-click reset: stop/reset engine solver, clear playback, restore visible mesh."""
     global last_applied_frame_version
+    reset_display_smoothing()
+    reset_perf_props(props)
     info: Dict[str, Any] = {
         "engine_reset": False,
         "restored": [],
@@ -1189,6 +2381,12 @@ def restore_initial_state(context, props) -> Dict[str, Any]:
         client.clear_preview()
         try:
             reset_collider_tracking(context, props)
+            # Engine reset restores pins to their scene-submit world targets; if
+            # the character is not at its rest pose, immediately re-anchor pins to
+            # the current collider pose so a reset doesn't detach the waistband.
+            pin_targets = _compute_pin_targets({})
+            if pin_targets is not None and getattr(props, "pin_follow_collider", True):
+                _enqueue_sync("pins", client, pin_targets)
         except Exception:
             pass
         last_applied_frame_version = client.frame_snapshot()[0]
@@ -1213,12 +2411,40 @@ def restore_initial_state(context, props) -> Dict[str, Any]:
     return info
 
 
+def auto_restore_character_pins(props) -> bool:
+    """Restore pins for a character-following garment unless free-fall was explicit.
+
+    A .blend saved while testing with enable_pins=False leaves the panel in
+    "未固定，布料自由下落" even though pin_follow_collider is still on; clicking
+    the normal prepare / quick-start action would submit pins=[] and the skirt
+    drops to the floor. The explicit free-fall toggle sets free_fall_test=True,
+    which is the only state that keeps the unpinned free-fall test behavior.
+    """
+    if (not bool(getattr(props, "enable_pins", True))
+            and bool(getattr(props, "pin_follow_collider", True))
+            and not bool(getattr(props, "free_fall_test", False))):
+        props.enable_pins = True
+        return True
+    return False
+
+
 def prepare_scene(context, props, client: Optional[EngineClient] = None) -> Dict[str, Any]:
     client = client or ensure_client(context, props)
     # Do not let a background collider/grab request race scene re-submission.
     _drain_sync_tasks(2.0)
+    # Character garments must stay attached when the user runs the normal
+    # character-following workflow. A legacy/existing .blend can have
+    # enable_pins=False saved from earlier debugging (the panel then reads
+    # "未固定，布料自由下落" and the skirt drops to the floor during Mixamo
+    # playback even though "固定点跟随角色动画" is still on). Unless the user
+    # explicitly entered free-fall test mode through the toggle button, restore
+    # pins automatically before submitting the scene.
+    auto_pin_restored = auto_restore_character_pins(props)
     # Validate the mesh first so an invalid selection never interrupts a running sim.
     scene_payload, positions, triangles, extra, config = build_scene_data(context, props)
+    global _active_pin_indices, _active_pin_weights
+    _active_pin_indices = list(scene_payload["pins"][0]["indices"]) if scene_payload.get("pins") else []
+    _active_pin_weights = list(scene_payload["pins"][0].get("weights", [])) if scene_payload.get("pins") else []
     capture_initial_cloth_geometry(collect_cloth_objects(context, props))
     mesh_colliders = extra.get("mesh_colliders", [])
     # Re-submitting a scene while a simulation/bake is active is a normal user
@@ -1228,6 +2454,7 @@ def prepare_scene(context, props, client: Optional[EngineClient] = None) -> Dict
         client.clear_preview()
         global last_applied_frame_version
         last_applied_frame_version = 0
+    reset_display_smoothing()
     scene_resp = client.create_scene(
         scene_payload["scene_id"],
         positions,
@@ -1246,9 +2473,11 @@ def prepare_scene(context, props, client: Optional[EngineClient] = None) -> Dict
     global _active_cloth_sig
     _active_cloth_sig = tuple(p["name"] for p in _active_cloth_parts)
     reset_collider_tracking(context, props)
+    _setup_collider_follow(mesh_colliders, positions, scene_payload)
     mesh_tris = sum(len(mc["triangles"]) // 3 for mc in mesh_colliders)
     pin_count = len(scene_payload["pins"][0]["indices"]) if scene_payload["pins"] else 0
-    pin_label = "固定点 0（已解除固定）" if not bool(getattr(props, "enable_pins", True)) else f"固定点 {pin_count}"
+    pin_group = str(extra.get("pin_group", "") or getattr(props, "pin_vertex_group", "") or "")
+    pin_label = "固定点 0（已解除固定）" if not bool(getattr(props, "enable_pins", True)) else f"固定点 {pin_count}（组 {pin_group}）"
     part_count = len(_active_cloth_parts)
     props.scene_info = (
         f"{scene_resp.get('vertex_count')} 顶点 / {scene_resp.get('triangle_count')} 三角面"
@@ -1260,6 +2489,16 @@ def prepare_scene(context, props, client: Optional[EngineClient] = None) -> Dict
         f" | 网格碰撞体 {len(mesh_colliders)} ({mesh_tris} 三角面)"
         f" | 自碰撞 {'开' if props.self_collision else '关'}"
     )
+    if bool(getattr(props, "enable_pins", True)) and scene_payload.get("pins"):
+        pw = scene_payload["pins"][0].get("weights") or []
+        props.pin_status = (
+            f"已提交固定组 {pin_group}：{pin_count} 个顶点，权重 "
+            f"{min(pw) if pw else 0.0:.2f}–{max(pw) if pw else 0.0:.2f}"
+        )
+    elif not bool(getattr(props, "enable_pins", True)):
+        props.pin_status = "固定已关闭（自由下落测试）"
+    if auto_pin_restored:
+        props.stats_text = "已自动恢复固定点并跟随角色动画（检测到固定点被解除，但“固定点跟随角色动画”仍开启）"
     return scene_resp
 
 
@@ -1348,14 +2587,20 @@ def apply_cache_frame(scene, props, frame: int, force: bool = False) -> bool:
 def reset_runtime() -> None:
     global active_client, last_applied_frame_version, _cache_reader, _cache_reader_path, _active_cloth_parts
     global _initial_cloth_vertices
+    global _last_ui_redraw
     global _collider_move_sig, _collider_base_world, _collider_deform_sigs
     global _last_seen_frame, _pending_geom_updates, _last_geom_update
     global _active_cloth_sig
+    global _collider_topology, _collider_rest_positions, _collider_current_positions
+    global _scene_rest_positions, _pin_indices, _pin_rest_targets, _pin_bindings, _pin_bound_names
     _clear_sync_tasks()
     close_client()
+    reset_display_smoothing()
+    reset_perf_runtime()
     close_cache_reader()
     active_client = None
     last_applied_frame_version = 0
+    _last_ui_redraw = 0.0
     _cache_reader = None
     _cache_reader_path = ""
     _active_cloth_parts = []
@@ -1367,3 +2612,15 @@ def reset_runtime() -> None:
     _pending_geom_updates = set()
     _last_geom_update = 0.0
     _last_seen_frame = -1
+    _collider_topology = {}
+    _collider_rest_positions = {}
+    _collider_current_positions = {}
+    _scene_rest_positions = None
+    _pin_indices = []
+    _pin_rest_targets = None
+    _pin_bindings = None
+    _pin_bound_names = set()
+    global _active_pin_indices, _active_pin_weights, _pin_sync_busy
+    _active_pin_indices = []
+    _active_pin_weights = []
+    _pin_sync_busy = False

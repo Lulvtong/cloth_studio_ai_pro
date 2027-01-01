@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "cloth_studio_ai_pro"
-version = "0.8.0"
+version = "0.11.0"
 name = "Cloth Studio AI Pro"
 tagline = "Professional cloth simulation with an independent C++ engine"
 maintainer = "Cloth Studio AI Pro <local>"

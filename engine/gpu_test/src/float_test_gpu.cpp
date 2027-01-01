@@ -210,6 +210,7 @@ bool FloatCpuGpuBackend::upload_state(const std::vector<float>& pos3, const std:
 }
 
 bool FloatCpuGpuBackend::predict(float h, float damp, float gx, float gy, float gz, bool grab_active,
+                                 float grab_from_x, float grab_from_y, float grab_from_z, float grab_alpha,
                                  std::string& error) {
     if (!ready_) { error = "FloatCpuGpuBackend not initialized"; return false; }
     if (!tick(Stage::Predict, error)) return false;
@@ -224,11 +225,12 @@ bool FloatCpuGpuBackend::predict(float h, float damp, float gx, float gy, float 
             continue;
         }
         if ((f & 2) && grab_active) {
-            F4 p{static_cast<float>(grab_target_[0] + grab_offsets_[i].x),
-                 static_cast<float>(grab_target_[1] + grab_offsets_[i].y),
-                 static_cast<float>(grab_target_[2] + grab_offsets_[i].z), 0.0f};
+            const float bx = grab_from_x + (static_cast<float>(grab_target_[0]) - grab_from_x) * grab_alpha;
+            const float by = grab_from_y + (static_cast<float>(grab_target_[1]) - grab_from_y) * grab_alpha;
+            const float bz = grab_from_z + (static_cast<float>(grab_target_[2]) - grab_from_z) * grab_alpha;
+            F4 p{bx + grab_offsets_[i].x, by + grab_offsets_[i].y, bz + grab_offsets_[i].z, 0.0f};
+            prev_[i] = pos_[i];
             pos_[i] = p;
-            prev_[i] = p;
             vel_[i] = {grab_vel_[0], grab_vel_[1], grab_vel_[2], 0.0f};
             continue;
         }

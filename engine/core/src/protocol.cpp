@@ -57,6 +57,8 @@ bool msg_type_from_name(const std::string& name, uint16_t& code) {
     else if (name == "COLLIDERS_UPDATED") code = static_cast<uint16_t>(MsgType::COLLIDERS_UPDATED);
     else if (name == "UPDATE_COLLIDER_TRANSFORMS") code = static_cast<uint16_t>(MsgType::UPDATE_COLLIDER_TRANSFORMS);
     else if (name == "COLLIDER_TRANSFORMS_UPDATED") code = static_cast<uint16_t>(MsgType::COLLIDER_TRANSFORMS_UPDATED);
+    else if (name == "UPDATE_COLLIDER_DEFORM") code = static_cast<uint16_t>(MsgType::UPDATE_COLLIDER_DEFORM);
+    else if (name == "COLLIDER_DEFORM_UPDATED") code = static_cast<uint16_t>(MsgType::COLLIDER_DEFORM_UPDATED);
     else if (name == "START") code = static_cast<uint16_t>(MsgType::START);
     else if (name == "PAUSE" || name == "RESUME" || name == "STEP" || name == "STOP" ||
              name == "RESET" || name == "GRAB")
@@ -64,6 +66,8 @@ bool msg_type_from_name(const std::string& name, uint16_t& code) {
     else if (name == "COMMAND_ACK") code = static_cast<uint16_t>(MsgType::COMMAND_ACK);
     else if (name == "STATE") code = static_cast<uint16_t>(MsgType::STATE);
     else if (name == "PROGRESS") code = static_cast<uint16_t>(MsgType::PROGRESS);
+    else if (name == "UPDATE_PIN_TARGETS") code = static_cast<uint16_t>(MsgType::UPDATE_PIN_TARGETS);
+    else if (name == "PIN_TARGETS_UPDATED") code = static_cast<uint16_t>(MsgType::PIN_TARGETS_UPDATED);
     else if (name == "FRAME_RESULT") code = static_cast<uint16_t>(MsgType::FRAME_RESULT);
     else if (name == "BAKE") code = static_cast<uint16_t>(MsgType::BAKE);
     else if (name == "BAKE_DONE") code = static_cast<uint16_t>(MsgType::BAKE_DONE);
@@ -88,11 +92,15 @@ std::string msg_type_name(uint16_t code) {
         case MsgType::COLLIDERS_UPDATED: return "COLLIDERS_UPDATED";
         case MsgType::UPDATE_COLLIDER_TRANSFORMS: return "UPDATE_COLLIDER_TRANSFORMS";
         case MsgType::COLLIDER_TRANSFORMS_UPDATED: return "COLLIDER_TRANSFORMS_UPDATED";
+        case MsgType::UPDATE_COLLIDER_DEFORM: return "UPDATE_COLLIDER_DEFORM";
+        case MsgType::COLLIDER_DEFORM_UPDATED: return "COLLIDER_DEFORM_UPDATED";
         case MsgType::START: return "START";
         case MsgType::CONTROL: return "CONTROL";
         case MsgType::COMMAND_ACK: return "COMMAND_ACK";
         case MsgType::STATE: return "STATE";
         case MsgType::PROGRESS: return "PROGRESS";
+        case MsgType::UPDATE_PIN_TARGETS: return "UPDATE_PIN_TARGETS";
+        case MsgType::PIN_TARGETS_UPDATED: return "PIN_TARGETS_UPDATED";
         case MsgType::FRAME_RESULT: return "FRAME_RESULT";
         case MsgType::BAKE: return "BAKE";
         case MsgType::BAKE_DONE: return "BAKE_DONE";

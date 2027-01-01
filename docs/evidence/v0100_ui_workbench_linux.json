@@ -1,0 +1,216 @@
+{
+  "version": "0.10.1",
+  "passed": 7,
+  "total": 7,
+  "results": {
+    "P25_hybrid_ui_architecture": {
+      "native_sidebar_tabs": 1,
+      "tabs": [
+        "SIMULATION",
+        "CLOTH",
+        "PHYSICS",
+        "CACHE",
+        "EXPORT",
+        "DIAGNOSTICS"
+      ],
+      "declared_legacy_operators": 28,
+      "declared_workspace_operators": 2,
+      "ui_operator_calls": 30,
+      "ui_prop_widgets": 56,
+      "collapsible_sections": 6,
+      "template_bytes": 99671,
+      "all_passed": true
+    },
+    "P26_simulation_mode_truth_table": {
+      "cases": [
+        {
+          "case": "STANDARD",
+          "passed": true
+        },
+        {
+          "case": "FAST",
+          "passed": true
+        },
+        {
+          "case": "EXACT",
+          "passed": true
+        }
+      ],
+      "all_passed": true
+    },
+    "P27_perf_monitor_telemetry": {
+      "all_passed": true,
+      "sparkline_samples": 16
+    },
+    "P28_quick_npanel_dynamic_transport": {
+      "states": {
+        "未启动": {
+          "row_units": 15,
+          "transport": [
+            "quick_start",
+            "reset"
+          ]
+        },
+        "已连接": {
+          "row_units": 15,
+          "transport": [
+            "quick_start",
+            "reset"
+          ]
+        },
+        "场景已就绪": {
+          "row_units": 15,
+          "transport": [
+            "quick_start",
+            "reset"
+          ]
+        },
+        "就绪": {
+          "row_units": 15,
+          "transport": [
+            "quick_start",
+            "reset"
+          ]
+        },
+        "已停止": {
+          "row_units": 15,
+          "transport": [
+            "quick_start",
+            "reset"
+          ]
+        },
+        "错误": {
+          "row_units": 15,
+          "transport": [
+            "quick_start",
+            "reset"
+          ]
+        },
+        "运行中": {
+          "row_units": 16,
+          "transport": [
+            "pause",
+            "stop"
+          ]
+        },
+        "已暂停": {
+          "row_units": 17,
+          "transport": [
+            "resume",
+            "step",
+            "stop"
+          ]
+        },
+        "烘焙中": {
+          "row_units": 15,
+          "transport": [
+            "stop"
+          ]
+        }
+      },
+      "quick_no_parameter_widgets": true,
+      "adaptive_dispatch": true,
+      "all_passed": true
+    },
+    "P29_full_workbench_tabs_layout_lock": {
+      "tabs_drawn": 6,
+      "layout": {
+        "SIMULATION": {
+          "left_anchor": "root[L]",
+          "right_anchor": "root[R]",
+          "row_units": 69
+        },
+        "CLOTH": {
+          "left_anchor": "root[L]",
+          "right_anchor": "root[R]",
+          "row_units": 45
+        },
+        "PHYSICS": {
+          "left_anchor": "root[L]",
+          "right_anchor": "root[R]",
+          "row_units": 58
+        },
+        "CACHE": {
+          "left_anchor": "root[L]",
+          "right_anchor": "root[R]",
+          "row_units": 36
+        },
+        "EXPORT": {
+          "left_anchor": "root[L]",
+          "right_anchor": "root[R]",
+          "row_units": 35
+        },
+        "DIAGNOSTICS": {
+          "left_anchor": "root[L]",
+          "right_anchor": "root[R]",
+          "row_units": 57
+        }
+      },
+      "operators_reachable": 29,
+      "properties_reachable": 62,
+      "transport_truth": {
+        "未启动": {
+          "enabled": [
+            "quick_start",
+            "reset",
+            "step"
+          ],
+          "disabled": [
+            "pause",
+            "resume",
+            "stop"
+          ]
+        },
+        "运行中": {
+          "enabled": [
+            "pause",
+            "reset",
+            "step",
+            "stop"
+          ],
+          "disabled": [
+            "quick_start",
+            "resume"
+          ]
+        },
+        "已暂停": {
+          "enabled": [
+            "reset",
+            "resume",
+            "step",
+            "stop"
+          ],
+          "disabled": [
+            "pause",
+            "quick_start"
+          ]
+        },
+        "烘焙中": {
+          "enabled": [
+            "reset",
+            "stop"
+          ],
+          "disabled": [
+            "pause",
+            "quick_start",
+            "resume",
+            "step"
+          ]
+        }
+      },
+      "all_passed": true
+    },
+    "P30_workspace_template_fallback": {
+      "template_bytes": 99671,
+      "fallback_duplicate": true,
+      "finalize_sidebar": true,
+      "return_previous_workspace": true,
+      "all_passed": true
+    },
+    "P31_runtime_state_redraw_throttle": {
+      "redraws_in_3s": 27,
+      "interval_s": 0.1,
+      "all_passed": true
+    }
+  }
+}

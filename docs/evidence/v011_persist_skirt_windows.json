@@ -1,0 +1,161 @@
+{
+  "blend": "C:\\Users\\14709\\AppData\\Local\\Doubao\\User Data\\Default\\.doubao\\agent_mode\\workspace\\sessions\\38462562843880962\\agents\\m_0cwrwPVW5L6\\v011_persist_test.blend",
+  "cloth_object": "skirt_object",
+  "checks": {
+    "cloth_object_saved": {
+      "pass": true,
+      "detail": {
+        "object": "skirt_object",
+        "verts": 704
+      }
+    },
+    "pin_group_and_weights_persisted": {
+      "pass": true,
+      "detail": {
+        "weighted": 365,
+        "sample": [
+          [
+            32,
+            0.5
+          ],
+          [
+            33,
+            0.5
+          ],
+          [
+            34,
+            0.5
+          ],
+          [
+            35,
+            0.5
+          ],
+          [
+            36,
+            0.5
+          ]
+        ]
+      }
+    },
+    "blender_cloth_link_persisted": {
+      "pass": true,
+      "detail": {
+        "count": 1,
+        "mods": [
+          {
+            "name": "ClothStudio_PinLink",
+            "group": "ClothStudio_Pin",
+            "stiffness": 1.0,
+            "viewport": false
+          }
+        ]
+      }
+    },
+    "property_group_persisted": {
+      "pass": true,
+      "detail": {
+        "pin_vertex_group": "ClothStudio_Pin",
+        "pin_region_ratio": 0.30000001192092896,
+        "pin_strength": 1.0,
+        "material_preset": "SILK",
+        "density": 0.07999999821186066,
+        "stretch_compliance": 4.999999873689376e-06,
+        "bend_compliance": 0.0006000000284984708
+      }
+    },
+    "user_weight_0_36_persisted": {
+      "pass": true,
+      "detail": {
+        "indices": [
+          37
+        ],
+        "sample": [
+          [
+            32,
+            0.5
+          ],
+          [
+            33,
+            0.5
+          ],
+          [
+            34,
+            0.5
+          ],
+          [
+            35,
+            0.5
+          ],
+          [
+            36,
+            0.5
+          ],
+          [
+            37,
+            0.36
+          ],
+          [
+            38,
+            1.0
+          ],
+          [
+            39,
+            1.0
+          ],
+          [
+            40,
+            1.0
+          ],
+          [
+            41,
+            1.0
+          ]
+        ]
+      }
+    }
+  },
+  "pin_group": {
+    "exists": true,
+    "weighted": 365,
+    "sample": [
+      [
+        32,
+        0.5
+      ],
+      [
+        33,
+        0.5
+      ],
+      [
+        34,
+        0.5
+      ],
+      [
+        35,
+        0.5
+      ],
+      [
+        36,
+        0.5
+      ]
+    ]
+  },
+  "cloth_modifiers": [
+    {
+      "name": "ClothStudio_PinLink",
+      "group": "ClothStudio_Pin",
+      "stiffness": 1.0,
+      "viewport": false
+    }
+  ],
+  "props": {
+    "pin_vertex_group": "ClothStudio_Pin",
+    "pin_region_ratio": 0.30000001192092896,
+    "pin_strength": 1.0,
+    "material_preset": "SILK",
+    "density": 0.07999999821186066,
+    "stretch_compliance": 4.999999873689376e-06,
+    "bend_compliance": 0.0006000000284984708
+  },
+  "ok": true
+}

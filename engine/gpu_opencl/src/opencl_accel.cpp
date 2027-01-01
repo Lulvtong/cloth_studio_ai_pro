@@ -223,6 +223,7 @@ __kernel void k_predict(__global float4* pos, __global float4* prev, __global fl
                         const __global float4* pin_targets, const __global float4* grab_offsets,
                         const __global uchar* flags, const float h, const float damp,
                         const float4 gravity, const float4 grab_target, const float4 grab_vel,
+                        const float4 grab_from, const float grab_alpha,
                         const uint grab_active, const uint n) {
     uint i = get_global_id(0);
     if (i >= n) return;
@@ -236,10 +237,11 @@ __kernel void k_predict(__global float4* pos, __global float4* prev, __global fl
         return;
     }
     if ((f & 2) && grab_active) {
-        float4 p = grab_target + grab_offsets[i];
+        float4 base = grab_from + (grab_target - grab_from) * grab_alpha;
+        float4 p = base + grab_offsets[i];
         p.w = 0.0f;
+        prev[i] = pos[i];
         pos[i] = p;
-        prev[i] = p;
         vel[i] = grab_vel;
         return;
     }
@@ -603,6 +605,7 @@ bool OpenCLAccel::upload_state(const std::vector<float>& pos3, const std::vector
 }
 
 bool OpenCLAccel::predict(float h, float damp, float gx, float gy, float gz, bool grab_active,
+                          float grab_from_x, float grab_from_y, float grab_from_z, float grab_alpha,
                           std::string& error) {
     if (!ready_ || !impl_) { error = "OpenCL accelerator not initialized"; return false; }
     auto& im = *impl_;
@@ -610,6 +613,8 @@ bool OpenCLAccel::predict(float h, float damp, float gx, float gy, float gz, boo
     float4_t g = {gx, gy, gz, 0.0f};
     float4_t t = {im.grab_target[0], im.grab_target[1], im.grab_target[2], 0.0f};
     float4_t gv = {im.grab_vel[0], im.grab_vel[1], im.grab_vel[2], 0.0f};
+    float4_t gf = {grab_from_x, grab_from_y, grab_from_z, 0.0f};
+    float ga = grab_alpha;
     cl_uint active = grab_active ? 1u : 0u;
     cl_int rc = CL_SUCCESS;
     rc |= im.api.SetKernelArg(im.k_predict, 0, sizeof(cl_mem), &im.pos);
@@ -623,8 +628,10 @@ bool OpenCLAccel::predict(float h, float damp, float gx, float gy, float gz, boo
     rc |= im.api.SetKernelArg(im.k_predict, 8, sizeof(g), &g);
     rc |= im.api.SetKernelArg(im.k_predict, 9, sizeof(t), &t);
     rc |= im.api.SetKernelArg(im.k_predict, 10, sizeof(gv), &gv);
-    rc |= im.api.SetKernelArg(im.k_predict, 11, sizeof(cl_uint), &active);
-    rc |= im.api.SetKernelArg(im.k_predict, 12, sizeof(cl_uint), &n);
+    rc |= im.api.SetKernelArg(im.k_predict, 11, sizeof(gf), &gf);
+    rc |= im.api.SetKernelArg(im.k_predict, 12, sizeof(float), &ga);
+    rc |= im.api.SetKernelArg(im.k_predict, 13, sizeof(cl_uint), &active);
+    rc |= im.api.SetKernelArg(im.k_predict, 14, sizeof(cl_uint), &n);
     if (rc != CL_SUCCESS) { error = im.err_text("SetKernelArg(k_predict)", rc); return false; }
     size_t global = std::max<size_t>(1, vertex_count_);
     rc = im.api.EnqueueNDRangeKernel(im.queue, im.k_predict, 1, nullptr, &global, nullptr, 0, nullptr, nullptr);

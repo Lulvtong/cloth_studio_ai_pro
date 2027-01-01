@@ -1,0 +1,25 @@
+[PASS] P1_grab_drag_penetration seed=11 {'vertex_seed': 1000, 'lift': 2.2366, 'lateral': 0.2714, 'depth': 0.1112, 'grab_patch': 4, 'follow_err': 0.0, 'finite': True, 'drag_pairs': 20, 'release_pairs': 11, 'limit_pairs': 42, 'sample_drag_pairs': [(2027, 2036), (2027, 2535), (2027, 2536), (2027, 2543), (2027, 2037)]}
+[PASS] P1_grab_drag_penetration seed=29 {'vertex_seed': 2181, 'lift': 2.1576, 'lateral': 0.2559, 'depth': 0.1042, 'grab_patch': 1, 'follow_err': 0.0, 'finite': True, 'drag_pairs': 23, 'release_pairs': 25, 'limit_pairs': 42, 'sample_drag_pairs': [(1740, 2039), (1740, 2038), (2035, 2030), (2035, 2031), (2038, 1739)]}
+[FAIL] P1_grab_drag_penetration seed=47 AssertionError: P1 violated: {'vertex_seed': 1000, 'lift': 2.1563, 'lateral': 0.2532, 'depth': 0.1028, 'grab_patch': 4, 'follow_err': 0.0, 'finite': True, 'drag_pairs': 33, 'release_pairs': 49, 'limit_pairs': 42, 'sample_drag_pairs': [(2027, 2543), (2027, 2036), (2027, 2536), (2027, 2535), (2027, 2037)]}
+[FAIL] P2_edge_edge_crossing seed=0 AssertionError: P2 violated: {'tri_edge': 0.0577, 'self_thickness': 0.0476, 'initial_pairs': 1, 'after_1step_pairs': 1, 'self_contacts': 3}
+[FAIL] P2_edge_edge_crossing seed=1 AssertionError: P2 violated: {'tri_edge': 0.047, 'self_thickness': 0.0485, 'initial_pairs': 1, 'after_1step_pairs': 1, 'self_contacts': 3}
+[FAIL] P2_edge_edge_crossing seed=2 AssertionError: P2 violated: {'tri_edge': 0.0593, 'self_thickness': 0.0495, 'initial_pairs': 1, 'after_1step_pairs': 1, 'self_contacts': 3}
+[FAIL] P2_edge_edge_crossing seed=3 AssertionError: P2 violated: {'tri_edge': 0.0486, 'self_thickness': 0.0454, 'initial_pairs': 1, 'after_1step_pairs': 1, 'self_contacts': 3}
+[FAIL] P2_edge_edge_crossing seed=4 AssertionError: P2 violated: {'tri_edge': 0.0485, 'self_thickness': 0.041, 'initial_pairs': 1, 'after_1step_pairs': 1, 'self_contacts': 3}
+[PASS] P3_self_collision_layers seed=5 {'grid': [7, 6], 'top_y': 0.369, 'self_th': 0.018, 'min_top_y': 0.01729, 'max_self_contacts': 499, 'finite': True}
+[PASS] P3_self_collision_layers seed=17 {'grid': [7, 6], 'top_y': 0.377, 'self_th': 0.0196, 'min_top_y': 0.01911, 'max_self_contacts': 504, 'finite': True}
+[FAIL] P4_grab_quality_lock seed=7 AssertionError: P4 violated: {'vertex_seed': 1000, 'lift': 2.179, 'lateral': 0.208, 'samples_considered': 19, 'q_sub_pairs': [(1, 2)], 'median_step_ms': 14.1}
+[FAIL] P4_grab_quality_lock seed=23 AssertionError: P4 violated: {'vertex_seed': 1000, 'lift': 2.157, 'lateral': 0.186, 'samples_considered': 18, 'q_sub_pairs': [(1, 2)], 'median_step_ms': 14.15}
+[FAIL] P5_release_quality_recovery seed=13 AssertionError: P5 violated: {'vertex_seed': 1000, 'release_frames': [(26, 1, 2), (27, 1, 2), (28, 1, 2), (29, 1, 2), (30, 1, 2), (31, 1, 2), (32, 1, 2), (33, 1, 2)], 'first5_full_quality_frames': 0}
+[FAIL] P5_release_quality_recovery seed=31 AssertionError: P5 violated: {'vertex_seed': 463, 'release_frames': [(21, 1, 2), (22, 1, 2), (23, 1, 2), (24, 1, 2), (25, 1, 2), (26, 1, 2), (27, 1, 2), (28, 1, 2)], 'first5_full_quality_frames': 0}
+[FAIL] P6_realtime_pacing seed=3 AssertionError: P6 violated: {'realtime_priority': True, 'test_backend': 'cpu', 'dt': 0.00833, 'grid': [6, 6], 'k_frames': 14, 'elapsed_s': 0.0151, 'expected_s': 0.1083, 'ratio': 0.14}
+[PASS] P6_realtime_pacing seed=5 {'realtime_priority': False, 'test_backend': 'cpu', 'dt': 0.01111, 'grid': [8, 8], 'k_frames': 12, 'elapsed_s': 0.0129, 'expected_s': 0.1222, 'ratio': 0.106}
+[FAIL] P6_realtime_pacing seed=6 AssertionError: P6 violated: {'realtime_priority': True, 'test_backend': 'cpu', 'dt': 0.01667, 'grid': [8, 8], 'k_frames': 13, 'elapsed_s': 0.0143, 'expected_s': 0.2, 'ratio': 0.072}
+[PASS] P6_realtime_pacing seed=8 {'realtime_priority': False, 'test_backend': 'cpu', 'dt': 0.01111, 'grid': [6, 6], 'k_frames': 13, 'elapsed_s': 0.014, 'expected_s': 0.1333, 'ratio': 0.105}
+[FAIL] P6_realtime_pacing seed=9 AssertionError: P6 violated: {'realtime_priority': True, 'test_backend': 'cpu', 'dt': 0.00833, 'grid': [7, 7], 'k_frames': 12, 'elapsed_s': 0.012, 'expected_s': 0.0917, 'ratio': 0.13}
+[PASS] P7_gpu_first_step_no_grab seed=2 {'grid': [6, 6], 'active_backend': 'opencl', 'frame_backend': 'opencl', 'gpu_used': True, 'real_opencl_hardware': False, 'frame': 2, 'finite': True}
+[PASS] P7_gpu_first_step_no_grab seed=8 {'grid': [6, 6], 'active_backend': 'opencl', 'frame_backend': 'opencl', 'gpu_used': True, 'real_opencl_hardware': False, 'frame': 2, 'finite': True}
+[PASS] P8_mouse_redraw_throttle seed=4 {'events': 1064, 'allowed_redraws': 131, 'legacy_unthrottled_redraws': 1064, 'max_allowed_per_1s': 57, 'min_gap_s': 0.01673, 'first_event_allowed': True, 'wired_in_operator': True}
+[PASS] P8_mouse_redraw_throttle seed=19 {'events': 1251, 'allowed_redraws': 121, 'legacy_unthrottled_redraws': 1251, 'max_allowed_per_1s': 59, 'min_gap_s': 0.01667, 'first_event_allowed': True, 'wired_in_operator': True}
+[PASS] P8_mouse_redraw_throttle seed=41 {'events': 1148, 'allowed_redraws': 145, 'legacy_unthrottled_redraws': 1148, 'max_allowed_per_1s': 58, 'min_gap_s': 0.01667, 'first_event_allowed': True, 'wired_in_operator': True}
+PROPERTY_SUITE_FAILED: 11/24 cases passed

@@ -1,0 +1,320 @@
+{
+  "timestamp": "2027-01-01 13:29:07",
+  "host": "Linux-6.6.95.bck.4-rc6-amd64-x86_64-with-glibc2.35",
+  "backend": "cpu",
+  "python": "3.12.11",
+  "old": {
+    "version": "cloth_engine 0.8.0",
+    "fixed_quality_drag": {
+      "warm_step_ms_median": 34.86,
+      "warm_collision_ms_median": 23.9,
+      "warm_self_contacts_median": 2470,
+      "drag_step_ms_median": 35.35,
+      "drag_step_ms_max": 37.59,
+      "drag_collision_ms_median": 24.56,
+      "drag_collision_ms_max": 25.63,
+      "drag_self_contacts_median": 2082,
+      "drag_step_ms_samples": [
+        33.46,
+        34.67,
+        33.32,
+        34.17,
+        34.37,
+        34.21,
+        34.3,
+        34.66,
+        34.81,
+        35.71,
+        35.18,
+        34.78,
+        35.58,
+        35.05,
+        35.52,
+        34.85,
+        35.48,
+        35.25,
+        35.17,
+        35.56,
+        35.18,
+        35.61,
+        35.07,
+        34.96,
+        35.72,
+        34.94,
+        35.75,
+        35.28,
+        35.76,
+        35.21,
+        35.35,
+        35.91,
+        35.34,
+        36.15,
+        35.35,
+        36.24,
+        37.59,
+        35.5,
+        35.77,
+        35.71,
+        36.31,
+        35.52,
+        35.7,
+        36.35,
+        36.08
+      ],
+      "drag_intersecting_pairs": 90,
+      "release_intersecting_pairs": 88,
+      "grab_patch": 1
+    },
+    "realtime_priority_drag": {
+      "warm_q_sub_tail": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "warm_step_ms_median": 15.14,
+      "drag_q_sub_tail": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "drag_step_ms_median": 14.53,
+      "drag_step_ms_max": 16.32,
+      "drag_collision_ms_median": 11.71,
+      "drag_collision_ms_max": 13.17,
+      "grab_ack_ms_median": 1.09,
+      "drag_frame": 38,
+      "drag_intersecting_pairs": 124,
+      "release_q_sub_first6": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "release_step_ms_samples": [
+        16.13,
+        17.18,
+        15.81,
+        16.28,
+        15.95,
+        15.72
+      ]
+    },
+    "pacing_small_scene": {
+      "realtime": {
+        "frames": 24,
+        "elapsed_s": 0.0277,
+        "effective_fps": 831.4,
+        "expected_s_at_dt": 0.3833
+      },
+      "unpaced": {
+        "frames": 24,
+        "elapsed_s": 0.0271,
+        "effective_fps": 848.1,
+        "expected_s_at_dt": 0.3833
+      }
+    }
+  },
+  "new": {
+    "version": "cloth_engine 0.8.1",
+    "fixed_quality_drag": {
+      "warm_step_ms_median": 31.43,
+      "warm_collision_ms_median": 20.65,
+      "warm_self_contacts_median": 2229,
+      "drag_step_ms_median": 31.76,
+      "drag_step_ms_max": 34.99,
+      "drag_collision_ms_median": 20.83,
+      "drag_collision_ms_max": 23.77,
+      "drag_self_contacts_median": 1746,
+      "drag_step_ms_samples": [
+        29.9,
+        30.4,
+        30.49,
+        30.38,
+        30.9,
+        32.22,
+        30.87,
+        30.88,
+        31.3,
+        30.99,
+        31.05,
+        31.47,
+        32.04,
+        31.47,
+        31.6,
+        31.53,
+        31.37,
+        31.79,
+        31.21,
+        31.51,
+        31.67,
+        31.12,
+        31.65,
+        31.45,
+        34.99,
+        32.38,
+        31.76,
+        31.4,
+        31.88,
+        32.06,
+        31.91,
+        32.38,
+        32.42,
+        32.27,
+        32.91,
+        32.84,
+        33.41,
+        33.18,
+        33.61,
+        34.1,
+        33.65,
+        33.93,
+        33.62,
+        34.58,
+        33.93
+      ],
+      "drag_intersecting_pairs": 10,
+      "release_intersecting_pairs": 0,
+      "grab_patch": 1
+    },
+    "realtime_priority_drag": {
+      "warm_q_sub_tail": [
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "warm_step_ms_median": 18.86,
+      "drag_q_sub_tail": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "drag_step_ms_median": 30.96,
+      "drag_step_ms_max": 33.65,
+      "drag_collision_ms_median": 20.16,
+      "drag_collision_ms_max": 22.81,
+      "grab_ack_ms_median": 16.34,
+      "drag_frame": 37,
+      "drag_intersecting_pairs": 10,
+      "release_q_sub_first6": [
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          0,
+          4
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "release_step_ms_samples": [
+        34.78,
+        34.9,
+        34.77,
+        34.81,
+        20.22,
+        19.96
+      ]
+    },
+    "pacing_small_scene": {
+      "realtime": {
+        "frames": 24,
+        "elapsed_s": 0.3838,
+        "effective_fps": 59.9,
+        "expected_s_at_dt": 0.3833
+      },
+      "unpaced": {
+        "frames": 24,
+        "elapsed_s": 0.027,
+        "effective_fps": 852.0,
+        "expected_s_at_dt": 0.3833
+      }
+    }
+  }
+}

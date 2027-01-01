@@ -1,0 +1,129 @@
+{
+  "engine": "0.9.5",
+  "platform": "linux-x64",
+  "cases": {
+    "free_weight0_avg_y": 2.085646867752075,
+    "full_weight1_avg_y": 0.0,
+    "legacy_no_weights_avg_y": 0.0,
+    "half_weight05_avg_y": 0.00033163841580972073,
+    "frames": [
+      39,
+      39,
+      39,
+      39
+    ]
+  },
+  "passed": 16,
+  "results": [
+    {
+      "name": "engine_version_0_9_5",
+      "ok": true,
+      "detail": "0.9.5"
+    },
+    {
+      "name": "engine_version_0_9_5",
+      "ok": true,
+      "detail": "0.9.5"
+    },
+    {
+      "name": "engine_version_0_9_5",
+      "ok": true,
+      "detail": "0.9.5"
+    },
+    {
+      "name": "engine_version_0_9_5",
+      "ok": true,
+      "detail": "0.9.5"
+    },
+    {
+      "name": "free_zero_weight",
+      "ok": true,
+      "detail": {
+        "avg_y": 2.085646867752075,
+        "frame": 39
+      }
+    },
+    {
+      "name": "full_weight_fixed",
+      "ok": true,
+      "detail": {
+        "avg_y": 0.0,
+        "frame": 39
+      }
+    },
+    {
+      "name": "legacy_missing_weights_equals_full",
+      "ok": true,
+      "detail": {
+        "legacy": 0.0,
+        "full": 0.0,
+        "frame": 39
+      }
+    },
+    {
+      "name": "half_weight_partial_real_effect",
+      "ok": true,
+      "detail": {
+        "half": 0.00033163841580972073,
+        "full": 0.0,
+        "free": 2.085646867752075,
+        "frame": 39
+      }
+    },
+    {
+      "name": "reject_length_mismatch",
+      "ok": true,
+      "detail": "E_INVALID_MESH"
+    },
+    {
+      "name": "reject_above_one",
+      "ok": true,
+      "detail": "E_INVALID_MESH"
+    },
+    {
+      "name": "reject_below_zero",
+      "ok": true,
+      "detail": "E_INVALID_MESH"
+    },
+    {
+      "name": "reject_non_numeric",
+      "ok": true,
+      "detail": "E_INVALID_MESH"
+    },
+    {
+      "name": "flat_back_edge_order_invariant",
+      "ok": true,
+      "detail": {
+        "pinned": 10
+      }
+    },
+    {
+      "name": "vertical_world_up_top_band",
+      "ok": true,
+      "detail": [
+        0.75,
+        1.0
+      ]
+    },
+    {
+      "name": "rotated_object_uses_world_up_not_local_z",
+      "ok": true,
+      "detail": [
+        0.30000000000000004,
+        0.4
+      ]
+    },
+    {
+      "name": "tilted_object_top_included",
+      "ok": true,
+      "detail": {
+        "top_pt": [
+          -0.5,
+          0.0,
+          1.0
+        ],
+        "count": 5
+      }
+    }
+  ]
+}

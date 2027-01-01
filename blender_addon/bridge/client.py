@@ -62,6 +62,12 @@ def platform_tag() -> str:
 
 
 def _array_le(values: Sequence[float], typecode: str) -> bytes:
+    # numpy fast path: large animated collider buffers arrive as float32 arrays.
+    if typecode == "f" and hasattr(values, "astype") and hasattr(values, "tobytes"):
+        try:
+            return values.astype("<f4", copy=False).tobytes()
+        except Exception:
+            pass
     arr = array.array(typecode, values)
     if sys.byteorder != "little":
         arr.byteswap()
@@ -220,7 +226,7 @@ class EngineClient:
                 "HELLO",
                 {
                     "client": "blender_addon",
-                    "client_version": "0.8.0",
+                    "client_version": "0.11.0",
                     "blender_version": self.blender_version,
                     "session_token": self._token,
                     "platform": platform_tag(),
@@ -588,6 +594,55 @@ class EngineClient:
         if not mesh_meta:
             return {"updated": 0, "status": "skipped"}
         return self.call("UPDATE_COLLIDERS", {"mesh_colliders": mesh_meta}, binary=binary, timeout=30.0)
+
+    def update_collider_deform(
+        self,
+        colliders: Sequence[Dict[str, Any]],
+        pin_targets: Optional[Sequence[float]] = None,
+    ) -> Dict[str, Any]:
+        """Update world-space vertices of animated mesh colliders (topology unchanged).
+
+        BVH bounds are refit in place instead of rebuilding triangles. Optional
+        pin_targets float32[3*P] atomically move fixed pins that follow the mesh.
+        """
+        entries = []
+        binary = b""
+        for mc in colliders:
+            mp = mc.get("positions")
+            if mp is None:
+                raise ValueError("deform collider needs positions")
+            # runtime passes a float32 ndarray shaped (N, 3); len() would give N
+            # (and vertex_count N//3) instead of 3*N floats / N vertices.
+            n_float = int(mp.size) if hasattr(mp, "size") else len(mp)
+            if n_float % 3 != 0 or n_float == 0:
+                raise ValueError("deform collider positions must be float32[3*N]")
+            cid = str(mc.get("id", ""))
+            if not cid:
+                raise ValueError("deform collider needs id")
+            entries.append({"id": cid, "vertex_count": n_float // 3})
+            binary += _array_le(mp, "f")
+        pin_count = 0
+        if pin_targets is not None:
+            # runtime passes a float32 ndarray shaped (P, 3); len() would give P
+            # instead of 3*P, so use .size when available (also accepts flat arrays/lists).
+            np_float = int(pin_targets.size) if hasattr(pin_targets, "size") else len(pin_targets)
+            if np_float % 3 != 0 or np_float == 0:
+                raise ValueError("pin_targets must be float32[3*P] and non-empty")
+            pin_count = np_float // 3
+            binary += _array_le(pin_targets, "f")
+        if not entries and pin_count == 0:
+            return {"updated": 0, "pin_count": 0, "status": "skipped"}
+        payload = {"colliders": entries, "pin_count": pin_count}
+        return self.call("UPDATE_COLLIDER_DEFORM", payload, binary=binary, timeout=15.0)
+
+    def update_pin_targets(self, pin_targets: Sequence[float]) -> Dict[str, Any]:
+        """Move existing fixed pins to new world-space targets (no collider geometry change)."""
+        # Accept both flat float32[3*P] sequences and (P, 3) ndarrays from runtime.
+        n_float = int(pin_targets.size) if hasattr(pin_targets, "size") else len(pin_targets)
+        if n_float % 3 != 0 or n_float == 0:
+            raise ValueError("pin_targets must be float32[3*P] and non-empty")
+        payload = {"pin_count": n_float // 3}
+        return self.call("UPDATE_PIN_TARGETS", payload, binary=_array_le(pin_targets, "f"), timeout=15.0)
 
     def update_collider_transforms(self, colliders: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
         """Update rigid transforms of existing mesh colliders without rebuilding their BVH.

@@ -52,7 +52,7 @@ def main() -> int:
 
     client = EngineClient(engine, log_dir=log_dir, blender_version="5.2.0-test")
     caps = client.launch(timeout=15)
-    assert caps["engine_version"] == "0.8.0", caps
+    assert caps["engine_version"] == "0.9.5", caps
     assert "cpu" in caps["backends"], caps
     mem = caps.get("engine_memory")
     assert isinstance(mem, dict) and "rss_mb" in mem and "peak_rss_mb" in mem, caps

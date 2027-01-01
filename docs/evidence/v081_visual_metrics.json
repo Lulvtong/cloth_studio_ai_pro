@@ -1,0 +1,83 @@
+{
+  "scene": "dress_hanging_scene.json.gz (real user dress, 4645 verts / 8548 tris)",
+  "mode": "deterministic paused manual steps q0/4 substeps, seed 463, 45 drag frames + 5 release frames",
+  "old": {
+    "drag_pairs": 90,
+    "release_pairs": 88,
+    "drag_pairs_sample": [
+      [
+        171,
+        1762
+      ],
+      [
+        171,
+        1761
+      ],
+      [
+        170,
+        1762
+      ],
+      [
+        170,
+        1763
+      ],
+      [
+        168,
+        1761
+      ],
+      [
+        168,
+        1760
+      ],
+      [
+        168,
+        1759
+      ],
+      [
+        168,
+        1755
+      ]
+    ]
+  },
+  "new": {
+    "drag_pairs": 10,
+    "release_pairs": 0,
+    "drag_pairs_sample": [
+      [
+        6002,
+        6033
+      ],
+      [
+        6002,
+        6028
+      ],
+      [
+        6002,
+        6029
+      ],
+      [
+        6002,
+        6025
+      ],
+      [
+        6002,
+        6024
+      ],
+      [
+        6002,
+        6031
+      ],
+      [
+        4430,
+        8168
+      ],
+      [
+        4428,
+        8168
+      ]
+    ]
+  },
+  "frames": 51,
+  "video": "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/docs/evidence/v081_drag_compare.mp4",
+  "note": "software-rendered from engine vertex positions (OpenCV painter); not a Blender viewport capture"
+}

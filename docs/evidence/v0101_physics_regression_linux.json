@@ -1,0 +1,249 @@
+{
+  "engine": "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/bin/linux-x64/cloth_engine",
+  "all_ok": false,
+  "checks": [
+    {
+      "name": "cloth_engine_self_test",
+      "cmd": [
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/bin/linux-x64/cloth_engine",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.17,
+      "tail": [
+        "[PASS] gpu-fault: first-step fallback equals pure CPU (max diff 0)",
+        "[PASS] gpu-fault: backend init failure falls back to CPU without failing init",
+        "[PASS] garment: v1 schema selftest ok; DXF/CDT spike 8 triangles, area 0.75 m2, min angle 18.4349 deg, flips=0",
+        "SELF_TEST_OK"
+      ]
+    },
+    {
+      "name": "test_physics_v2.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_physics_v2.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 2.449,
+      "tail": [
+        "[DEBUG] self on: frame=124 top_min=0.0100 top_max=0.0101 max_self=425",
+        "[PASS] self-collision on: frame=124 top_min_y=0.0100 top_max_y=0.0101 self_contacts=425",
+        "[PASS] grab/swing: follow_err=0.00000 post_release_dx=0.5000 frames 613->823",
+        "PHYSICS_V2_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_perf_caches.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_perf_caches.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.593,
+      "tail": [
+        "[PASS] closed collider + plane cache: no_plane=(0.5495917201042175, 1.0199999809265137, 160) with_plane=(0.8261839151382446, 1.3092381954193115, 443)",
+        "[PASS] inconsistent winding gate: stable, collisions=160",
+        "[PASS] self-collision scratch path: stable, self_contacts=176",
+        "PERF_CACHE_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_moving_collider.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_moving_collider.py"
+      ],
+      "exit_code": 1,
+      "ok": false,
+      "duration_s": 0.426,
+      "tail": [
+        "  File \"/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_moving_collider.py\", line 102, in test_no_tunneling_fast",
+        "    assert min_y >= -0.01, f\"fast cloth tunneled through mesh collider: min_y={min_y:.4f}\"",
+        "           ^^^^^^^^^^^^^^",
+        "AssertionError: fast cloth tunneled through mesh collider: min_y=-6.1166"
+      ]
+    },
+    {
+      "name": "test_bridge_e2e.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_bridge_e2e.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.344,
+      "tail": [
+        "[PASS] cspc: frame0 bottom_y=1.0000, frame5 bottom_y=0.9642, header=0.9.4/1",
+        "[PASS] invalid mesh rejected: E_INVALID_MESH_INDEX",
+        "[PASS] shutdown clean",
+        "E2E_OK"
+      ]
+    },
+    {
+      "name": "test_backend_fallback.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_backend_fallback.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.297,
+      "tail": [
+        "[PASS] backend=cuda falls back to CPU without exiting",
+        "[PASS] invalid backend fails fast (0.12s) with E_ENGINE_EXIT + log tail",
+        "BACKEND_FALLBACK_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_protocol_cache.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_protocol_cache.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.184,
+      "tail": [
+        "[PASS] protocol python: roundtrip, streaming, CRC/magic/limit/type rejection",
+        "[PASS] cspc python: random read, missing frame, CRC, incomplete flag, .tmp rejection, verify_all (good + corrupt middle/last frame)",
+        "PROTOCOL_CACHE_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_inverse_fit.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_inverse_fit.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.199,
+      "tail": [
+        "[PASS] inverse fit: 6 iters, rms 89.9 -> 2.8 mm, rest mean y=1.0871, 31.0 ms",
+        "INVERSE_FIT_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_seams.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_seams.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.287,
+      "tail": [
+        "[PASS] invalid seam index rejected",
+        "[PASS] seams stitch 8 boundary pairs: avg distance after 46 frames = 0.000000 m",
+        "SEAM_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_shear_diagnostics.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_shear_diagnostics.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.25,
+      "tail": [
+        "[PASS] shear constraints active: shear=25, stretch_mean_ratio=1.0013, stretch_max=1.0270, stable=True",
+        "SHEAR_DIAGNOSTICS_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_anisotropy.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_anisotropy.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.451,
+      "tail": [
+        "[PASS] warp-X avg_ratio=1.0308 max=1.0779; warp-Z avg_ratio=1.0524 max=1.1966; isotropic avg_ratio=1.0303 max=1.0896",
+        "ANISOTROPY_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_diagnostics_exact.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_diagnostics_exact.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.208,
+      "tail": [
+        "[PASS] diagnostics exact: max_ratio=1.00895 mean_ratio=1.00144 constraint_max_error=0.00050 determinism_max_pos_diff=0.00e+00",
+        "DIAGNOSTICS_EXACT_OK"
+      ]
+    },
+    {
+      "name": "test_error_hints.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_error_hints.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.104,
+      "tail": [
+        "[PASS] error hints: mesh/config/state/cache/engine mappings + raw fallback",
+        "ERROR_HINTS_TESTS_OK"
+      ]
+    },
+    {
+      "name": "test_garment_schema.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_garment_schema.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 1.056,
+      "tail": [
+        "[PASS] out-of-range pin index rejected by C++ validator",
+        "[PASS] rest_length_m mismatch reported as warning without rejecting",
+        "[PASS] unknown fields tolerated for forward compatibility",
+        "GARMENT_SCHEMA_OK"
+      ]
+    },
+    {
+      "name": "test_dxf_cdt_spike.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_dxf_cdt_spike.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.174,
+      "tail": [
+        "[PASS] dxf-spike output deterministic and --out matches stdout JSON",
+        "[PASS] open layer-1 outline rejected with explicit error",
+        "[PASS] unsupported CIRCLE ignored with warning",
+        "DXF_CDT_SPIKE_OK"
+      ]
+    },
+    {
+      "name": "test_runtime_fallback_warning.py",
+      "cmd": [
+        "/opt/python3.12/bin/python3",
+        "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/blender_addon/tests/test_runtime_fallback_warning.py"
+      ],
+      "exit_code": 0,
+      "ok": true,
+      "duration_s": 0.607,
+      "tail": [
+        "[PASS] simulated OpenCL path: backend=opencl, gpu_used=true, no warnings",
+        "[PASS] runtime predict fault: W_BACKEND_FALLBACK emitted once, step completed on CPU, later step ok (frame=2)",
+        "[PASS] solver init fault: W_BACKEND_FALLBACK at init, simulation continues on CPU",
+        "RUNTIME_FALLBACK_WARNING_OK"
+      ]
+    }
+  ]
+}

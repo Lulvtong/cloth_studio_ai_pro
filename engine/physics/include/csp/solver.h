@@ -69,6 +69,14 @@ public:
     bool update_mesh_collider(const std::string& id, const std::vector<float>& positions,
                               const std::vector<uint32_t>& triangles, std::string& error);
     bool update_mesh_collider_transform(const std::string& id, const double* matrix16, std::string& error);
+    // Topology-preserving fast path for animated/deformed mesh colliders: same vertex
+    // count as the existing collider, world-space positions, BVH bounds refit in place.
+    bool update_mesh_collider_positions(const std::string& id, const std::vector<float>& positions,
+                                        std::string& error);
+    // Move existing fixed pins to new world-space targets (same count and order as
+    // CREATE_SCENE pins; used for pins that follow animated collision meshes).
+    bool update_pin_targets(const std::vector<float>& targets, std::string& error);
+    uint32_t pinned_vertex_count() const { return static_cast<uint32_t>(pinned_indices_.size()); }
     void reset();
     bool step(std::string& error);
     // Adaptive real-time quality: 0 = exact configured quality, 1 = half,
@@ -128,6 +136,20 @@ private:
         Affine4 inv_prev_pose;
         bool prev_pose_active = false;
         std::vector<uint32_t> tris;
+        // Topology adjacency built once per collider topology (pose-independent):
+        // per-triangle outward orientation from closed-component signed volume,
+        // edge->neighbour triangle for angle/edge pseudonormals, and CSR
+        // vertex->incident triangles for vertex pseudonormals.
+        std::vector<int8_t> tri_orient;
+        std::vector<uint32_t> edge_nb;      // 3 per triangle; UINT32_MAX = boundary
+        std::vector<uint32_t> vert_tri_off; // CSR offsets, verts.size()+1
+        std::vector<uint32_t> vert_tri_idx; // 3*num_triangles incident records
+        // Closed-shell membership per triangle, plus CSR triangle lists per shell.
+        std::vector<uint32_t> tri_comp;
+        std::vector<uint32_t> comp_off;
+        std::vector<uint32_t> comp_tris;
+        std::vector<Vec3> comp_min;
+        std::vector<Vec3> comp_max;
         struct Node {
             Vec3 min;
             Vec3 max;
@@ -139,7 +161,30 @@ private:
         std::vector<Node> nodes;
         std::vector<uint32_t> order;
         void build(const CollisionObject& obj, const std::vector<Vec3>* previous = nullptr);
+        void build_adjacency();
         int build_node(uint32_t start, uint32_t count);
+        void refit_bounds();
+        void rebuild_bvh();
+        Vec3 face_out_normal(uint32_t t) const;
+        Vec3 edge_out_normal(uint32_t t, int slot) const;
+        Vec3 vertex_out_normal(uint32_t t, uint32_t vertex) const;
+        Vec3 feature_out_normal(uint32_t t, const ClosestPoint& cp) const;
+        // True when every edge is shared by exactly two oppositely wound
+        // triangles (watertight, consistently oriented shells). Only then the
+        // outward pseudonormal equals the true signed distance, which makes the
+        // 1-Lipschitz query-skip cache exact.
+        bool closed_consistent = false;
+        // Lower bound on dot(offset_dir, pseudonormal) over every exterior
+        // offset direction at an edge/vertex feature of the mesh. Used to turn
+        // an unsigned-distance bound into a conservative bound on the
+        // pseudonormal signed distance used by resolve_triangle().
+        double pseudonormal_cos_min = 1.0;
+        struct RayHit {
+            double t = 0.0;
+            uint32_t tri = 0;
+            int sign = 0;  // +1 exiting (dir dot n_out > 0), -1 entering
+        };
+        void ray_cast(const Vec3& p, const Vec3& dir, std::vector<RayHit>& out) const;
         void query_point(const Vec3& p, double radius, std::vector<uint32_t>& out) const;
         void query_segment(const Vec3& p0, const Vec3& p1, double radius, std::vector<uint32_t>& out) const;
         // Return the single closest triangle to p (squared distance, or +inf when empty).
@@ -163,8 +208,22 @@ private:
     template <bool First, bool Final>
     void solve_bend();
     void solve_colliders(bool sweep = true);
-    void solve_self_collisions();
+    std::vector<double> last_body_dist2_;
+    // Per-substep body-query cache for the single-mesh-collider fast path.
+    // Within one step the mesh collider is frozen, so the exact distance
+    // function is 1-Lipschitz in local space: dist(p_new) >= dist(p_old) -
+    // |p_new - p_old|. When that lower bound is already outside the collision
+    // thickness, the BVH nearest query cannot change any collision result.
+    std::vector<Vec3> last_body_query_local_;
+    std::vector<double> last_body_query_d2_;
+    std::vector<double> last_body_query_signed_;
+    std::vector<uint8_t> last_body_query_valid_;
+    double resolve_union_penetration();
+    void solve_self_collisions(bool do_edge_pass = true);
     void pin_special_vertices();
+    // Applied once per substep after projections: blends 0<w<1 pins toward
+    // their anchor by w without compounding across solver iterations.
+    void pin_blend_weighted_vertices();
     void rebuild_self_grid();
     bool is_self_adjacent(uint32_t v, uint32_t a, uint32_t b, uint32_t c) const;
     void rebuild_f32();
@@ -187,6 +246,14 @@ private:
     std::vector<Vec3> vel_;
     std::vector<Vec3> pin_targets_;
     std::vector<uint8_t> pinned_;
+    // Per-vertex pin weight in [0,1].  pinned_ is 1 only for hard pins
+    // (weight == 1); partial pins use scaled inverse mass + projection blend.
+    std::vector<double> pin_weight_;
+    bool has_partial_pins_ = false;
+    // Free (non-grabbed) inverse masses. inv_mass_ is the effective mass used by
+    // the solvers: grabbed vertices are kinematic (0) so collision corrections
+    // cannot be undone by snapping them back to the mouse target.
+    std::vector<double> free_inv_mass_;
     std::vector<double> inv_mass_;
     std::vector<StretchConstraint> stretch_;
     std::vector<BendConstraint> bend_;
@@ -230,17 +297,58 @@ private:
     std::vector<uint64_t> self_grid_cell_keys_;
     std::vector<uint32_t> self_grid_cell_offsets_;
     std::vector<uint32_t> self_grid_cell_tris_;
+    // Dense cell-id map used when the cloth bounding box is compact enough;
+    // avoids hash probes for every triangle insertion and vertex cell query.
+    std::vector<int32_t> self_dense_cells_;
+    int32_t self_dense_nx_ = 0;
+    int32_t self_dense_ny_ = 0;
+    int32_t self_dense_nz_ = 0;
+    int64_t self_dense_x0_ = 0;
+    int64_t self_dense_y0_ = 0;
+    int64_t self_dense_z0_ = 0;
+    bool self_dense_active_ = false;
+    // Cells near a vertex-triangle contact (or the active grab target) flagged
+    // for the edge-edge pass; edges outside these regions cannot contain a
+    // newly emerging X-crossing and skip the expensive segment tests.
     std::vector<SelfTriRange> self_tri_ranges_;
+    struct SelfEdgeRange {
+        uint32_t edge = 0;
+        int64_t x0 = 0, y0 = 0, z0 = 0;
+        int64_t x1 = 0, y1 = 0, z1 = 0;
+    };
+    std::vector<SelfEdgeRange> self_edge_ranges_;
+    std::vector<uint32_t> self_edge_cell_offsets_;
+    std::vector<uint32_t> self_edge_cell_edges_;
+    std::vector<int> self_edge_seen_;
+    int self_edge_seen_gen_ = 0;
     std::vector<Vec3> self_tri_min_;
     std::vector<Vec3> self_tri_max_;
     std::vector<uint32_t> self_candidates_;
     std::vector<int> self_seen_;
     int self_seen_gen_ = 0;
+    // Reusable scratch buffers for the self-collision passes. These used to be
+    // allocated/freed on every substep (hundreds of KB per frame on dense
+    // garments) even though their sizes depend only on scene topology.
+    std::vector<Vec3> self_applied_;
+    std::vector<uint32_t> self_cell_counts_;
+    std::vector<uint32_t> self_cell_cursor_;
+    std::vector<uint32_t> self_edge_counts_;
+    std::vector<uint32_t> self_edge_cursor_;
+    // Per-vertex local-neighborhood stamp (self + 1-ring vertex_adj_),
+    // rebuilt in O(degree) per vertex to replace 3 binary searches per candidate.
+    std::vector<uint32_t> self_adj_stamp_;
+    uint32_t self_adj_gen_ = 0;
     double self_cell_ = 0.05;
     double avg_edge_ = 0.05;
     GrabState grab_;
     bool grab_has_step_target_ = false;
     Vec3 grab_step_start_target_;
+    // Target at the start of the current step and the current substep fraction.
+    // Grabbed vertices move from the old target to the new one across substeps
+    // instead of teleporting once per substep, which prevents tunneling through
+    // other cloth layers and keeps prev_ meaningful for contact side selection.
+    Vec3 grab_interp_from_;
+    double grab_step_alpha_ = 1.0;
     std::vector<uint8_t> grabbed_;
     std::vector<Vec3> grab_offset_by_vertex_;
     std::vector<float> frame_positions_;

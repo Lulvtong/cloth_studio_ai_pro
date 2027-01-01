@@ -1,0 +1,172 @@
+{
+  "ok": true,
+  "error": null,
+  "version": "0.9.2",
+  "registered_panel_classes": [
+    {
+      "idname": "CLOTHSTUDIO_PT_wb_sim",
+      "label": "模拟 · 工作台",
+      "category": "模拟",
+      "parent": "",
+      "options": [],
+      "registered": true
+    },
+    {
+      "idname": "CLOTHSTUDIO_PT_wb_collision",
+      "label": "碰撞 · 工作台",
+      "category": "碰撞",
+      "parent": "",
+      "options": [],
+      "registered": true
+    },
+    {
+      "idname": "CLOTHSTUDIO_PT_wb_material",
+      "label": "材质 · 工作台",
+      "category": "材质",
+      "parent": "",
+      "options": [],
+      "registered": true
+    },
+    {
+      "idname": "CLOTHSTUDIO_PT_wb_cloth",
+      "label": "布料 · 工作台",
+      "category": "布料",
+      "parent": "",
+      "options": [],
+      "registered": true
+    },
+    {
+      "idname": "CLOTHSTUDIO_PT_wb_cache",
+      "label": "缓存 · 工作台",
+      "category": "缓存",
+      "parent": "",
+      "options": [],
+      "registered": true
+    },
+    {
+      "idname": "CLOTHSTUDIO_PT_wb_export",
+      "label": "导出 · 工作台",
+      "category": "导出",
+      "parent": "",
+      "options": [],
+      "registered": true
+    },
+    {
+      "idname": "CLOTHSTUDIO_PT_wb_tools",
+      "label": "工具 · 工作台",
+      "category": "工具",
+      "parent": "",
+      "options": [],
+      "registered": true
+    },
+    {
+      "idname": "CLOTHSTUDIO_PT_wb_tools_xpbd",
+      "label": "XPBD 参数",
+      "category": "工具",
+      "parent": "CLOTHSTUDIO_PT_wb_tools",
+      "options": [
+        "DEFAULT_CLOSED"
+      ],
+      "registered": true
+    },
+    {
+      "idname": "CLOTHSTUDIO_PT_wb_tools_seams",
+      "label": "Seams 缝线",
+      "category": "工具",
+      "parent": "CLOTHSTUDIO_PT_wb_tools",
+      "options": [
+        "DEFAULT_CLOSED"
+      ],
+      "registered": true
+    },
+    {
+      "idname": "CLOTHSTUDIO_PT_wb_tools_inverse",
+      "label": "逆向拟合",
+      "category": "工具",
+      "parent": "CLOTHSTUDIO_PT_wb_tools",
+      "options": [
+        "DEFAULT_CLOSED"
+      ],
+      "registered": true
+    },
+    {
+      "idname": "CLOTHSTUDIO_PT_wb_tools_quality",
+      "label": "质量诊断",
+      "category": "工具",
+      "parent": "CLOTHSTUDIO_PT_wb_tools",
+      "options": [
+        "DEFAULT_CLOSED"
+      ],
+      "registered": true
+    },
+    {
+      "idname": "CLOTHSTUDIO_PT_wb_diagnostics",
+      "label": "诊断 · 工作台",
+      "category": "诊断",
+      "parent": "",
+      "options": [],
+      "registered": true
+    }
+  ],
+  "categories": [
+    "模拟",
+    "碰撞",
+    "材质",
+    "布料",
+    "缓存",
+    "导出",
+    "工具",
+    "诊断"
+  ],
+  "props_has_sim_mode": true,
+  "sim_mode_default": "STANDARD",
+  "sim_modes": {
+    "FAST": {
+      "sim_mode": "FAST",
+      "substeps": 2,
+      "iterations": 4,
+      "realtime_priority": true
+    },
+    "EXACT": {
+      "sim_mode": "EXACT",
+      "substeps": 6,
+      "iterations": 12,
+      "realtime_priority": false
+    },
+    "STANDARD": {
+      "sim_mode": "STANDARD",
+      "substeps": 4,
+      "iterations": 8,
+      "realtime_priority": true
+    },
+    "manual_change": {
+      "sim_mode": "CUSTOM",
+      "substeps": 5
+    }
+  },
+  "perf_fields": {
+    "perf_frame": 0,
+    "perf_step_ms": 0.0,
+    "perf_fps": 0.0,
+    "perf_collisions": 0,
+    "perf_self_collisions": 0,
+    "perf_constraint_error": 0.0,
+    "perf_backend": "",
+    "perf_gpu_used": false,
+    "perf_quality_level": 0,
+    "perf_substeps": 0,
+    "perf_iterations": 0,
+    "perf_sparkline": ""
+  },
+  "icon_enum_count": 1033,
+  "icon_check": {
+    "MOD_CLOTH": true,
+    "OUTLINER_OB_MESH": true,
+    "ZOOM_SELECTED": true,
+    "MATERIAL": true,
+    "SETTINGS": true,
+    "PINNED": true,
+    "HAND": true
+  },
+  "panel_draw_error": null
+}

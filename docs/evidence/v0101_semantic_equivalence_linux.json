@@ -1,0 +1,78 @@
+{
+  "engine_versions": {
+    "baseline": "0.9.3",
+    "optimized": "0.9.4"
+  },
+  "comparison": "identical deterministic scenes run for 25-70 frames with baseline and optimized binaries; positions compared elementwise",
+  "scenes": {
+    "dense_closed_collider_no_plane": {
+      "frame": 70,
+      "positions_count": 2112,
+      "max_abs_position_difference": 0.0,
+      "baseline_stats": {
+        "step_ms": 8.246265,
+        "collision_ms": 6.736139,
+        "collisions": 251,
+        "self_collisions": 0,
+        "collision_max_depth": 0.000930394682311127,
+        "self_collision_max_depth": 0,
+        "stable": true
+      },
+      "optimized_stats": {
+        "step_ms": 4.227037,
+        "collision_ms": 2.719642,
+        "collisions": 251,
+        "self_collisions": 0,
+        "collision_max_depth": 0.000930394682311127,
+        "self_collision_max_depth": 0,
+        "stable": true
+      }
+    },
+    "dense_closed_collider_with_plane": {
+      "frame": 70,
+      "positions_count": 2112,
+      "max_abs_position_difference": 0.0,
+      "baseline_stats": {
+        "step_ms": 5.278935,
+        "collision_ms": 3.76991,
+        "collisions": 170,
+        "self_collisions": 0,
+        "collision_max_depth": 0.0137419158937609,
+        "self_collision_max_depth": 0,
+        "stable": true
+      },
+      "optimized_stats": {
+        "step_ms": 3.117341,
+        "collision_ms": 1.633275,
+        "collisions": 170,
+        "self_collisions": 0,
+        "collision_max_depth": 0.0137419158937609,
+        "self_collision_max_depth": 0,
+        "stable": true
+      }
+    },
+    "self_collision_two_layer": {
+      "frame": 25,
+      "positions_count": 16428,
+      "max_abs_position_difference": 0.0,
+      "baseline_stats": {
+        "step_ms": 26.186607,
+        "collision_ms": 16.081198,
+        "collisions": 0,
+        "self_collisions": 591,
+        "collision_max_depth": 0,
+        "self_collision_max_depth": 0.00135466834730343,
+        "stable": true
+      },
+      "optimized_stats": {
+        "step_ms": 25.846533,
+        "collision_ms": 15.712694,
+        "collisions": 0,
+        "self_collisions": 591,
+        "collision_max_depth": 0,
+        "self_collision_max_depth": 0.00135466834730343,
+        "stable": true
+      }
+    }
+  }
+}

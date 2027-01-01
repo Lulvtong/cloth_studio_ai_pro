@@ -1,0 +1,82 @@
+{
+  "ok": true,
+  "shots": [
+    {
+      "shot": "ui_010_quick_idle_fixed.png",
+      "ok": true,
+      "bytes": 682111
+    },
+    {
+      "shot": "ui_010_quick_running_fixed.png",
+      "ok": true,
+      "bytes": 692002
+    },
+    {
+      "shot": "ui_010_quick_paused_fixed.png",
+      "ok": true,
+      "bytes": 691128
+    },
+    {
+      "shot": "ui_010_quick_stopped_fixed.png",
+      "ok": true,
+      "bytes": 694455
+    }
+  ],
+  "states": {
+    "idle": {
+      "state_text": "未启动",
+      "client_state": null,
+      "connected": false,
+      "perf_frame": 0,
+      "last_error": ""
+    },
+    "running": {
+      "state_text": "运行中",
+      "client_state": "RUNNING",
+      "connected": true,
+      "perf_frame": 141,
+      "last_error": ""
+    },
+    "paused": {
+      "state_text": "已暂停",
+      "client_state": "PAUSED",
+      "connected": true,
+      "perf_frame": 161,
+      "last_error": ""
+    },
+    "resumed": {
+      "state_text": "运行中",
+      "client_state": "RUNNING",
+      "connected": true,
+      "perf_frame": 198,
+      "last_error": ""
+    },
+    "stopped": {
+      "state_text": "已停止",
+      "client_state": "STOPPED",
+      "connected": true,
+      "perf_frame": 200,
+      "last_error": ""
+    }
+  },
+  "error": null,
+  "version": "0.10.0",
+  "layout": {
+    "ui_width": 220,
+    "ui_height": 766,
+    "category": "布料"
+  },
+  "start_ret": [
+    "FINISHED"
+  ],
+  "pause_ret": [
+    "FINISHED"
+  ],
+  "resume_ret": [
+    "FINISHED"
+  ],
+  "stop_ret": [
+    "FINISHED"
+  ],
+  "unregister_ok": true
+}

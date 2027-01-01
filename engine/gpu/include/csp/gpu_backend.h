@@ -38,6 +38,7 @@ public:
                               float grab_target_z, float grab_vel_x, float grab_vel_y, float grab_vel_z,
                               std::string& error) = 0;
     virtual bool predict(float h, float damp, float gx, float gy, float gz, bool grab_active,
+                         float grab_from_x, float grab_from_y, float grab_from_z, float grab_alpha,
                          std::string& error) = 0;
     virtual bool reset_lambdas(std::string& error) = 0;
     virtual bool solve_constraints(float h, std::string& error) = 0;

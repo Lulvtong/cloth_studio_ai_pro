@@ -2,7 +2,7 @@
 """Package the Blender extension zip per platform (Windows x64 primary, Linux x64 dev/CI).
 
 Usage:
-  python scripts/package_addon.py [--out dist] [--version 0.8.0]
+  python scripts/package_addon.py [--out dist] [--version 0.11.0]
 Outputs:
   dist/ClothStudioAIPro_<version>_windows-x64.zip
   dist/ClothStudioAIPro_<version>_linux-x64.zip
@@ -22,8 +22,8 @@ ADDON = ROOT / "blender_addon"
 DOC = ROOT / "docs" / "使用说明.md"
 LICENSE = ROOT / "LICENSE"
 
-FILES_ROOT = ["__init__.py", "properties.py", "runtime.py", "errors.py"]
-DIRS = ["bridge", "cache", "operators", "panels"]
+FILES_ROOT = ["__init__.py", "properties.py", "runtime.py", "errors.py", "redraw_throttle.py", "display_smoothing.py"]
+DIRS = ["bridge", "cache", "operators", "panels", "ui"]
 SKIP_NAMES = {"__pycache__", "tests"}
 SKIP_SUFFIXES = {".pyc", ".pyo"}
 
@@ -88,7 +88,7 @@ def build_platform(platform: str, out_dir: Path, version: str) -> Path:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "dist"))
-    ap.add_argument("--version", default="0.8.0")
+    ap.add_argument("--version", default="0.11.0")
     ap.add_argument("--platform", choices=["windows-x64", "linux-x64", "all"], default="all")
     args = ap.parse_args()
     out_dir = Path(args.out)

@@ -1,0 +1,40 @@
+{
+  "ok": true,
+  "shots": [
+    {
+      "shot": "ui_010_quick_empty_fixed.png",
+      "ok": true,
+      "bytes": 789237
+    },
+    {
+      "shot": "ui_010_quick_empty_error_fixed.png",
+      "ok": true,
+      "bytes": 794255
+    }
+  ],
+  "states": {
+    "idle": {
+      "state_text": "未启动",
+      "state_key": "IDLE"
+    },
+    "error": {
+      "state_text": "已连接",
+      "last_error": "还没有指定要模拟的布料对象或布料集合。\n处理：点击“创建测试布料”，或在 2 · Cloth 布料与场景面板选择/新建布料集合并加入网格后再试。\n详情：[E_NO_CLOTH_OBJECT] 请先选择或创建布料对象/布料集合 | 建议: 点击“创建测试布料”或选择已有网格，或新建布料集合并加入网格"
+    }
+  },
+  "error": null,
+  "version": "0.10.0",
+  "layout": {
+    "ui_width": 280,
+    "ui_height": 836,
+    "category": "UNSUPPORTED"
+  },
+  "cloth_object": null,
+  "layout2": {
+    "ui_width": 280,
+    "ui_height": 836,
+    "category": "布料"
+  },
+  "fail_start_exc": "RuntimeError('Error: 还没有指定要模拟的布料对象或布料集合。\\n处理：点击“创建测试布料”，或在 2 · Cloth 布料与场景面板选择/新建布料集合并加入网格后再试。\\n详情：[E_NO_CLOTH_OBJECT] 请先选择或创建布料对象/布料集合 | 建议: 点击“创建测试布料”或选择已有网格，或新建布料集合并加入网格\\n')",
+  "unregister_ok": true
+}

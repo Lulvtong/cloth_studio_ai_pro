@@ -1,0 +1,74 @@
+{
+  "version": "0.9.3",
+  "passed": 4,
+  "total": 4,
+  "results": {
+    "P25_compact_single_tab_architecture": {
+      "native_sidebar_tabs": 1,
+      "native_tab_category": "布料",
+      "modules_in_switcher": 8,
+      "declared_operator_count": 28,
+      "prop_widget_count": 56,
+      "collapsible_sections": 5,
+      "all_passed": true
+    },
+    "P26_simulation_mode_truth_table": {
+      "cases": [
+        {
+          "case": "STANDARD",
+          "substeps": 4,
+          "iterations": 8,
+          "realtime_priority": true,
+          "passed": true
+        },
+        {
+          "case": "FAST",
+          "substeps": 2,
+          "iterations": 4,
+          "realtime_priority": true,
+          "passed": true
+        },
+        {
+          "case": "EXACT",
+          "substeps": 6,
+          "iterations": 12,
+          "realtime_priority": false,
+          "passed": true
+        },
+        {
+          "case": "manual_change_marks_custom",
+          "passed": true
+        },
+        {
+          "case": "guard_suppresses_manual_callback",
+          "passed": true
+        }
+      ],
+      "all_passed": true
+    },
+    "P27_perf_monitor_telemetry": {
+      "all_passed": true,
+      "sparkline_samples": 16
+    },
+    "P28_compact_panel_draw_and_fold_states": {
+      "drawn_panels": 1,
+      "modules_drawn": 8,
+      "emitted_operators": 28,
+      "emitted_props": 61,
+      "module_row_units": {
+        "SIMULATION": 26,
+        "COLLISION": 30,
+        "MATERIAL": 26,
+        "CLOTH": 28,
+        "CACHE": 19,
+        "EXPORT": 20,
+        "TOOLS": 20,
+        "DIAGNOSTICS": 18
+      },
+      "categories": [
+        "布料"
+      ],
+      "all_passed": true
+    }
+  }
+}

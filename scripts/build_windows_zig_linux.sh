@@ -48,7 +48,7 @@ python3 -m ziglang c++ \
   -target x86_64-windows-gnu \
   -static -O2 -std=c++20 \
   -Wall -Wextra -Wpedantic -fno-math-errno \
-  -DNOMINMAX -DUNICODE -D_UNICODE '-DCSP_BUILD_GIT="0.8.0-zig"' \
+  -DNOMINMAX -DUNICODE -D_UNICODE '-DCSP_BUILD_GIT="0.9.5-zig"' \
   "${INCLUDES[@]}" "${SOURCES[@]}" \
   -o "$OUT"
 

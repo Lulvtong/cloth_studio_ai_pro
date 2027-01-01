@@ -1,0 +1,2 @@
+[PASS] P20_auto_restore_character_pins True cases
+PROPERTY_SUITE_V091_OK: 1/1 property passed

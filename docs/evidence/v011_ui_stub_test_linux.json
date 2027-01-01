@@ -1,0 +1,702 @@
+{
+  "version": "0.11.0",
+  "passed": 139,
+  "total": 139,
+  "results": [
+    {
+      "name": "version_manifest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "version_init",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "version_client",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "version_panels",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "version_design_fallback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tab_label_模拟",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tab_label_布料",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tab_label_物理",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tab_label_缓存",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tab_label_导出",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tab_label_诊断",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vertical_nav",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nav_grid_fallback",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "top_bar_persistent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "top_bar_settings",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no_static_image_widget",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_registered_apply_material_preset",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_in_classes_apply_material_preset",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_used_ui_apply_material_preset",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_registered_pin_create_group",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_in_classes_pin_create_group",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_used_ui_pin_create_group",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_registered_pin_regenerate_group",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_in_classes_pin_regenerate_group",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_used_ui_pin_regenerate_group",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_registered_pin_sync_weights",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_in_classes_pin_sync_weights",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_used_ui_pin_sync_weights",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_registered_edit_pin_region",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_in_classes_edit_pin_region",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_used_ui_edit_pin_region",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_registered_grab_exit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_in_classes_grab_exit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_used_ui_grab_exit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_registered_coll_coll_add_object",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_in_classes_coll_coll_add_object",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_used_ui_coll_coll_add_object",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_registered_coll_coll_remove_object",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_in_classes_coll_coll_remove_object",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_used_ui_coll_coll_remove_object",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_registered_cache_inspect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_in_classes_cache_inspect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_used_ui_cache_inspect",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_registered_export_cloth",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_in_classes_export_cloth",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_used_ui_export_cloth",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_registered_export_open_dir",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_in_classes_export_open_dir",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_used_ui_export_open_dir",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_registered_open_log",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_in_classes_open_log",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_used_ui_open_log",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_registered_run_diagnostics",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_in_classes_run_diagnostics",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_used_ui_run_diagnostics",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_registered_reset_stats",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_in_classes_reset_stats",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "op_used_ui_reset_stats",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "weighted_pin_protocol_ui",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pin_defaults_in_props",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "export_real_formats_only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "async_bake_real_progress",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "full_no_old_tab_nav",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "full_draw_SIMULATION",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "quick_draw_SIMULATION",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "full_draw_CLOTH",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "quick_draw_CLOTH",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "full_draw_PHYSICS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "quick_draw_PHYSICS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "full_draw_CACHE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "quick_draw_CACHE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "full_draw_EXPORT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "quick_draw_EXPORT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "full_draw_DIAGNOSTICS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "quick_draw_DIAGNOSTICS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "topbar_brand_SIMULATION",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "topbar_version_SIMULATION",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "topbar_settings_SIMULATION",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nav_six_SIMULATION",
+      "ok": true,
+      "detail": "{'CLOTH', 'DIAGNOSTICS', 'SIMULATION', 'EXPORT', 'PHYSICS', 'CACHE'}"
+    },
+    {
+      "name": "topbar_brand_CLOTH",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "topbar_version_CLOTH",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "topbar_settings_CLOTH",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nav_six_CLOTH",
+      "ok": true,
+      "detail": "{'CLOTH', 'DIAGNOSTICS', 'SIMULATION', 'EXPORT', 'PHYSICS', 'CACHE'}"
+    },
+    {
+      "name": "topbar_brand_PHYSICS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "topbar_version_PHYSICS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "topbar_settings_PHYSICS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nav_six_PHYSICS",
+      "ok": true,
+      "detail": "{'CLOTH', 'DIAGNOSTICS', 'SIMULATION', 'EXPORT', 'PHYSICS', 'CACHE'}"
+    },
+    {
+      "name": "topbar_brand_CACHE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "topbar_version_CACHE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "topbar_settings_CACHE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nav_six_CACHE",
+      "ok": true,
+      "detail": "{'CLOTH', 'DIAGNOSTICS', 'SIMULATION', 'EXPORT', 'PHYSICS', 'CACHE'}"
+    },
+    {
+      "name": "topbar_brand_EXPORT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "topbar_version_EXPORT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "topbar_settings_EXPORT",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nav_six_EXPORT",
+      "ok": true,
+      "detail": "{'CLOTH', 'DIAGNOSTICS', 'SIMULATION', 'EXPORT', 'PHYSICS', 'CACHE'}"
+    },
+    {
+      "name": "topbar_brand_DIAGNOSTICS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "topbar_version_DIAGNOSTICS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "topbar_settings_DIAGNOSTICS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "nav_six_DIAGNOSTICS",
+      "ok": true,
+      "detail": "{'CLOTH', 'DIAGNOSTICS', 'SIMULATION', 'EXPORT', 'PHYSICS', 'CACHE'}"
+    },
+    {
+      "name": "sim_idle_start_once",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sim_grab_tools",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sim_pin_controls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sim_pin_props",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sim_pin_prop_search",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sim_scene_real_info",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sim_state_运行中_has_pause",
+      "ok": true,
+      "detail": "['leave_workbench', 'pause', 'stop', 'grab_cloth', 'edit_pin_region', 'grab_exit', 'reset', 'pin_create_group', 'pin_regenerate_group', 'pin_sync_weights', 'toggle_pins', 'prepare_scene', 'focus_cloth']"
+    },
+    {
+      "name": "sim_state_运行中_no_dup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sim_state_已暂停_has_resume",
+      "ok": true,
+      "detail": "['leave_workbench', 'resume', 'step', 'stop', 'grab_cloth', 'edit_pin_region', 'grab_exit', 'reset', 'pin_create_group', 'pin_regenerate_group', 'pin_sync_weights', 'toggle_pins', 'prepare_scene', 'focus_cloth']"
+    },
+    {
+      "name": "sim_state_已暂停_no_dup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sim_state_已停止_has_quick_start",
+      "ok": true,
+      "detail": "['leave_workbench', 'quick_start', 'grab_cloth', 'edit_pin_region', 'grab_exit', 'reset', 'pin_create_group', 'pin_regenerate_group', 'pin_sync_weights', 'toggle_pins', 'prepare_scene', 'focus_cloth']"
+    },
+    {
+      "name": "sim_state_已停止_no_dup",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cloth_material_six",
+      "ok": true,
+      "detail": "[('cloth_studio_ai_pro.apply_material_preset', '棉布', True, 'MATERIAL'), ('cloth_studio_ai_pro.apply_material_preset', '丝绸', False, 'MATERIAL'), ('cloth_studio_ai_pro.apply_material_preset', '牛仔布', False, 'MATERIAL'), ('cloth_studio_ai_pro.apply_material_preset', '皮革', False, 'MATERIAL'), ('cloth_stu"
+    },
+    {
+      "name": "cloth_physics_props",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cloth_advanced_collapsible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cloth_retains_object_mgmt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "physics_modes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "physics_collision_props",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "physics_coll_obj_ops",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "physics_ground",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "physics_seams",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cache_controls",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cache_path_playback_props",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cache_real_info_rows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "export_formats_real",
+      "ok": true,
+      "detail": "{'OBJ', 'BUNDLE'}"
+    },
+    {
+      "name": "export_scopes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "export_settings_props",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "export_button_obj",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "export_range_fields",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "export_bundle_button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "diag_windows",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "diag_tools",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "diag_metrics_labels",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "diag_waiting_data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "diag_engine_info",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "diag_pro_tools_collapsed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "diag_curve_rendered",
+      "ok": true,
+      "detail": "['GPU/CPU 设备：NVIDIA GTX 970', '错误日志：无错误', '能力上报：引擎 0.9.5 | 协议 1.0 | 平', '台 windows-x64 | 实际 opencl | 设备', 'NVIDIA GTX 970', '未启动', '帧 42', 'FPS 30.0', '步耗时 4.20 ms', '▁▂▃▄▅▆▇█']"
+    },
+    {
+      "name": "diag_metric_fps",
+      "ok": true,
+      "detail": "['Cloth Studio AI Pro', 'v0.11.0', '未启动 · GPU (OpenCL)', '诊断与设置', '性能监控（实时）', 'FPS', '30.0', '单步耗时', '4.20 ms', '碰撞对', '0', '自碰撞对', '0', '当前帧', '42', '引擎内存', '55.5 MB', '性能曲线（真实采样）', '单步耗时（ms）', '▁▂▃▄▅▆▇█', '样本 30 · 最小 1.00 · 平均 2.00 · 最', '大 3.00 · 当前 2.50 ms', 'FPS（fps）', '▁▂▃▄▅▆▇█', '样本 30 · 最小 1"
+    },
+    {
+      "name": "cache_baking_stop",
+      "ok": true,
+      "detail": "{'bake', 'leave_workbench', 'stop', 'verify_cache', 'apply_cache_frame', 'clear_cache', 'cache_inspect'}"
+    },
+    {
+      "name": "cache_real_progress",
+      "ok": true,
+      "detail": "[{'factor': 0.2, 'type': 'BAR', 'text': '烘焙中 12/60 帧'}]"
+    }
+  ]
+}

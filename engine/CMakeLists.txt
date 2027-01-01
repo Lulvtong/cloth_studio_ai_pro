@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(cloth_studio_ai_pro_engine VERSION 0.8.0 LANGUAGES CXX)
+project(cloth_studio_ai_pro_engine VERSION 0.9.5 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

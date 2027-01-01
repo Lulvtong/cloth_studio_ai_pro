@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ENGINE = ROOT / "blender_addon" / "bin" / "linux-x64" / "cloth_engine"
 PY_TESTS = [
     "test_physics_v2.py",
+    "test_perf_caches.py",
     "test_moving_collider.py",
     "test_bridge_e2e.py",
     "test_backend_fallback.py",

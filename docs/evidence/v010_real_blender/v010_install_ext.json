@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "defaults": {
+    "repo": "",
+    "enable_on_install": true,
+    "target": "",
+    "overwrite": true
+  },
+  "ret": [
+    "FINISHED"
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "ok": true,
+  "steps": [
+    "addon 0.9.2",
+    "file opened",
+    "setup done",
+    "ui_region=<bpy_struct, Region at 0x000001A70F839AA0> has_attr=True",
+    "initial_category=View",
+    "shot 模拟 ok=True",
+    "shot 碰撞 ok=True",
+    "shot 材质 ok=True",
+    "shot 布料 ok=True",
+    "shot 缓存 ok=True",
+    "shot 导出 ok=True",
+    "shot 工具 ok=True",
+    "shot 诊断 ok=True"
+  ],
+  "shots": [
+    {
+      "category": "模拟",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 466027,
+      "active_after": "模拟"
+    },
+    {
+      "category": "碰撞",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 451954,
+      "active_after": "碰撞"
+    },
+    {
+      "category": "材质",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 456098,
+      "active_after": "材质"
+    },
+    {
+      "category": "布料",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 470050,
+      "active_after": "布料"
+    },
+    {
+      "category": "缓存",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 446970,
+      "active_after": "缓存"
+    },
+    {
+      "category": "导出",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 462482,
+      "active_after": "导出"
+    },
+    {
+      "category": "工具",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 465202,
+      "active_after": "工具"
+    },
+    {
+      "category": "诊断",
+      "ret": "{'FINISHED'}",
+      "ok": true,
+      "bytes": 450148,
+      "active_after": "诊断"
+    }
+  ],
+  "error": null
+}

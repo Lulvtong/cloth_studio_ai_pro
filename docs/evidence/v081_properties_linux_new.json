@@ -1,0 +1,571 @@
+{
+  "engine": "/home/user/Doubao/chats/38462562843880962/cloth_studio_ai_pro/engine/build-linux/bin/cloth_engine",
+  "backend": "cpu",
+  "real_gpu_hook": false,
+  "engine_version": null,
+  "passed": true,
+  "total_cases": 24,
+  "failed_cases": 0,
+  "properties": [
+    {
+      "property": "P1_grab_drag_penetration",
+      "description": "真实裙子拖拽抓取跟随且残余相交<0.50%",
+      "seeds": [
+        11,
+        29,
+        47
+      ],
+      "passed": true,
+      "cases": [
+        {
+          "seed": 11,
+          "passed": true,
+          "metrics": {
+            "vertex_seed": 1000,
+            "lift": 2.2366,
+            "lateral": 0.2714,
+            "depth": 0.1112,
+            "grab_patch": 3,
+            "follow_err": 0.0,
+            "finite": true,
+            "drag_pairs": 4,
+            "release_pairs": 13,
+            "limit_pairs": 42,
+            "sample_drag_pairs": [
+              [
+                1748,
+                2031
+              ],
+              [
+                2013,
+                2004
+              ],
+              [
+                6775,
+                6780
+              ],
+              [
+                6780,
+                6777
+              ]
+            ]
+          }
+        },
+        {
+          "seed": 29,
+          "passed": true,
+          "metrics": {
+            "vertex_seed": 2181,
+            "lift": 2.1576,
+            "lateral": 0.2559,
+            "depth": 0.1042,
+            "grab_patch": 1,
+            "follow_err": 0.0,
+            "finite": true,
+            "drag_pairs": 0,
+            "release_pairs": 0,
+            "limit_pairs": 42,
+            "sample_drag_pairs": []
+          }
+        },
+        {
+          "seed": 47,
+          "passed": true,
+          "metrics": {
+            "vertex_seed": 1000,
+            "lift": 2.1563,
+            "lateral": 0.2532,
+            "depth": 0.1028,
+            "grab_patch": 3,
+            "follow_err": 0.0,
+            "finite": true,
+            "drag_pairs": 5,
+            "release_pairs": 8,
+            "limit_pairs": 42,
+            "sample_drag_pairs": [
+              [
+                1748,
+                2031
+              ],
+              [
+                1735,
+                2018
+              ],
+              [
+                2014,
+                2008
+              ],
+              [
+                2008,
+                2516
+              ],
+              [
+                2008,
+                2517
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "property": "P2_edge_edge_crossing",
+      "description": "边-边交叉1帧内消解",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "passed": true,
+      "cases": [
+        {
+          "seed": 0,
+          "passed": true,
+          "metrics": {
+            "tri_edge": 0.0577,
+            "self_thickness": 0.0476,
+            "initial_pairs": 1,
+            "after_1step_pairs": 0,
+            "self_contacts": 9
+          }
+        },
+        {
+          "seed": 1,
+          "passed": true,
+          "metrics": {
+            "tri_edge": 0.047,
+            "self_thickness": 0.0485,
+            "initial_pairs": 1,
+            "after_1step_pairs": 0,
+            "self_contacts": 8
+          }
+        },
+        {
+          "seed": 2,
+          "passed": true,
+          "metrics": {
+            "tri_edge": 0.0593,
+            "self_thickness": 0.0495,
+            "initial_pairs": 1,
+            "after_1step_pairs": 0,
+            "self_contacts": 9
+          }
+        },
+        {
+          "seed": 3,
+          "passed": true,
+          "metrics": {
+            "tri_edge": 0.0486,
+            "self_thickness": 0.0454,
+            "initial_pairs": 1,
+            "after_1step_pairs": 0,
+            "self_contacts": 9
+          }
+        },
+        {
+          "seed": 4,
+          "passed": true,
+          "metrics": {
+            "tri_edge": 0.0485,
+            "self_thickness": 0.041,
+            "initial_pairs": 1,
+            "after_1step_pairs": 0,
+            "self_contacts": 9
+          }
+        }
+      ]
+    },
+    {
+      "property": "P3_self_collision_layers",
+      "description": "双层自碰撞不穿透",
+      "seeds": [
+        5,
+        17
+      ],
+      "passed": true,
+      "cases": [
+        {
+          "seed": 5,
+          "passed": true,
+          "metrics": {
+            "grid": [
+              7,
+              6
+            ],
+            "top_y": 0.369,
+            "self_th": 0.018,
+            "min_top_y": 0.01795,
+            "max_self_contacts": 469,
+            "finite": true
+          }
+        },
+        {
+          "seed": 17,
+          "passed": true,
+          "metrics": {
+            "grid": [
+              7,
+              6
+            ],
+            "top_y": 0.377,
+            "self_th": 0.0196,
+            "min_top_y": 0.0196,
+            "max_self_contacts": 465,
+            "finite": true
+          }
+        }
+      ]
+    },
+    {
+      "property": "P4_grab_quality_lock",
+      "description": "抓取期间保持q0/4子步",
+      "seeds": [
+        7,
+        23
+      ],
+      "passed": true,
+      "cases": [
+        {
+          "seed": 7,
+          "passed": true,
+          "metrics": {
+            "vertex_seed": 1000,
+            "lift": 2.179,
+            "lateral": 0.208,
+            "samples_considered": 18,
+            "q_sub_pairs": [
+              [
+                0,
+                4
+              ]
+            ],
+            "median_step_ms": 32.12
+          }
+        },
+        {
+          "seed": 23,
+          "passed": true,
+          "metrics": {
+            "vertex_seed": 1000,
+            "lift": 2.157,
+            "lateral": 0.186,
+            "samples_considered": 18,
+            "q_sub_pairs": [
+              [
+                0,
+                4
+              ]
+            ],
+            "median_step_ms": 31.72
+          }
+        }
+      ]
+    },
+    {
+      "property": "P5_release_quality_recovery",
+      "description": "松手后前5帧出现全质量",
+      "seeds": [
+        13,
+        31
+      ],
+      "passed": true,
+      "cases": [
+        {
+          "seed": 13,
+          "passed": true,
+          "metrics": {
+            "vertex_seed": 1000,
+            "release_frames": [
+              [
+                21,
+                0,
+                4
+              ],
+              [
+                22,
+                0,
+                4
+              ],
+              [
+                23,
+                0,
+                4
+              ],
+              [
+                24,
+                0,
+                4
+              ],
+              [
+                25,
+                1,
+                2
+              ],
+              [
+                26,
+                1,
+                2
+              ],
+              [
+                27,
+                1,
+                2
+              ],
+              [
+                28,
+                1,
+                2
+              ]
+            ],
+            "first5_full_quality_frames": 4
+          }
+        },
+        {
+          "seed": 31,
+          "passed": true,
+          "metrics": {
+            "vertex_seed": 463,
+            "release_frames": [
+              [
+                21,
+                0,
+                4
+              ],
+              [
+                22,
+                0,
+                4
+              ],
+              [
+                23,
+                0,
+                4
+              ],
+              [
+                24,
+                0,
+                4
+              ],
+              [
+                25,
+                1,
+                2
+              ],
+              [
+                26,
+                1,
+                2
+              ],
+              [
+                27,
+                1,
+                2
+              ],
+              [
+                28,
+                1,
+                2
+              ]
+            ],
+            "first5_full_quality_frames": 4
+          }
+        }
+      ]
+    },
+    {
+      "property": "P6_realtime_pacing",
+      "description": "实时限帧/关闭后不限帧",
+      "seeds": [
+        3,
+        5,
+        6,
+        8,
+        9
+      ],
+      "passed": true,
+      "cases": [
+        {
+          "seed": 3,
+          "passed": true,
+          "metrics": {
+            "realtime_priority": true,
+            "test_backend": "cpu",
+            "dt": 0.00833,
+            "grid": [
+              6,
+              6
+            ],
+            "k_frames": 14,
+            "elapsed_s": 0.109,
+            "expected_s": 0.1083,
+            "ratio": 1.007
+          }
+        },
+        {
+          "seed": 5,
+          "passed": true,
+          "metrics": {
+            "realtime_priority": false,
+            "test_backend": "cpu",
+            "dt": 0.01111,
+            "grid": [
+              8,
+              8
+            ],
+            "k_frames": 12,
+            "elapsed_s": 0.0131,
+            "expected_s": 0.1222,
+            "ratio": 0.107
+          }
+        },
+        {
+          "seed": 6,
+          "passed": true,
+          "metrics": {
+            "realtime_priority": true,
+            "test_backend": "cpu",
+            "dt": 0.01667,
+            "grid": [
+              8,
+              8
+            ],
+            "k_frames": 13,
+            "elapsed_s": 0.201,
+            "expected_s": 0.2,
+            "ratio": 1.005
+          }
+        },
+        {
+          "seed": 8,
+          "passed": true,
+          "metrics": {
+            "realtime_priority": false,
+            "test_backend": "cpu",
+            "dt": 0.01111,
+            "grid": [
+              6,
+              6
+            ],
+            "k_frames": 13,
+            "elapsed_s": 0.014,
+            "expected_s": 0.1333,
+            "ratio": 0.105
+          }
+        },
+        {
+          "seed": 9,
+          "passed": true,
+          "metrics": {
+            "realtime_priority": true,
+            "test_backend": "cpu",
+            "dt": 0.00833,
+            "grid": [
+              7,
+              7
+            ],
+            "k_frames": 12,
+            "elapsed_s": 0.091,
+            "expected_s": 0.0917,
+            "ratio": 0.993
+          }
+        }
+      ]
+    },
+    {
+      "property": "P7_gpu_first_step_no_grab",
+      "description": "GPU首步无抓取不崩溃",
+      "seeds": [
+        2,
+        8
+      ],
+      "passed": true,
+      "cases": [
+        {
+          "seed": 2,
+          "passed": true,
+          "metrics": {
+            "grid": [
+              6,
+              6
+            ],
+            "active_backend": "opencl",
+            "frame_backend": "opencl",
+            "gpu_used": true,
+            "real_opencl_hardware": false,
+            "frame": 2,
+            "finite": true
+          }
+        },
+        {
+          "seed": 8,
+          "passed": true,
+          "metrics": {
+            "grid": [
+              6,
+              6
+            ],
+            "active_backend": "opencl",
+            "frame_backend": "opencl",
+            "gpu_used": true,
+            "real_opencl_hardware": false,
+            "frame": 2,
+            "finite": true
+          }
+        }
+      ]
+    },
+    {
+      "property": "P8_mouse_redraw_throttle",
+      "description": "MOUSEMOVE重绘<=61次/秒",
+      "seeds": [
+        4,
+        19,
+        41
+      ],
+      "passed": true,
+      "cases": [
+        {
+          "seed": 4,
+          "passed": true,
+          "metrics": {
+            "events": 1064,
+            "allowed_redraws": 131,
+            "legacy_unthrottled_redraws": 1064,
+            "max_allowed_per_1s": 57,
+            "min_gap_s": 0.01673,
+            "first_event_allowed": true,
+            "wired_in_operator": true
+          }
+        },
+        {
+          "seed": 19,
+          "passed": true,
+          "metrics": {
+            "events": 1251,
+            "allowed_redraws": 121,
+            "legacy_unthrottled_redraws": 1251,
+            "max_allowed_per_1s": 59,
+            "min_gap_s": 0.01667,
+            "first_event_allowed": true,
+            "wired_in_operator": true
+          }
+        },
+        {
+          "seed": 41,
+          "passed": true,
+          "metrics": {
+            "events": 1148,
+            "allowed_redraws": 145,
+            "legacy_unthrottled_redraws": 1148,
+            "max_allowed_per_1s": 58,
+            "min_gap_s": 0.01667,
+            "first_event_allowed": true,
+            "wired_in_operator": true
+          }
+        }
+      ]
+    }
+  ]
+}

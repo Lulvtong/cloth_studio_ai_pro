@@ -1,0 +1,279 @@
+{
+  "ok": true,
+  "checks": {
+    "cache_bake_modal_invoked": {
+      "pass": true,
+      "detail": {
+        "ret": [
+          "RUNNING_MODAL"
+        ],
+        "bake_running": true,
+        "total": 30,
+        "text": "准备烘焙 0/30 帧…"
+      }
+    },
+    "cache_bake_completes": {
+      "pass": true,
+      "detail": {
+        "elapsed": 1.05,
+        "status": "烘焙完成: 30 帧, 254528 字节 | 版本 0.9.5 / cspc v1",
+        "progress_text": "烘焙 30/30 帧",
+        "samples": [
+          [
+            0,
+            30,
+            "准备烘焙 0/30 帧…"
+          ],
+          [
+            3,
+            30,
+            "烘焙 6/30 帧"
+          ],
+          [
+            21,
+            30,
+            "烘焙中 21/30 帧"
+          ],
+          [
+            26,
+            30,
+            "烘焙 30/30 帧"
+          ],
+          [
+            30,
+            30,
+            "烘焙 30/30 帧"
+          ]
+        ],
+        "samples_distinct": 5,
+        "file_exists": true,
+        "file_size": 254528,
+        "cache_file_size": 254528,
+        "frame_count": 30,
+        "start": 1,
+        "end": 30,
+        "info_text": "30 帧（1–30） · 248.6 KiB · 704 顶点 / 1280 三角面 · 引擎 0.9.5 · .cspc v1",
+        "use_playback": true,
+        "last_error": ""
+      }
+    },
+    "cache_bake_real_progress_observed": {
+      "pass": true,
+      "detail": {
+        "elapsed": 1.05,
+        "status": "烘焙完成: 30 帧, 254528 字节 | 版本 0.9.5 / cspc v1",
+        "progress_text": "烘焙 30/30 帧",
+        "samples": [
+          [
+            0,
+            30,
+            "准备烘焙 0/30 帧…"
+          ],
+          [
+            3,
+            30,
+            "烘焙 6/30 帧"
+          ],
+          [
+            21,
+            30,
+            "烘焙中 21/30 帧"
+          ],
+          [
+            26,
+            30,
+            "烘焙 30/30 帧"
+          ],
+          [
+            30,
+            30,
+            "烘焙 30/30 帧"
+          ]
+        ],
+        "samples_distinct": 5,
+        "file_exists": true,
+        "file_size": 254528,
+        "cache_file_size": 254528,
+        "frame_count": 30,
+        "start": 1,
+        "end": 30,
+        "info_text": "30 帧（1–30） · 248.6 KiB · 704 顶点 / 1280 三角面 · 引擎 0.9.5 · .cspc v1",
+        "use_playback": true,
+        "last_error": ""
+      }
+    },
+    "cache_info_updated_real": {
+      "pass": true,
+      "detail": {
+        "cache_file_size": 254528,
+        "frame_count": 30,
+        "start": 1,
+        "end": 30,
+        "info_text": "30 帧（1–30） · 248.6 KiB · 704 顶点 / 1280 三角面 · 引擎 0.9.5 · .cspc v1"
+      }
+    },
+    "cache_verify_real": {
+      "pass": true,
+      "detail": {
+        "ret": [
+          "FINISHED"
+        ],
+        "status": "缓存完整：30 帧校验通过",
+        "last_error": ""
+      }
+    },
+    "cache_playback_applies_real_frame": {
+      "pass": true,
+      "detail": {
+        "ret": [
+          "FINISHED"
+        ],
+        "status": "已读取缓存帧 5 (t=0.0833s)",
+        "frame": 5,
+        "first_vertex_delta": 0.0,
+        "last_error": ""
+      }
+    },
+    "export_current_obj_real": {
+      "pass": true,
+      "detail": {
+        "ret": [
+          "FINISHED"
+        ],
+        "file": "C:\\Users\\14709\\AppData\\Local\\Doubao\\User Data\\Default\\.doubao\\agent_mode\\workspace\\sessions\\38462562843880962\\agents\\m_0cwrwPVW5L6\\v011_export\\current\\skirt_object.obj",
+        "bytes": 90466,
+        "v": 704,
+        "f": 1280,
+        "vn": 704,
+        "status": "导出完成：当前帧 OBJ 1 个文件（Blender 帧 5）→ C:\\Users\\14709\\AppData\\Local\\Doubao\\User Data\\Default\\.doubao\\agent_mode\\workspace\\sessions\\38462562843880962\\agents\\m_0cwrwPVW5L6\\v011_export\\current",
+        "last_error": ""
+      }
+    },
+    "export_animation_obj_sequence_from_cache": {
+      "pass": true,
+      "detail": {
+        "ret": [
+          "FINISHED"
+        ],
+        "files": [
+          "frame_0002.obj",
+          "frame_0003.obj",
+          "frame_0004.obj",
+          "frame_0005.obj",
+          "frame_0006.obj"
+        ],
+        "moved_vertices_2_vs_6": 339,
+        "status": "导出完成：OBJ 序列 5 帧（2–6）→ C:\\Users\\14709\\AppData\\Local\\Doubao\\User Data\\Default\\.doubao\\agent_mode\\workspace\\sessions\\38462562843880962\\agents\\m_0cwrwPVW5L6\\v011_export\\anim",
+        "last_error": ""
+      }
+    },
+    "export_error_is_real_and_readable": {
+      "pass": true,
+      "detail": {
+        "ret": [
+          "RAISED_READABLE_ERROR"
+        ],
+        "status": "导出失败：操作未完成：导出动画 OBJ 序列需要已烘焙的 .cspc 缓存\n处理：查看下方技术详情；如果仍无法解决，请点击“导出诊断信息”并保留日志。\n详情：[E_EXPORT_NO_CACHE] 导出动画 OBJ 序列需要已烘焙的 .cspc 缓存 | 建议: 先在缓存页烘焙，或关闭“导出动画”只导出当前帧网格",
+        "last_error": "操作未完成：导出动画 OBJ 序列需要已烘焙的 .cspc 缓存\n处理：查看下方技术详情；如果仍无法解决，请点击“导出诊断信息”并保留日志。\n详情：[E_EXPORT_NO_CACHE] 导出动画 OBJ 序列需要已烘焙的 .cspc 缓存 | 建议: 先在缓存页烘焙，或关闭“导出动画”只导出当前帧网格"
+      }
+    },
+    "export_bundle_real_pattern_obj_report": {
+      "pass": true,
+      "detail": {
+        "ret": [
+          "FINISHED"
+        ],
+        "pattern_bytes": 166846,
+        "report": {
+          "exported": true,
+          "dir": "C:\\Users\\14709\\AppData\\Local\\Doubao\\User Data\\Default\\.doubao\\agent_mode\\workspace\\sessions\\38462562843880962\\agents\\m_0cwrwPVW5L6\\v011_export\\bundle\\obj_sequence",
+          "frame_start": 1,
+          "frame_end": 4,
+          "frame_count": 4,
+          "vertex_count": 704,
+          "triangle_count": 1280
+        },
+        "objs": [
+          "frame_0001.obj",
+          "frame_0002.obj",
+          "frame_0003.obj",
+          "frame_0004.obj"
+        ],
+        "pins": 1,
+        "pin_indices": 365,
+        "status": "导出完成：版型资产包 → C:\\Users\\14709\\AppData\\Local\\Doubao\\User Data\\Default\\.doubao\\agent_mode\\workspace\\sessions\\38462562843880962\\agents\\m_0cwrwPVW5L6\\v011_export\\bundle（版型 JSON + 4 帧 OBJ + 质检报告）",
+        "last_error": ""
+      }
+    },
+    "cache_inspect_real": {
+      "pass": true,
+      "detail": {
+        "ret": [
+          "FINISHED"
+        ],
+        "status": "缓存信息已刷新：30 帧（1–30） · 248.6 KiB · 704 顶点 / 1280 三角面 · 引擎 0.9.5 · .cspc v1",
+        "info": "30 帧（1–30） · 248.6 KiB · 704 顶点 / 1280 三角面 · 引擎 0.9.5 · .cspc v1",
+        "last_error": ""
+      }
+    },
+    "cache_verify_detects_corruption": {
+      "pass": true,
+      "detail": {
+        "ret": [
+          "RAISED_READABLE_ERROR"
+        ],
+        "status": "校验失败：首个损坏帧 15（E_CACHE_CRC）",
+        "last_error": "缓存文件的某一帧校验失败，帧数据已损坏。\n处理：重新烘焙覆盖缓存；在重新烘焙前不要继续回放这份损坏的缓存。\n详情：[E_CACHE_CRC] 首个损坏帧 15：CRC mismatch for frame 15: expected 0x1335c199, got 0x65c221ae"
+      }
+    },
+    "cache_clear_real_files": {
+      "pass": true,
+      "detail": {
+        "ret": [
+          "FINISHED"
+        ],
+        "exists_after": false,
+        "status": "已清理: konark.cspc, konark.cspc.done",
+        "size": 0,
+        "frames": 0,
+        "last_error": ""
+      }
+    },
+    "cache_verify_missing_gives_error": {
+      "pass": true,
+      "detail": {
+        "ret": [
+          "RAISED_READABLE_ERROR"
+        ],
+        "status": "校验失败：读取或写入缓存文件失败。",
+        "last_error": "读取或写入缓存文件失败。\n处理：检查缓存路径是否存在、磁盘权限和剩余空间后重试。\n详情：[E_CACHE_IO] cannot open cache file: [Errno 2] No such file or directory: 'C:\\\\Users\\\\14709\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\Default\\\\.doubao\\\\agent_mode\\\\workspace\\\\sessions\\\\38462562843880962\\\\agents\\\\m_0cwrwPVW5L6\\\\v011_cache\\\\konark.cspc'"
+      }
+    }
+  },
+  "errors": [],
+  "notes": {
+    "bake_start": {
+      "ret": [
+        "RUNNING_MODAL"
+      ],
+      "bake_running": true,
+      "total": 30,
+      "progress": "准备烘焙 0/30 帧…"
+    },
+    "ui_011_installed_cache_baking.png": {
+      "exists": true,
+      "bytes": 168787
+    },
+    "ui_011_installed_cache_after.png": {
+      "exists": true,
+      "bytes": 208260
+    },
+    "final_cache_props": {
+      "state_text": "就绪",
+      "cache_status": "校验失败：读取或写入缓存文件失败。",
+      "last_error": "读取或写入缓存文件失败。\n处理：检查缓存路径是否存在、磁盘权限和剩余空间后重试。\n详情：[E_CACHE_IO] cannot open cache file: [Errno 2] No such file or directory: 'C:\\\\Users\\\\14709\\\\AppData\\\\Local\\\\Doubao\\\\User Data\\\\Default\\\\.doubao\\\\agent_mode\\\\workspace\\\\sessions\\\\38462562843880962\\\\agents\\\\m_0cwrwPVW5L6\\\\v011_cache\\\\konark.cspc'",
+      "export_status": "导出完成：版型资产包 → C:\\Users\\14709\\AppData\\Local\\Doubao\\User Data\\Default\\.doubao\\agent_mode\\workspace\\sessions\\38462562843880962\\agents\\m_0cwrwPVW5L6\\v011_export\\bundle（版型 JSON + 4 帧 OBJ + 质检报告）",
+      "cache_info": "未找到缓存文件（烘焙成功后自动刷新，或点击“刷新缓存信息”）"
+    }
+  }
+}

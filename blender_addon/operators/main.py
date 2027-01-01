@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import math
 import os
+import sys
+import threading
 import time
 import traceback
 from pathlib import Path
@@ -11,10 +13,11 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
-from .. import runtime
+from .. import properties, runtime
 from ..bridge import EngineError
 from ..cache import CspcError
 from ..properties import MATERIAL_PRESETS
+from ..redraw_throttle import RedrawThrottle
 
 
 def _props(context):
@@ -177,8 +180,6 @@ class CLOTHSTUDIO_OT_create_test_cloth(bpy.types.Operator):
         obj = _new_mesh_object("ClothStudio_Cloth", verts, faces, collection)
         mat = _setup_cloth_material(props)
         obj.data.materials.append(mat)
-        pin_indices = list(range(nx))  # back edge (j == 0)
-        obj["csp_pin_indices"] = ",".join(str(i) for i in pin_indices)
         obj["csp_generated"] = True
         props.cloth_object = obj
         ensure_collision_helpers(context, props)
@@ -189,10 +190,99 @@ class CLOTHSTUDIO_OT_create_test_cloth(bpy.types.Operator):
             context.view_layer.objects.active = obj
         except Exception:
             pass
-        props.scene_info = f"已创建 {nx}×{ny} 网格（{len(verts)} 顶点），后缘固定 {nx} 点"
+        # v0.11: native vertex-group pins are the source of truth.  Create the
+        # default group from the geometric top region (default upper 30%) on
+        # this fresh cloth; old projects with custom csp_pin_indices migrate
+        # inside runtime._resolve_part_pin_weights without being overwritten.
+        try:
+            group_name = str(getattr(props, "pin_vertex_group", "") or "ClothStudio_Pin")
+            info = runtime.ensure_pin_vertex_group(obj, props, group_name, overwrite=False)
+            props.pin_status = (
+                f"固定组 {info.get('group')} 已创建：{info.get('pinned', 0)} 个顶点，"
+                f"上方区域 {float(props.pin_region_ratio) * 100:.0f}%，权重 {float(props.pin_strength):.2f}"
+            )
+        except Exception as exc:
+            props.pin_status = f"固定组创建失败：{runtime.format_error(exc)}"
+        props.scene_info = (
+            f"已创建 {nx}×{ny} 网格（{len(verts)} 顶点）；原生固定组 {props.pin_vertex_group}"
+            f"（上方 {float(props.pin_region_ratio) * 100:.0f}%）"
+        )
         props.last_error = ""
         self.report({"INFO"}, props.scene_info)
         return {"FINISHED"}
+
+
+class CLOTHSTUDIO_OT_focus_cloth(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.focus_cloth"
+    bl_label = "在视口定位布料"
+    bl_description = "选中当前布料对象/集合，并把 3D 视口对准布料，直观查看当前效果"
+    bl_options = {"REGISTER"}
+
+    def execute(self, context):
+        props = _props(context)
+        try:
+            targets = []
+            if props.cloth_collection is not None:
+                targets = [o for o in props.cloth_collection.all_objects if o.type == "MESH"]
+            if not targets and props.cloth_object is not None and props.cloth_object.type == "MESH":
+                targets = [props.cloth_object]
+            if not targets:
+                props.last_error = "尚未选择布料对象或布料集合；请先在「布料」页指定布料。"
+                self.report({"WARNING"}, props.last_error)
+                return {"CANCELLED"}
+            view_layer = getattr(context, "view_layer", None)
+            if view_layer is not None:
+                for obj in view_layer.objects:
+                    try:
+                        obj.select_set(False)
+                    except Exception:
+                        pass
+                for obj in targets:
+                    try:
+                        obj.select_set(True)
+                    except Exception:
+                        pass
+                try:
+                    view_layer.objects.active = targets[0]
+                except Exception:
+                    pass
+            # Center the 3D viewport on the combined cloth bounds without relying
+            # on area-specific operators (works from any sidebar tab / layout).
+            center = Vector((0.0, 0.0, 0.0))
+            pts = []
+            for obj in targets:
+                mw = getattr(obj, "matrix_world", None)
+                bbox = getattr(obj, "bound_box", None) or []
+                if mw is not None and bbox:
+                    pts.extend([mw @ Vector(corner) for corner in bbox])
+            if pts:
+                lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+                hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+                center = (lo + hi) * 0.5
+                size = max((hi - lo).length, 0.25)
+            else:
+                try:
+                    center = targets[0].matrix_world.translation.copy()
+                except Exception:
+                    pass
+                size = 1.0
+            screen = getattr(context, "screen", None)
+            for area in (getattr(screen, "areas", []) or []):
+                if getattr(area, "type", "") != "VIEW_3D":
+                    continue
+                for space in (getattr(area, "spaces", []) or []):
+                    if getattr(space, "type", "") != "VIEW_3D":
+                        continue
+                    region = getattr(space, "region_3d", None)
+                    if region is not None:
+                        region.view_location = center
+                        region.view_distance = max(0.5, size * 1.6)
+            props.last_error = ""
+            self.report({"INFO"}, f"已在视口定位 {len(targets)} 件布料")
+            return {"FINISHED"}
+        except Exception as exc:
+            _report_error(self, props, exc)
+            return {"CANCELLED"}
 
 
 class CLOTHSTUDIO_OT_engine_connect(bpy.types.Operator):
@@ -227,6 +317,7 @@ class CLOTHSTUDIO_OT_engine_disconnect(bpy.types.Operator):
         props.engine_info = ""
         props.progress_text = ""
         runtime.reset_engine_memory_props(props)
+        runtime.reset_perf_props(props)
         self.report({"INFO"}, "引擎已断开")
         return {"FINISHED"}
 
@@ -242,6 +333,7 @@ class CLOTHSTUDIO_OT_prepare_scene(bpy.types.Operator):
             ensure_collision_helpers(context, props)
             client = runtime.ensure_client(context, props)
             runtime.prepare_scene(context, props, client)
+            runtime.reset_perf_props(props)
             _apply_state_text(props, client)
             props.last_error = ""
             self.report({"INFO"}, props.scene_info)
@@ -265,6 +357,7 @@ class CLOTHSTUDIO_OT_quick_start(bpy.types.Operator):
             props.engine_info = _engine_info_text(props, caps)
             props.use_cache_playback = False
             runtime.prepare_scene(context, props, client)
+            runtime.reset_perf_props(props)
             client.start()
             _apply_state_text(props, client)
             props.last_error = ""
@@ -278,15 +371,30 @@ class CLOTHSTUDIO_OT_quick_start(bpy.types.Operator):
 class CLOTHSTUDIO_OT_toggle_pins(bpy.types.Operator):
     bl_idname = "cloth_studio_ai_pro.toggle_pins"
     bl_label = "固定 / 解除固定"
-    bl_description = "切换布料是否固定在空中。解除后不固定任何顶点，布料自由下落；运行中切换会自动重新提交场景并继续模拟"
+    bl_description = "切换布料是否固定在空中。解除后不固定任何顶点，布料自由下落（需确认，仅用于自由下落测试）；运行中切换会自动重新提交场景并继续模拟"
+
+    def invoke(self, context, event):
+        props = _props(context)
+        if bool(props.enable_pins):
+            return context.window_manager.invoke_confirm(
+                self, event,
+                title="解除固定（自由下落测试）？",
+                message="解除后裙子/衣物不再固定在腰口，人物播放动画时布料会直接自由下落掉到地面。仅用于自由下落测试，确定继续？",
+            )
+        return self.execute(context)
 
     def execute(self, context):
         props = _props(context)
         old = bool(props.enable_pins)
+        old_free_fall = bool(getattr(props, "free_fall_test", False))
         props.enable_pins = not old
+        # Only an explicit toggle-off enters free-fall test mode. If the scene
+        # was left unpinned from an older save, quick_start will auto-restore
+        # pins unless this flag is set.
+        props.free_fall_test = not props.enable_pins
         client = runtime.get_client()
-        obj = props.cloth_object
-        if client is not None and client.connected and obj is not None and obj.type == "MESH":
+        has_cloth = bool(runtime.collect_cloth_objects(context, props))
+        if client is not None and client.connected and has_cloth:
             try:
                 props.use_cache_playback = False
                 runtime.prepare_scene(context, props, client)
@@ -296,13 +404,14 @@ class CLOTHSTUDIO_OT_toggle_pins(bpy.types.Operator):
                 self.report({"INFO"}, "已解除固定并重新开始模拟（布料可自由下落）" if not props.enable_pins else "已恢复固定并重新开始模拟")
             except Exception as exc:
                 props.enable_pins = old
+                props.free_fall_test = old_free_fall
                 _report_error(self, props, exc)
                 return {"CANCELLED"}
         else:
             self.report(
                 {"INFO"},
                 "已恢复固定点；点击“一键准备并开始”生效" if props.enable_pins
-                else "已关闭固定点（不再固定在空中）；点击“一键准备并开始”生效",
+                else "已进入自由下落测试模式（不再固定在空中）；点击“一键准备并开始”生效",
             )
         return {"FINISHED"}
 
@@ -319,6 +428,10 @@ class CLOTHSTUDIO_OT_pause(bpy.types.Operator):
                 self.report({"INFO"}, "当前已处于暂停状态")
             elif client.state == "RUNNING":
                 client.pause()
+                # Apply the last preview packet already produced before the pause
+                # took effect so the displayed paused frame matches the engine and
+                # no stale preview arrives after this operator returns.
+                runtime._timer_tick()
             else:
                 raise EngineError("E_INVALID_STATE", f"当前状态 {client.state} 无法暂停", "请先开始模拟")
             _apply_state_text(props, client)
@@ -360,6 +473,7 @@ class CLOTHSTUDIO_OT_step(bpy.types.Operator):
             props.use_cache_playback = False
             if client.state == "RUNNING":
                 client.pause()
+                runtime._timer_tick()
             elif client.state == "BAKING":
                 raise EngineError("E_INVALID_STATE", "烘焙进行中，无法单步", "等待烘焙完成或先停止")
             elif client.state in ("CONNECTED", "SCENE_READY") or not client.scene_id:
@@ -385,7 +499,12 @@ class CLOTHSTUDIO_OT_stop(bpy.types.Operator):
         props = _props(context)
         try:
             client = runtime.ensure_client(context, props)
-            if client.state in ("RUNNING", "PAUSED", "BAKING"):
+            if client.state == "BAKING":
+                # BAKING is cancelled through its dedicated RPC; STOP is
+                # rejected by the engine while a bake job is in progress.
+                props.progress_text = "正在停止烘焙…"
+                client.bake_cancel()
+            elif client.state in ("RUNNING", "PAUSED"):
                 client.stop()
             elif client.state == "STOPPED":
                 self.report({"INFO"}, "模拟已处于停止状态")
@@ -444,51 +563,233 @@ class CLOTHSTUDIO_OT_reset(bpy.types.Operator):
 class CLOTHSTUDIO_OT_bake(bpy.types.Operator):
     bl_idname = "cloth_studio_ai_pro.bake"
     bl_label = "烘焙到 .cspc 缓存"
-    bl_description = "从初始帧烘焙到结束帧，写入带 CRC 校验和完成标记的 .cspc 文件（B7）"
+    bl_description = "异步烘焙当前场景到 .cspc 缓存；进度来自引擎真实 PROGRESS 推送，可随时停止"
 
-    def execute(self, context):
-        props = _props(context)
+    _thread = None
+    _timer = None
+    _client = None
+    _props = None
+    _result = None
+    _error = None
+    _done = False
+    _cache_path = ""
+    _frame_start = 1
+    _frame_end = 60
+    _frames = 0
+
+    def _prepare_job(self, context, props):
+        client = runtime.ensure_client(context, props)
+        if client.state in ("CONNECTED", "SCENE_READY", "DISCONNECTED") or not client.scene_id:
+            runtime.prepare_scene(context, props, client)
+        elif client.state == "BAKING":
+            raise EngineError("E_INVALID_STATE", "已有烘焙任务进行中", "等待完成或先停止烘焙")
+        elif client.state in ("RUNNING", "PAUSED"):
+            client.stop()
+        props.use_cache_playback = False
         scene = context.scene
+        cache_path = bpy.path.abspath(props.cache_path) if props.cache_path else runtime.default_cache_path(scene)
+        cache_path = str(Path(cache_path))
+        frame_start = int(scene.frame_start)
+        frame_end = max(frame_start, int(props.frame_end_bake))
+        frames = frame_end - frame_start + 1
+        fps = int(round(float(scene.render.fps) / max(1e-6, float(scene.render.fps_base))))
+        return client, cache_path, frame_start, frame_end, frames, max(1, fps)
+
+    def _worker(self, client, cache_path, frame_start, frame_end, frames, fps):
         try:
-            client = runtime.ensure_client(context, props)
-            if client.state in ("CONNECTED", "SCENE_READY", "DISCONNECTED") or not client.scene_id:
-                runtime.prepare_scene(context, props, client)
-            elif client.state in ("RUNNING", "PAUSED", "BAKING"):
-                # Stop any live run or an in-progress bake before starting a fresh bake.
-                client.stop()
-            props.use_cache_playback = False
-            cache_path = bpy.path.abspath(props.cache_path) if props.cache_path else runtime.default_cache_path(scene)
-            cache_path = str(Path(cache_path))
-            frame_start = int(scene.frame_start)
-            frame_end = max(frame_start, int(props.frame_end_bake))
-            frames = frame_end - frame_start + 1
-            props.progress_text = f"烘焙中 0/{frames}…"
-            fps = int(round(float(scene.render.fps) / max(1e-6, float(scene.render.fps_base))))
             resp = client.bake(
                 cache_path,
                 frame_start,
                 frame_end,
                 overwrite=True,
                 reset=True,
-                fps_num=max(1, fps),
+                fps_num=fps,
                 fps_den=1,
-                timeout=max(60.0, frames * 0.2),
+                timeout=max(60.0, frames * 0.5),
             )
-            props.cache_path = cache_path
-            props.use_cache_playback = True
-            props.cache_status = (
-                f"烘焙完成: {resp.get('frame_count')} 帧, {resp.get('file_bytes')} 字节"
-                f" | 版本 {resp.get('engine_version')} / cspc v{resp.get('cache_version')}"
-            )
-            props.progress_text = f"烘焙完成 {resp.get('frame_count')}/{resp.get('frame_count')} 帧"
+            self._result = resp
+        except Exception as exc:  # noqa: BLE001 - delivered to modal main thread
+            self._error = exc
+        finally:
+            self._done = True
+
+    def _finish_success(self, props, client, resp):
+        props.cache_path = self._cache_path
+        props.use_cache_playback = True
+        props.cache_status = (
+            f"烘焙完成: {resp.get('frame_count')} 帧, {resp.get('file_bytes')} 字节"
+            f" | 版本 {resp.get('engine_version')} / cspc v{resp.get('cache_version')}"
+        )
+        props.progress_text = f"烘焙完成 {resp.get('frame_count')}/{resp.get('frame_count')} 帧"
+        runtime.update_cache_info_props(props)
+        props.last_error = ""
+        props.last_error_detail = ""
+        props.bake_running = False
+        _apply_state_text(props, client)
+
+    def _finish_error(self, props, client, exc):
+        props.bake_running = False
+        code = getattr(exc, "code", "")
+        if code == "E_BAKE_CANCELLED":
+            props.progress_text = "烘焙已停止（用户取消）"
+            props.cache_status = "烘焙已取消：未写出完整缓存"
             props.last_error = ""
+            props.last_error_detail = ""
+        else:
+            _report_error(self, props, exc)
+            props.progress_text = ""
+        try:
             _apply_state_text(props, client)
+        except Exception:
+            pass
+
+    def _execute_sync(self, context, props, prepared=None):
+        """Background/headless path: no window means no modal timer can run.
+
+        Progress is still read from the engine's real PROGRESS pushes (only the
+        final state is visible because no UI redraws happen in background mode);
+        this is not a timed placeholder.
+        """
+        try:
+            client, cache_path, fstart, fend, frames, fps = (
+                prepared if prepared is not None else self._prepare_job(context, props))
+            props.bake_running = True
+            props.bake_progress_current = 0
+            props.bake_progress_total = frames
+            props.progress_text = f"烘焙中 0/{frames} 帧"
+            resp = client.bake(
+                cache_path, fstart, fend, overwrite=True, reset=True,
+                fps_num=fps, fps_den=1, timeout=max(60.0, frames * 0.5),
+            )
+            self._cache_path = cache_path
+            self._finish_success(props, client, resp)
             self.report({"INFO"}, props.cache_status)
+            return {"FINISHED"}
+        except Exception as exc:
+            self._finish_error(props, runtime.get_client(), exc)
+            return {"CANCELLED"} if getattr(exc, "code", "") != "E_BAKE_CANCELLED" else {"FINISHED"}
+
+    def _start(self, context):
+        props = _props(context)
+        try:
+            client, cache_path, fstart, fend, frames, fps = self._prepare_job(context, props)
         except Exception as exc:
             _report_error(self, props, exc)
             props.progress_text = ""
+            props.bake_running = False
             return {"CANCELLED"}
-        return {"FINISHED"}
+        if bpy.app.background or getattr(context, "window", None) is None:
+            # Reset the already-prepared client state path: _prepare_job above
+            # may have submitted the scene; reuse its tuple when possible.
+            self._cache_path = cache_path
+            return self._execute_sync(context, props, prepared=(client, cache_path, fstart, fend, frames, fps))
+        self._client = client
+        self._props = props
+        self._cache_path = cache_path
+        self._frame_start = fstart
+        self._frame_end = fend
+        self._frames = frames
+        self._result = None
+        self._error = None
+        self._done = False
+        props.bake_running = True
+        props.bake_progress_current = 0
+        props.bake_progress_total = frames
+        props.progress_text = f"准备烘焙 0/{frames} 帧…"
+        _apply_state_text(props, client)
+        thread = threading.Thread(
+            target=self._worker,
+            args=(client, cache_path, fstart, fend, frames, fps),
+            name="cloth_studio_bake",
+            daemon=True,
+        )
+        self._thread = thread
+        thread.start()
+        wm = context.window_manager
+        self._timer = wm.event_timer_add(0.1, window=context.window)
+        wm.modal_handler_add(self)
+        return {"RUNNING_MODAL"}
+
+    def invoke(self, context, event):
+        return self._start(context)
+
+    def execute(self, context):
+        return self._start(context)
+
+    def _cleanup(self, context):
+        try:
+            if self._timer is not None and context.window_manager is not None:
+                context.window_manager.event_timer_remove(self._timer)
+        except Exception:
+            pass
+        self._timer = None
+        try:
+            runtime.tag_workbench_redraw(now=0.0)
+        except Exception:
+            pass
+
+    def modal(self, context, event):
+        props = self._props
+        client = self._client
+        if props is None or client is None:
+            return {"CANCELLED"}
+        if event.type == "ESC" and self._thread is not None and self._thread.is_alive():
+            try:
+                client.bake_cancel()
+                self.report({"INFO"}, "已请求停止烘焙")
+            except Exception as exc:
+                self.report({"WARNING"}, f"停止烘焙请求失败: {exc}")
+            return {"RUNNING_MODAL"}
+        progress = getattr(client, "last_progress", {}) or {}
+        if str(progress.get("phase", "")) == "bake":
+            cur = int(progress.get("current", 0) or 0)
+            total = int(progress.get("total", 0) or 0)
+            if total > 0:
+                if (cur != int(getattr(props, "bake_progress_current", 0) or 0)
+                        or total != int(getattr(props, "bake_progress_total", 0) or 0)):
+                    props.bake_progress_current = cur
+                    props.bake_progress_total = total
+                    props.progress_text = f"烘焙中 {cur}/{total} 帧"
+                    try:
+                        runtime.tag_workbench_redraw()
+                    except Exception:
+                        pass
+        if self._thread is not None and not self._thread.is_alive() and self._done:
+            try:
+                self._thread.join(timeout=0.2)
+            except Exception:
+                pass
+            if self._result is not None:
+                self._finish_success(props, client, self._result)
+                self._cleanup(context)
+                try:
+                    context.area.tag_redraw()
+                except Exception:
+                    pass
+                self.report({"INFO"}, props.cache_status)
+                return {"FINISHED"}
+            exc = self._error or EngineError("E_INTERNAL", "烘焙线程异常结束")
+            self._finish_error(props, client, exc)
+            self._cleanup(context)
+            try:
+                context.area.tag_redraw()
+            except Exception:
+                pass
+            if getattr(exc, "code", "") == "E_BAKE_CANCELLED":
+                return {"FINISHED"}
+            return {"CANCELLED"}
+        return {"PASS_THROUGH"}
+
+    def cancel(self, context):
+        try:
+            if self._client is not None and self._thread is not None and self._thread.is_alive():
+                self._client.bake_cancel()
+        except Exception:
+            pass
+        if self._props is not None:
+            self._props.bake_running = False
+            self._props.progress_text = "烘焙已停止"
+        self._cleanup(context)
 
 
 class CLOTHSTUDIO_OT_apply_cache_frame(bpy.types.Operator):
@@ -519,7 +820,7 @@ class CLOTHSTUDIO_OT_verify_cache(bpy.types.Operator):
             return {"CANCELLED"}
         path = bpy.path.abspath(props.cache_path) if props.cache_path else ""
         if not path:
-            exc = EngineError("E_CACHE_IO", "尚未指定缓存文件路径", "先烘焙生成缓存，或在缓存面板选择已有 .cspc 文件")
+            exc = EngineError("E_CACHE_IO", "尚未指定缓存文件路径", "先在「缓存」页烘焙生成缓存，或在该页选择已有 .cspc 文件")
             _report_error(self, props, exc)
             props.cache_status = "校验失败：未指定缓存文件"
             return {"CANCELLED"}
@@ -530,6 +831,7 @@ class CLOTHSTUDIO_OT_verify_cache(bpy.types.Operator):
             if result.get("ok"):
                 n = int(result.get("frame_count", 0) or 0)
                 props.cache_status = f"缓存完整：{n} 帧校验通过"
+                runtime.update_cache_info_props(props)
                 props.last_error = ""
                 props.last_error_detail = ""
                 self.report({"INFO"}, props.cache_status)
@@ -579,6 +881,9 @@ class CLOTHSTUDIO_OT_clear_cache(bpy.types.Operator):
                         return {"CANCELLED"}
         props.cache_status = "已清理: " + ", ".join(removed) if removed else "没有可清理的缓存文件"
         props.use_cache_playback = False
+        props.last_error = ""
+        props.last_error_detail = ""
+        runtime.update_cache_info_props(props)
         self.report({"INFO"}, props.cache_status)
         return {"FINISHED"}
 
@@ -777,6 +1082,7 @@ class CLOTHSTUDIO_OT_grab_cloth(bpy.types.Operator):
     bl_label = "鼠标抓取布料（MD 抓取模式）"
     bl_description = "Marvelous Designer 式抓取：进入模式后左键点住布料任意位置直接拖动，松开可再次抓取；右键或 Esc 退出"
     bl_options = {"REGISTER", "UNDO"}
+    _active_instance = None
     _client = None
     _area = None
     _region = None
@@ -827,6 +1133,25 @@ class CLOTHSTUDIO_OT_grab_cloth(bpy.types.Operator):
         except Exception:
             pass
 
+    @classmethod
+    def request_exit(cls, context=None):
+        """Release any active grab and end the modal mode from the UI button."""
+        inst = cls._active_instance
+        if inst is not None:
+            try:
+                inst._finish(context or bpy.context, release=True)
+            except Exception:
+                pass
+            cls._active_instance = None
+            return True
+        client = runtime.get_client()
+        if client is not None and client.connected:
+            try:
+                runtime.enqueue_release_grab(client)
+            except Exception:
+                pass
+        return False
+
     def _finish(self, context, release: bool = False):
         if release and self._client is not None:
             try:
@@ -846,6 +1171,8 @@ class CLOTHSTUDIO_OT_grab_cloth(bpy.types.Operator):
         self._header(None)
         self._grabbing = False
         self._client = None
+        if CLOTHSTUDIO_OT_grab_cloth._active_instance is self:
+            CLOTHSTUDIO_OT_grab_cloth._active_instance = None
 
     def _pick(self, context, props, mx: float, my: float):
         """Raycast the actual cloth surface under the cursor (works far from vertices)."""
@@ -961,6 +1288,7 @@ class CLOTHSTUDIO_OT_grab_cloth(bpy.types.Operator):
         self._plane_normal = picked["plane_normal"]
         self._grabbing = True
         self._last_grab_send = 0.0
+        self._grab_redraw_throttle = RedrawThrottle(1.0 / 60.0)
         self._header("Cloth Studio 抓取中：移动鼠标拖动，松开左键释放（再按左键可继续抓）· 中键旋转 / Shift+中键平移 / 滚轮缩放 · Esc/右键退出")
 
     def _mode_header(self):
@@ -1016,6 +1344,7 @@ class CLOTHSTUDIO_OT_grab_cloth(bpy.types.Operator):
             window.cursor_modal_set("HAND")
         except Exception:
             pass
+        CLOTHSTUDIO_OT_grab_cloth._active_instance = self
         # Clicking the panel button: stay in MD grab mode and grab on the next left press.
         self._mode_header()
         try:
@@ -1088,10 +1417,20 @@ class CLOTHSTUDIO_OT_grab_cloth(bpy.types.Operator):
                 if not getattr(client, "connected", False):
                     self._finish(context, release=True)
                     return {"CANCELLED"}
-            try:
-                self._area.tag_redraw()
-            except Exception:
-                pass
+            # High-polling-rate mice can emit hundreds of MOUSEMOVE events per
+            # second; redraw tags are coalesced by Blender, but flooding them
+            # still burns main-thread time while a simulation step is running.
+            # The engine preview timer already refreshes the viewport at 60 Hz,
+            # so cap explicit modal redraws to the same cadence.
+            throttle = getattr(self, "_grab_redraw_throttle", None)
+            if throttle is None:
+                throttle = RedrawThrottle(1.0 / 60.0)
+                self._grab_redraw_throttle = throttle
+            if throttle.allow(time.monotonic()):
+                try:
+                    self._area.tag_redraw()
+                except Exception:
+                    pass
             return {"RUNNING_MODAL"}
         if event.type == "LEFTMOUSE" and event.value == "PRESS" and not self._grabbing:
             if not self._mouse_in_viewport(event):
@@ -1353,6 +1692,13 @@ class CLOTHSTUDIO_OT_export_diagnostics(bpy.types.Operator):
             },
             "cache_path": props.cache_path,
             "cache_status": props.cache_status,
+            "cache_info": {
+                "file_size": int(getattr(props, "cache_file_size", 0) or 0),
+                "frame_start": int(getattr(props, "cache_frame_start", 0) or 0),
+                "frame_end": int(getattr(props, "cache_frame_end", 0) or 0),
+                "frame_count": int(getattr(props, "cache_frame_count", 0) or 0),
+                "info_text": str(getattr(props, "cache_info_text", "") or ""),
+            },
             "material_preset": props.material_preset,
             "physics": {
                 "dt": props.dt,
@@ -1385,6 +1731,35 @@ class CLOTHSTUDIO_OT_export_diagnostics(bpy.types.Operator):
                 "grab_radius": props.grab_radius,
                 "grab_active": bool(getattr(props, "grab_active", False)),
                 "seam_count": len(json.loads(props.seam_pairs_json)) if props.seam_pairs_json.strip().startswith("[") else 0,
+                "pin_vertex_group": str(getattr(props, "pin_vertex_group", "") or ""),
+                "pin_region_ratio": float(getattr(props, "pin_region_ratio", 0.30)),
+                "pin_strength": float(getattr(props, "pin_strength", 1.0)),
+                "pin_status": str(getattr(props, "pin_status", "") or ""),
+                "active_pin_weights": runtime.active_pin_weights(props),
+            },
+            "performance": {
+                "fps": float(getattr(props, "perf_fps", 0.0) or 0.0),
+                "step_ms": float(getattr(props, "perf_step_ms", 0.0) or 0.0),
+                "collisions": int(getattr(props, "perf_collisions", 0) or 0),
+                "self_collisions": int(getattr(props, "perf_self_collisions", 0) or 0),
+                "frame": int(getattr(props, "perf_frame", 0) or 0),
+                "engine_memory_rss_mb": float(getattr(props, "diag_engine_rss_mb", 0.0) or 0.0),
+                "engine_memory_peak_mb": float(getattr(props, "diag_engine_peak_mb", 0.0) or 0.0),
+                "time_window": str(getattr(props, "diag_time_window", "10S")),
+                "step_curve": runtime.perf_series(str(getattr(props, "diag_time_window", "10S")), "step_ms"),
+                "fps_curve": runtime.perf_series(str(getattr(props, "diag_time_window", "10S")), "fps"),
+                "run_report": str(getattr(props, "diag_run_report", "") or ""),
+            },
+            "export": {
+                "format": str(getattr(props, "export_format", "OBJ")),
+                "scope": str(getattr(props, "export_scope", "ALL")),
+                "frame_start": int(getattr(props, "export_frame_start", 1) or 1),
+                "frame_end": int(getattr(props, "export_frame_end", 60) or 60),
+                "animation": bool(getattr(props, "export_animation", True)),
+                "normals": bool(getattr(props, "export_normals", True)),
+                "apply_modifiers": bool(getattr(props, "export_apply_modifiers", True)),
+                "status": str(getattr(props, "export_status", "") or ""),
+                "dir": str(getattr(props, "export_dir", "") or ""),
             },
             "quality_diagnostics": {
                 "stable": bool(props.diag_stable),
@@ -1410,6 +1785,9 @@ class CLOTHSTUDIO_OT_export_diagnostics(bpy.types.Operator):
             _report_error(self, props, exc)
             return {"CANCELLED"}
         props.log_path = out_path
+        props.diag_run_status = f"诊断报告已导出：{out_path}"
+        props.last_error = ""
+        props.last_error_detail = ""
         self.report({"INFO"}, f"诊断信息已导出: {out_path}")
         return {"FINISHED"}
 
@@ -1510,17 +1888,594 @@ class CLOTHSTUDIO_OT_export_bundle(bpy.types.Operator):
             props.log_path = str(out_dir)
             props.last_error = ""
             if obj_info.get("exported"):
-                self.report({"INFO"}, f"资产包已导出: {out_dir}（版型 JSON + {obj_info['frame_count']} 帧 OBJ + 质检报告）")
+                props.export_status = (
+                    f"导出完成：版型资产包 → {out_dir}（版型 JSON + {obj_info['frame_count']} 帧 OBJ + 质检报告）"
+                )
             else:
-                self.report({"INFO"}, f"资产包已导出: {out_dir}（版型 JSON + 质检报告；OBJ 未导出：{obj_info.get('reason', '')}）")
+                props.export_status = (
+                    f"导出完成：版型资产包 → {out_dir}（版型 JSON + 质检报告；OBJ 未导出：{obj_info.get('reason', '')}）"
+                )
+            self.report({"INFO"}, props.export_status)
+        except Exception as exc:
+            _report_error(self, props, exc)
+            props.export_status = f"导出失败：{runtime.format_error(exc)}"
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
+def _resolve_export_dir(props) -> str:
+    raw = str(getattr(props, "export_dir", "") or "").strip()
+    if bpy.data.filepath:
+        base_dir = bpy.path.abspath(raw) if raw else bpy.path.abspath("//csp_export")
+    else:
+        base_dir = (str(Path(runtime.default_log_dir()).parent / "csp_export")
+                    if (not raw or raw.startswith("//")) else raw)
+    return str(Path(base_dir))
+
+
+def _safe_filename(name: str) -> str:
+    cleaned = "".join(c if (c.isalnum() or c in "._-") else "_" for c in str(name))
+    return cleaned or "ClothStudio"
+
+
+def _compute_vertex_normals(verts, tris):
+    nx = [0.0, 0.0, 0.0]
+    normals = [[0.0, 0.0, 0.0] for _ in verts]
+    for a, b, c in tris:
+        if a >= len(verts) or b >= len(verts) or c >= len(verts):
+            continue
+        ax, ay, az = verts[a]; bx, by, bz = verts[b]; cx, cy, cz = verts[c]
+        ux, uy, uz = bx - ax, by - ay, bz - az
+        vx, vy, vz = cx - ax, cy - ay, cz - az
+        fx, fy, fz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+        for idx in (a, b, c):
+            normals[idx][0] += fx; normals[idx][1] += fy; normals[idx][2] += fz
+    out = []
+    for x, y, z in normals:
+        ln = math.sqrt(x * x + y * y + z * z)
+        if ln <= 1e-12:
+            out.append((0.0, 0.0, 1.0))
+        else:
+            out.append((x / ln, y / ln, z / ln))
+    return out
+
+
+def _write_obj_file(path, verts, tris, normals=None, object_name="ClothStudio"):
+    lines = ["# Cloth Studio AI Pro OBJ export (Blender Z-up)\n", f"o {object_name}\n"]
+    lines.extend(f"v {x:.9g} {y:.9g} {z:.9g}\n" for x, y, z in verts)
+    if normals is not None:
+        lines.extend(f"vn {x:.7g} {y:.7g} {z:.7g}\n" for x, y, z in normals)
+    if normals is not None:
+        lines.extend(f"f {a + 1}//{a + 1} {b + 1}//{b + 1} {c + 1}//{c + 1}\n" for a, b, c in tris)
+    else:
+        lines.extend(f"f {a + 1} {b + 1} {c + 1}\n" for a, b, c in tris)
+    Path(path).write_text("".join(lines), encoding="utf-8")
+
+
+def _current_mesh_geometry(context, obj, apply_modifiers: bool):
+    mesh = None
+    eval_obj = None
+    try:
+        if apply_modifiers:
+            depsgraph = context.evaluated_depsgraph_get()
+            eval_obj = obj.evaluated_get(depsgraph)
+            mesh = eval_obj.to_mesh()
+        else:
+            mesh = obj.data
+        mat = obj.matrix_world
+        verts = []
+        for v in mesh.vertices:
+            co = mat @ v.co
+            verts.append((float(co.x), float(co.y), float(co.z)))
+        mesh.calc_loop_triangles()
+        tris = [(int(lt.vertices[0]), int(lt.vertices[1]), int(lt.vertices[2]))
+                for lt in mesh.loop_triangles]
+        return verts, tris
+    finally:
+        if eval_obj is not None:
+            try:
+                eval_obj.to_mesh_clear()
+            except Exception:
+                pass
+
+
+class CLOTHSTUDIO_OT_apply_material_preset(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.apply_material_preset"
+    bl_label = "应用材质预设"
+    bl_description = "把材质预设对应的真实密度/拉伸/弯曲/剪切/摩擦/厚度写入当前布料物理属性"
+    preset: bpy.props.StringProperty(default="COTTON")
+
+    def execute(self, context):
+        props = _props(context)
+        key = str(self.preset or "COTTON")
+        preset = properties.MATERIAL_PRESETS.get(key)
+        if preset is None:
+            props.last_error = f"未知材质预设: {key}"
+            self.report({"ERROR"}, props.last_error)
+            return {"CANCELLED"}
+        if properties.apply_material_preset(props, key):
+            props.last_error = ""
+            if key == "CUSTOM":
+                self.report({"INFO"}, "材质已切换为自定义：保留当前物理参数，可继续手动微调")
+            else:
+                self.report({"INFO"}, f"已应用材质预设 {key}：密度 {props.density:.4g}，拉伸柔量 {props.stretch_compliance:.4g}")
+            return {"FINISHED"}
+        return {"CANCELLED"}
+
+
+class CLOTHSTUDIO_OT_pin_create_group(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.pin_create_group"
+    bl_label = "创建固定组"
+    bl_description = "在布料对象上创建原生顶点组（默认 ClothStudio_Pin，上方 30%，权重 1.0）；已存在时不覆盖用户修改"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        props = _props(context)
+        try:
+            runtime.ensure_pin_groups_for_context(context, props, overwrite=False)
+            props.last_error = ""
+            self.report({"INFO"}, props.pin_status)
         except Exception as exc:
             _report_error(self, props, exc)
             return {"CANCELLED"}
         return {"FINISHED"}
 
 
+class CLOTHSTUDIO_OT_pin_regenerate_group(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.pin_regenerate_group"
+    bl_label = "重新生成固定组"
+    bl_description = "按当前比例/强度重新计算几何上方区域并覆盖顶点组权重；若引擎会话存在会重新提交同步"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        props = _props(context)
+        try:
+            runtime.ensure_pin_groups_for_context(context, props, overwrite=True)
+            runtime.sync_pin_group_if_active(context, props, preserve_running=True)
+            props.last_error = ""
+            self.report({"INFO"}, props.pin_status)
+        except Exception as exc:
+            _report_error(self, props, exc)
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
+class CLOTHSTUDIO_OT_pin_sync_weights(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.pin_sync_weights"
+    bl_label = "同步权重到引擎"
+    bl_description = "不修改顶点组权重，直接把当前顶点组权重重新提交给 XPBD 引擎"
+    bl_options = {"REGISTER"}
+
+    def execute(self, context):
+        props = _props(context)
+        try:
+            runtime.ensure_pin_groups_for_context(context, props, overwrite=False)
+            synced = runtime.sync_pin_group_if_active(context, props, preserve_running=True)
+            props.last_error = ""
+            if not synced and runtime.get_client() is None:
+                props.pin_status = (
+                    f"固定组 {props.pin_vertex_group} 当前未连接引擎；开始模拟/提交场景时读取最新权重"
+                )
+            self.report({"INFO"}, props.pin_status)
+        except Exception as exc:
+            _report_error(self, props, exc)
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
+class CLOTHSTUDIO_OT_edit_pin_region(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.edit_pin_region"
+    bl_label = "编辑固定区域"
+    bl_description = "进入/退出布料对象的 Weight Paint 模式编辑固定顶点组权重（退出后可用“同步权重到引擎”）"
+    bl_options = {"REGISTER"}
+
+    def execute(self, context):
+        props = _props(context)
+        try:
+            if getattr(context, "mode", "OBJECT") != "OBJECT":
+                bpy.ops.object.mode_set(mode="OBJECT")
+                props.pin_status = (
+                    f"已退出固定区域编辑；顶点组 {props.pin_vertex_group} 权重已保留，"
+                    "可用“同步权重到引擎”立即同步"
+                )
+                props.last_error = ""
+                self.report({"INFO"}, props.pin_status)
+                return {"FINISHED"}
+            objs = runtime.collect_cloth_objects(context, props)
+            if not objs:
+                raise EngineError("E_NO_CLOTH_OBJECT", "请先选择或创建布料对象", "在布料页创建测试布料或选择布料对象")
+            obj = objs[0]
+            try:
+                if obj.hide_get():
+                    obj.hide_set(False)
+            except Exception:
+                pass
+            obs = list(context.view_layer.objects)
+            for o in obs:
+                try:
+                    o.select_set(False)
+                except Exception:
+                    pass
+            try:
+                obj.select_set(True)
+                context.view_layer.objects.active = obj
+            except Exception:
+                pass
+            info = runtime.ensure_pin_vertex_group(obj, props, props.pin_vertex_group, overwrite=False)
+            name = info.get("group", props.pin_vertex_group)
+            vg = obj.vertex_groups.get(name)
+            if vg is not None:
+                try:
+                    obj.vertex_groups.active_index = vg.index
+                except Exception:
+                    pass
+            bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
+            props.pin_status = (
+                f"正在 Weight Paint 编辑固定组 {name}（{info.get('pinned', 0)} 个顶点）："
+                "绘制权重后点击“完成/退出编辑固定区域”，再点“同步权重到引擎”"
+            )
+            props.last_error = ""
+            self.report({"INFO"}, props.pin_status)
+        except Exception as exc:
+            _report_error(self, props, exc)
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
+class CLOTHSTUDIO_OT_grab_exit(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.grab_exit"
+    bl_label = "退出抓取"
+    bl_description = "释放鼠标抓取并退出 Grab 模态模式（与右键/Esc 等效）"
+
+    def execute(self, context):
+        props = _props(context)
+        released = CLOTHSTUDIO_OT_grab_cloth.request_exit(context)
+        props.grab_active = False
+        props.last_error = ""
+        msg = "已退出 Grab 抓取模式" if released else "当前没有活动的 Grab 抓取"
+        self.report({"INFO"}, msg)
+        return {"FINISHED"}
+
+
+class CLOTHSTUDIO_OT_coll_add_object(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.coll_coll_add_object"
+    bl_label = "添加对象到碰撞集合"
+    bl_description = "把原生对象选择器中的网格对象加入当前碰撞集合"
+
+    def execute(self, context):
+        props = _props(context)
+        obj = getattr(props, "collision_object_pick", None)
+        if obj is None or getattr(obj, "type", "") != "MESH":
+            props.last_error = "请先在“添加碰撞对象”中选择一个网格对象"
+            self.report({"ERROR"}, props.last_error)
+            return {"CANCELLED"}
+        try:
+            cloth_objs = runtime.collect_cloth_objects(context, props)
+            if any(obj is o or obj.name == o.name for o in cloth_objs):
+                props.last_error = "不能把当前布料对象本身加入碰撞集合"
+                self.report({"ERROR"}, props.last_error)
+                return {"CANCELLED"}
+            coll = _ensure_collision_collection(context, props)
+            added = obj.name not in coll.objects
+            if added:
+                coll.objects.link(obj)
+            props.last_error = ""
+            self.report({"INFO"}, f"{'已添加' if added else '已存在'}：{obj.name} ∈ {coll.name}")
+        except Exception as exc:
+            _report_error(self, props, exc)
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
+class CLOTHSTUDIO_OT_coll_remove_object(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.coll_coll_remove_object"
+    bl_label = "移除对象出碰撞集合"
+    bl_description = "把原生对象选择器中的对象从当前碰撞集合移除（不删除对象）"
+
+    def execute(self, context):
+        props = _props(context)
+        obj = getattr(props, "collision_object_pick", None)
+        coll = getattr(props, "collision_collection", None)
+        if obj is None:
+            props.last_error = "请先选择一个对象"
+            self.report({"ERROR"}, props.last_error)
+            return {"CANCELLED"}
+        if coll is None:
+            self.report({"INFO"}, "尚未设置碰撞集合")
+            return {"FINISHED"}
+        removed = False
+        try:
+            if obj.name in coll.objects:
+                coll.objects.unlink(obj)
+                removed = True
+            props.last_error = ""
+            self.report({"INFO"}, f"{'已移除' if removed else '不在集合中'}：{obj.name} ∉ {coll.name}")
+        except Exception as exc:
+            _report_error(self, props, exc)
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
+class CLOTHSTUDIO_OT_cache_inspect(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.cache_inspect"
+    bl_label = "刷新缓存信息"
+    bl_description = "读取当前 .cspc 文件头/索引，更新缓存大小、帧数、起止帧"
+
+    def execute(self, context):
+        props = _props(context)
+        info = runtime.update_cache_info_props(props)
+        if info is None:
+            props.cache_status = props.cache_info_text
+            props.last_error = props.cache_info_text
+            self.report({"ERROR"}, props.cache_info_text)
+            return {"CANCELLED"}
+        props.cache_status = f"缓存信息已刷新：{props.cache_info_text}"
+        props.last_error = ""
+        self.report({"INFO"}, props.cache_info_text)
+        return {"FINISHED"}
+
+
+class CLOTHSTUDIO_OT_export_cloth(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.export_cloth"
+    bl_label = "导出 OBJ"
+    bl_description = "按范围/动画/法线/修改器设置导出真实 OBJ 文件；动画 OBJ 序列读取已烘焙 .cspc 缓存"
+    bl_options = {"REGISTER"}
+
+    def execute(self, context):
+        props = _props(context)
+        try:
+            fmt = str(getattr(props, "export_format", "OBJ"))
+            if fmt == "BUNDLE":
+                res = bpy.ops.cloth_studio_ai_pro.export_bundle()
+                return {"FINISHED"} if "FINISHED" in res else {"CANCELLED"}
+            if fmt != "OBJ":
+                raise EngineError("E_EXPORT_FORMAT", f"不支持的导出格式: {fmt}", "选择 OBJ 网格或版型资产包")
+            objs = runtime.collect_cloth_objects(context, props)
+            if not objs:
+                raise EngineError("E_NO_CLOTH_OBJECT", "没有可导出的布料对象", "在布料页创建或选择布料")
+            out_dir = Path(_resolve_export_dir(props))
+            out_dir.mkdir(parents=True, exist_ok=True)
+            scope = str(getattr(props, "export_scope", "ALL"))
+            animation = bool(getattr(props, "export_animation", True)) and scope != "CURRENT"
+            want_normals = bool(getattr(props, "export_normals", True))
+            if animation:
+                cache_path = bpy.path.abspath(props.cache_path) if props.cache_path else ""
+                if not cache_path or not os.path.isfile(cache_path):
+                    raise EngineError(
+                        "E_EXPORT_NO_CACHE",
+                        "导出动画 OBJ 序列需要已烘焙的 .cspc 缓存",
+                        "先在缓存页烘焙，或关闭“导出动画”只导出当前帧网格",
+                    )
+                reader = runtime.get_cache_reader(cache_path)
+                scene_payload, pos_values, triangles, extra, config = runtime.build_scene_data(context, props)
+                vertex_count = len(pos_values) // 3
+                tri_count = len(triangles) // 3
+                hdr = reader.header
+                if (int(hdr.get("vertex_count", -1)) != vertex_count
+                        or int(hdr.get("triangle_count", -1)) != tri_count):
+                    raise EngineError(
+                        "E_EXPORT_CACHE_MISMATCH",
+                        "缓存拓扑与当前布料不一致（顶点/三角面数不同）",
+                        "重新烘焙当前场景后再导出动画 OBJ",
+                    )
+                frames = [int(e.frame_index) for e in reader.index]
+                if scope == "RANGE":
+                    lo = min(int(props.export_frame_start), int(props.export_frame_end))
+                    hi = max(int(props.export_frame_start), int(props.export_frame_end))
+                    frames = [f for f in frames if lo <= f <= hi]
+                elif scope == "ALL":
+                    pass
+                if not frames:
+                    raise EngineError(
+                        "E_EXPORT_EMPTY_RANGE",
+                        "所选导出范围内没有缓存帧",
+                        "调整起止帧或选择“全部”范围",
+                    )
+                tris = [(int(triangles[i]), int(triangles[i + 1]), int(triangles[i + 2]))
+                        for i in range(0, len(triangles), 3)]
+                written = []
+                for fr in frames:
+                    arr, _sim_t = reader.read_frame(fr)
+                    if len(arr) != vertex_count * 3:
+                        raise EngineError("E_CACHE_INVALID", f"缓存帧 {fr} 顶点数与场景不一致")
+                    verts = [(float(arr[i * 3]), float(-arr[i * 3 + 2]), float(arr[i * 3 + 1]))
+                             for i in range(vertex_count)]
+                    normals = _compute_vertex_normals(verts, tris) if want_normals else None
+                    fpath = out_dir / f"frame_{fr:04d}.obj"
+                    _write_obj_file(fpath, verts, tris, normals, f"ClothStudio_frame_{fr}")
+                    written.append(str(fpath))
+                props.export_status = (
+                    f"导出完成：OBJ 序列 {len(written)} 帧（{frames[0]}–{frames[-1]}）→ {out_dir}"
+                )
+                self.report({"INFO"}, props.export_status)
+            else:
+                written = []
+                for obj in objs:
+                    verts, tris = _current_mesh_geometry(
+                        context, obj, bool(getattr(props, "export_apply_modifiers", True)))
+                    if not tris:
+                        raise EngineError("E_EXPORT_EMPTY_MESH", f"布料对象 {obj.name} 没有可导出的三角面")
+                    normals = _compute_vertex_normals(verts, tris) if want_normals else None
+                    fpath = out_dir / f"{_safe_filename(obj.name)}.obj"
+                    _write_obj_file(fpath, verts, tris, normals, _safe_filename(obj.name))
+                    written.append(str(fpath))
+                props.export_status = (
+                    f"导出完成：当前帧 OBJ {len(written)} 个文件（Blender 帧 {context.scene.frame_current}）→ {out_dir}"
+                )
+                self.report({"INFO"}, props.export_status)
+            props.last_error = ""
+            props.last_error_detail = ""
+            return {"FINISHED"}
+        except Exception as exc:
+            _report_error(self, props, exc)
+            props.export_status = f"导出失败：{runtime.format_error(exc)}"
+            return {"CANCELLED"}
+
+
+class CLOTHSTUDIO_OT_export_open_dir(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.export_open_dir"
+    bl_label = "打开导出目录"
+    bl_description = "在系统文件管理器中打开当前导出目录"
+
+    def execute(self, context):
+        props = _props(context)
+        try:
+            out_dir = Path(_resolve_export_dir(props))
+            out_dir.mkdir(parents=True, exist_ok=True)
+            _open_path_external(str(out_dir))
+            props.export_status = f"已打开导出目录：{out_dir}"
+            self.report({"INFO"}, props.export_status)
+        except Exception as exc:
+            props.last_error = str(exc)
+            self.report({"ERROR"}, str(exc))
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
+def _open_path_external(path: str) -> None:
+    if not path or not os.path.exists(path):
+        raise FileNotFoundError(f"路径不存在: {path}")
+    if sys.platform.startswith("win"):
+        os.startfile(path)  # type: ignore[attr-defined]
+    elif sys.platform == "darwin":
+        import subprocess
+        subprocess.Popen(["open", path])
+    else:
+        import subprocess
+        subprocess.Popen(["xdg-open", path])
+
+
+class CLOTHSTUDIO_OT_open_log(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.open_log"
+    bl_label = "查看日志"
+    bl_description = "打开当前引擎/诊断日志文件；若已导出诊断 JSON 则优先打开它"
+
+    def execute(self, context):
+        props = _props(context)
+        client = runtime.get_client()
+        candidates = []
+        lp = str(getattr(props, "log_path", "") or "")
+        if lp and os.path.isfile(lp):
+            candidates.append(lp)
+        dirs = []
+        for d in (getattr(client, "log_dir", None), runtime.default_log_dir(), lp if os.path.isdir(lp) else None):
+            if d and os.path.isdir(d) and d not in dirs:
+                dirs.append(d)
+        for d in dirs:
+            try:
+                files = [os.path.join(d, f) for f in os.listdir(d)
+                         if (f.endswith(".log") or f.endswith(".txt") or f.endswith(".json")) and os.path.isfile(os.path.join(d, f))]
+                files.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+                if files:
+                    candidates.append(files[0])
+            except Exception:
+                continue
+        if not candidates:
+            props.diag_run_status = "未找到日志文件：请先运行模拟或导出诊断报告"
+            self.report({"WARNING"}, props.diag_run_status)
+            return {"CANCELLED"}
+        path = candidates[0]
+        try:
+            _open_path_external(path)
+            props.diag_run_status = f"已打开日志文件：{path}"
+            props.log_path = path
+            self.report({"INFO"}, props.diag_run_status)
+        except Exception as exc:
+            props.diag_run_status = f"打开日志失败：{exc}（路径：{path}）"
+            self.report({"WARNING"}, props.diag_run_status)
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
+class CLOTHSTUDIO_OT_run_diagnostics(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.run_diagnostics"
+    bl_label = "运行诊断"
+    bl_description = "检查真实引擎连接、布料/固定顶点组、缓存文件、导出目录与遥测采样并生成诊断结果"
+
+    def execute(self, context):
+        props = _props(context)
+        checks = []
+        try:
+            client = runtime.get_client()
+            connected = bool(client is not None and getattr(client, "connected", False))
+            checks.append(("引擎连接", connected, props.state_text if connected else "未连接引擎"))
+            if connected:
+                diag = runtime.engine_diag_info(props)
+                checks.append(("计算后端", True, f"{diag['backend_chip']} / 协议 {diag['protocol']}"))
+            objs = runtime.collect_cloth_objects(context, props)
+            checks.append(("布料对象", bool(objs), f"{len(objs)} 件：" + ", ".join(o.name for o in objs[:4]) if objs else "无"))
+            if objs:
+                name = str(props.pin_vertex_group or "ClothStudio_Pin")
+                details = []
+                total_pinned = 0
+                for obj in objs:
+                    idx, w = runtime.read_pin_vertex_group(obj, name)
+                    total_pinned += len(idx)
+                    details.append(f"{obj.name}:{len(idx)}点/{len(obj.data.vertices)}顶点")
+                checks.append(("固定顶点组", total_pinned > 0, f"{name} -> " + "；".join(details)))
+            cache_path = bpy.path.abspath(props.cache_path) if props.cache_path else ""
+            if cache_path and os.path.isfile(cache_path):
+                info = runtime.update_cache_info_props(props)
+                checks.append(("缓存文件", info is not None, props.cache_info_text))
+            else:
+                checks.append(("缓存文件", True, "尚未烘焙或路径为空（不影响实时模拟）"))
+            out_dir = Path(_resolve_export_dir(props))
+            parent = out_dir if out_dir.exists() else out_dir.parent
+            checks.append(("导出目录", parent.exists() or os.access(str(parent if parent.exists() else Path.cwd()), os.W_OK),
+                           f"{out_dir}（{'已存在' if out_dir.exists() else '首次导出时创建'}）"))
+            samples = runtime.perf_series(str(getattr(props, "diag_time_window", "10S")), "step_ms")
+            checks.append(("性能遥测", bool(samples.get("ready")),
+                           f"{samples.get('sample_count', 0)} 个样本 / 窗口 {getattr(props, 'diag_time_window', '10S')}"))
+            errors = []
+            if getattr(props, "last_error", ""):
+                errors.append(f"最近错误：{props.last_error}")
+            if getattr(props, "last_warning", ""):
+                errors.append(f"警告：{props.last_warning}")
+            checks.append(("错误日志", not errors, "；".join(errors) if errors else "无错误/警告"))
+            passed = sum(1 for _n, ok, _d in checks if ok)
+            lines = [f"{'通过' if ok else '注意'} | {name}: {detail}" for name, ok, detail in checks]
+            props.diag_run_report = "\n".join(lines)
+            props.diag_run_status = (
+                f"诊断完成 {time.strftime('%H:%M:%S')}：{passed}/{len(checks)} 项通过"
+            )
+            self.report({"INFO"}, props.diag_run_status)
+        except Exception as exc:
+            props.diag_run_status = f"诊断执行失败：{runtime.format_error(exc)}"
+            self.report({"ERROR"}, props.diag_run_status)
+            return {"CANCELLED"}
+        return {"FINISHED"}
+
+
+class CLOTHSTUDIO_OT_reset_stats(bpy.types.Operator):
+    bl_idname = "cloth_studio_ai_pro.reset_stats"
+    bl_label = "重置统计"
+    bl_description = "清零本地性能统计与曲线历史（不关闭引擎；若引擎继续运行会重新采集真实数据）"
+
+    def execute(self, context):
+        props = _props(context)
+        for name, default in (
+            ("perf_fps", 0.0), ("perf_step_ms", 0.0), ("perf_collisions", 0),
+            ("perf_self_collisions", 0), ("perf_frame", 0), ("perf_sparkline", ""),
+            ("diag_stretch_max", 1.0), ("diag_stretch_min", 1.0), ("diag_stretch_mean", 1.0),
+            ("diag_seam_max", 0.0), ("diag_seam_mean", 0.0), ("diag_seam_count", 0),
+            ("diag_shear_count", 0), ("diag_stretch_count", 0),
+            ("diag_stable", True), ("diag_status", "尚未运行模拟"),
+        ):
+            try:
+                setattr(props, name, default)
+            except Exception:
+                pass
+        runtime.reset_perf_runtime()
+        props.diag_run_report = "已重置本地性能统计与 1 秒/10 秒/1 分钟曲线历史（引擎继续运行）"
+        props.diag_run_status = f"统计已重置 {time.strftime('%H:%M:%S')}"
+        props.last_error = ""
+        self.report({"INFO"}, props.diag_run_status)
+        return {"FINISHED"}
+
+
 CLASSES = (
     CLOTHSTUDIO_OT_create_test_cloth,
+    CLOTHSTUDIO_OT_focus_cloth,
     CLOTHSTUDIO_OT_engine_connect,
     CLOTHSTUDIO_OT_engine_disconnect,
     CLOTHSTUDIO_OT_prepare_scene,
@@ -1546,5 +2501,19 @@ CLASSES = (
     CLOTHSTUDIO_OT_auto_seams,
     CLOTHSTUDIO_OT_clear_seams,
     CLOTHSTUDIO_OT_export_bundle,
+    CLOTHSTUDIO_OT_export_cloth,
+    CLOTHSTUDIO_OT_export_open_dir,
+    CLOTHSTUDIO_OT_apply_material_preset,
+    CLOTHSTUDIO_OT_pin_create_group,
+    CLOTHSTUDIO_OT_pin_regenerate_group,
+    CLOTHSTUDIO_OT_pin_sync_weights,
+    CLOTHSTUDIO_OT_edit_pin_region,
+    CLOTHSTUDIO_OT_grab_exit,
+    CLOTHSTUDIO_OT_coll_add_object,
+    CLOTHSTUDIO_OT_coll_remove_object,
+    CLOTHSTUDIO_OT_cache_inspect,
+    CLOTHSTUDIO_OT_open_log,
+    CLOTHSTUDIO_OT_run_diagnostics,
+    CLOTHSTUDIO_OT_reset_stats,
     CLOTHSTUDIO_OT_export_diagnostics,
 )

@@ -1,0 +1,207 @@
+{
+  "ok": true,
+  "checks": {
+    "fresh_cloth_native_group_top30": {
+      "pass": true,
+      "detail": {
+        "ret": [
+          "FINISHED"
+        ],
+        "verts": 300,
+        "faces": [
+          4
+        ],
+        "groups": [
+          "ClothStudio_Pin"
+        ],
+        "pinned": 90,
+        "ratio": 0.3,
+        "weight_min": 1.0,
+        "weight_max": 1.0,
+        "in_top30": true,
+        "pin_status": "固定组 ClothStudio_Pin 已创建：90 个顶点，上方区域 30%，权重 1.00",
+        "last_error": ""
+      }
+    },
+    "pin_group_linked_to_blender_cloth_modifier": {
+      "pass": true,
+      "detail": {
+        "modifiers": [
+          {
+            "name": "ClothStudio_PinLink",
+            "show_viewport": false,
+            "show_render": false,
+            "vertex_group_mass": "ClothStudio_Pin",
+            "pin_stiffness": 1.0
+          }
+        ],
+        "status": "固定组 ClothStudio_Pin 已创建：90 个顶点，上方区域 30%，权重 1.00"
+      }
+    },
+    "cloth_modifier_not_duplicated_on_repeat": {
+      "pass": true,
+      "detail": {
+        "before": 1,
+        "after": 1,
+        "names": [
+          "ClothStudio_PinLink"
+        ]
+      }
+    },
+    "pin_create_preserves_user_weight_edits": {
+      "pass": true,
+      "detail": {
+        "count": 85,
+        "weights_first": [
+          0.30000001192092896,
+          0.30000001192092896,
+          0.30000001192092896
+        ],
+        "preserved": true,
+        "status": "固定组 ClothStudio_Pin 已读取：1 件布料，固定 85 个顶点，权重 0.30–1.00，上方区域 30%；关联 Blender Cloth 修改器 ClothStudio_PinLink（Pin Group=ClothStudio_Pin）"
+      }
+    },
+    "pin_weights_not_overwritten_by_sim_start": {
+      "pass": true,
+      "detail": {
+        "group_count": 85,
+        "active_count": 85,
+        "active_group": "ClothStudio_Pin",
+        "active_weight_sample": [
+          0.3,
+          1.0
+        ],
+        "status": "已同步固定顶点组 ClothStudio_Pin 到引擎：85 个顶点（权重 0–1 生效）"
+      }
+    },
+    "weighted_pins_real_xpbd_effect": {
+      "pass": true,
+      "detail": {
+        "hard": {
+          "frame": 20,
+          "mean_y": 1.5,
+          "disp": 0.0,
+          "resp_frames": 20,
+          "state": "READY",
+          "backend": "",
+          "engine_info": "引擎 0.9.5 | 协议 1.0 | 平台 windows-x64 | 请求 auto / 实际 opencl | 可用 cpu,opencl | 设备: NVIDIA GeForce GTX 970 (OpenCL 3.0 CUDA | NVIDIA CUDA, 4095 MB)"
+        },
+        "free": {
+          "frame": 20,
+          "mean_y": 0.9488188028335571,
+          "disp": 0.5511811971664429,
+          "resp_frames": 20,
+          "state": "READY",
+          "backend": "",
+          "engine_info": "引擎 0.9.5 | 协议 1.0 | 平台 windows-x64 | 请求 auto / 实际 opencl | 可用 cpu,opencl | 设备: NVIDIA GeForce GTX 970 (OpenCL 3.0 CUDA | NVIDIA CUDA, 4095 MB)"
+        },
+        "half": {
+          "frame": 20,
+          "mean_y": 1.4998295307159424,
+          "disp": 0.0001704692840576172,
+          "resp_frames": 20,
+          "state": "READY",
+          "backend": "",
+          "engine_info": "引擎 0.9.5 | 协议 1.0 | 平台 windows-x64 | 请求 auto / 实际 opencl | 可用 cpu,opencl | 设备: NVIDIA GeForce GTX 970 (OpenCL 3.0 CUDA | NVIDIA CUDA, 4095 MB)"
+        }
+      }
+    },
+    "pin_region_follows_world_up_when_rotated": {
+      "pass": true,
+      "detail": {
+        "pinned": 90,
+        "z_range": [
+          -6.556707887739321e-08,
+          0.7999999523162842
+        ],
+        "min_pinned_z": 0.5894736051559448,
+        "threshold": 0.5599999469512753,
+        "in_top30": true,
+        "changed_vs_original": 180,
+        "status": "已同步固定顶点组 ClothStudio_Pin 到引擎：90 个顶点（权重 0–1 生效）"
+      }
+    },
+    "pin_group_switch_syncs_engine_and_cloth": {
+      "pass": true,
+      "detail": {
+        "ret": [
+          "FINISHED"
+        ],
+        "active_group": "CustomPin",
+        "indices": [
+          0,
+          1,
+          2,
+          15,
+          16,
+          17,
+          30,
+          31,
+          32,
+          45
+        ],
+        "weights": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929
+        ],
+        "modifier_group": "CustomPin",
+        "status": "已同步固定顶点组 CustomPin 到引擎：10 个顶点（权重 0–1 生效）",
+        "last_error": ""
+      }
+    },
+    "fresh_pin_project_saved": {
+      "pass": true,
+      "detail": {
+        "path": "C:\\Users\\14709\\AppData\\Local\\Doubao\\User Data\\Default\\.doubao\\agent_mode\\workspace\\sessions\\38462562843880962\\agents\\m_0cwrwPVW5L6\\v011_pin_persist.blend",
+        "bytes": 103236
+      }
+    }
+  },
+  "errors": [],
+  "notes": {
+    "weighted_bake_cases": {
+      "hard": {
+        "frame": 20,
+        "mean_y": 1.5,
+        "disp": 0.0,
+        "resp_frames": 20,
+        "state": "READY",
+        "backend": "",
+        "engine_info": "引擎 0.9.5 | 协议 1.0 | 平台 windows-x64 | 请求 auto / 实际 opencl | 可用 cpu,opencl | 设备: NVIDIA GeForce GTX 970 (OpenCL 3.0 CUDA | NVIDIA CUDA, 4095 MB)"
+      },
+      "free": {
+        "frame": 20,
+        "mean_y": 0.9488188028335571,
+        "disp": 0.5511811971664429,
+        "resp_frames": 20,
+        "state": "READY",
+        "backend": "",
+        "engine_info": "引擎 0.9.5 | 协议 1.0 | 平台 windows-x64 | 请求 auto / 实际 opencl | 可用 cpu,opencl | 设备: NVIDIA GeForce GTX 970 (OpenCL 3.0 CUDA | NVIDIA CUDA, 4095 MB)"
+      },
+      "half": {
+        "frame": 20,
+        "mean_y": 1.4998295307159424,
+        "disp": 0.0001704692840576172,
+        "resp_frames": 20,
+        "state": "READY",
+        "backend": "",
+        "engine_info": "引擎 0.9.5 | 协议 1.0 | 平台 windows-x64 | 请求 auto / 实际 opencl | 可用 cpu,opencl | 设备: NVIDIA GeForce GTX 970 (OpenCL 3.0 CUDA | NVIDIA CUDA, 4095 MB)"
+      }
+    },
+    "save_fresh": {
+      "ret": [
+        "FINISHED"
+      ],
+      "path": "C:\\Users\\14709\\AppData\\Local\\Doubao\\User Data\\Default\\.doubao\\agent_mode\\workspace\\sessions\\38462562843880962\\agents\\m_0cwrwPVW5L6\\v011_pin_persist.blend",
+      "exists": true
+    }
+  }
+}

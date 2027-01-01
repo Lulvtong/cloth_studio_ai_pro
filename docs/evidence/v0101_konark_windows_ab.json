@@ -1,0 +1,148 @@
+{
+  "workload": "Windows QXS Blender 5.2.6 LTS --factory-startup, Konark_test_copy.blend, 704-vertex/1280-tri skirt + 28272-tri body collider, dt=1/60, 4 substeps, 8 iterations, self collision on, 45 client frames realtime sampling; script perf_konark_ab.py (v0.10.0 Python control, engine 0.9.3 vs 0.9.4)",
+  "note": "Realtime sampling; optimized engine runs more engine frames per client frame, so only timing medians/means are compared here; strict positional equivalence is in v0101_semantic_equivalence_linux.json",
+  "backends": {
+    "cpu": {
+      "baseline": {
+        "file": "v0101_konark_windows_base_cpu.json",
+        "sha256": "e018a73be316460fe14d184ca29ffb0580e021225e5bcd7d04a3af5b831be039",
+        "engine_info": "引擎 0.9.3 | 协议 1.0 | 平台 windows-x64 | 请求 cpu / 实际 cpu | 可用 cpu,opencl | 设备: NVIDIA GeForce GTX 970 (OpenCL 3.0 CUDA | NVIDIA CUDA, 4095 MB)",
+        "samples": 16,
+        "stable_all": true,
+        "gpu_used_values": [
+          false
+        ],
+        "backend_values": [
+          "cpu"
+        ],
+        "step_ms_median": 14.8651,
+        "step_ms_mean": 13.4183,
+        "collision_ms_median": 13.6711,
+        "collision_ms_mean": 12.2861,
+        "constraint_ms_median": 1.0831,
+        "collisions_median": 280.0,
+        "self_collisions_median": 768.5,
+        "final_stats": {
+          "step_ms": 14.8992,
+          "collisions": 334,
+          "constraint_max_error": 0.0566533775236352,
+          "stretch_max_ratio": 4.27651682793039,
+          "collision_max_depth": 0.0386114221397308,
+          "stable": true,
+          "quality_level": 0,
+          "gpu_used": false,
+          "backend": "cpu"
+        },
+        "final_engine_frame": 125
+      },
+      "optimized": {
+        "file": "v0101_konark_windows_opt_cpu.json",
+        "sha256": "e4139858fd998a48efb200b7003ac5f6b48211109f0960edf3dcdd3e87b2ec3f",
+        "engine_info": "引擎 0.9.4 | 协议 1.0 | 平台 windows-x64 | 请求 cpu / 实际 cpu | 可用 cpu,opencl | 设备: NVIDIA GeForce GTX 970 (OpenCL 3.0 CUDA | NVIDIA CUDA, 4095 MB)",
+        "samples": 16,
+        "stable_all": true,
+        "gpu_used_values": [
+          false
+        ],
+        "backend_values": [
+          "cpu"
+        ],
+        "step_ms_median": 8.6791,
+        "step_ms_mean": 8.5276,
+        "collision_ms_median": 7.5064,
+        "collision_ms_mean": 7.2563,
+        "constraint_ms_median": 1.1741,
+        "collisions_median": 251.0,
+        "self_collisions_median": 758.0,
+        "final_stats": {
+          "step_ms": 9.5743,
+          "collisions": 306,
+          "constraint_max_error": 0.0594551783515333,
+          "stretch_max_ratio": 4.39318055207598,
+          "collision_max_depth": 0.0353954152858293,
+          "stable": true,
+          "quality_level": 0,
+          "gpu_used": false,
+          "backend": "cpu"
+        },
+        "final_engine_frame": 148
+      },
+      "derived": {
+        "step_ms_median_change_percent": -41.61,
+        "step_ms_mean_change_percent": -36.45,
+        "collision_ms_median_change_percent": -45.09
+      }
+    },
+    "opencl": {
+      "baseline": {
+        "file": "v0101_konark_windows_base_opencl.json",
+        "sha256": "b818910b4bbdf0cc1797461c2c092a02d1c9b5e5b060e68f7aace520128b27b5",
+        "engine_info": "引擎 0.9.3 | 协议 1.0 | 平台 windows-x64 | 请求 opencl / 实际 opencl | 可用 cpu,opencl | 设备: NVIDIA GeForce GTX 970 (OpenCL 3.0 CUDA | NVIDIA CUDA, 4095 MB)",
+        "samples": 16,
+        "stable_all": true,
+        "gpu_used_values": [
+          true
+        ],
+        "backend_values": [
+          "opencl"
+        ],
+        "step_ms_median": 19.8721,
+        "step_ms_mean": 18.9742,
+        "collision_ms_median": 15.3574,
+        "collision_ms_mean": 14.8509,
+        "constraint_ms_median": 3.1195,
+        "collisions_median": 238.0,
+        "self_collisions_median": 941.0,
+        "final_stats": {
+          "step_ms": 18.8047,
+          "collisions": 260,
+          "constraint_max_error": 0.0506110337547666,
+          "stretch_max_ratio": 3.39425412347594,
+          "collision_max_depth": 0.0406709226407028,
+          "stable": true,
+          "quality_level": 0,
+          "gpu_used": true,
+          "backend": "opencl"
+        },
+        "final_engine_frame": 120
+      },
+      "optimized": {
+        "file": "v0101_konark_windows_opt_opencl.json",
+        "sha256": "f674408cf2020e61721c8ae79965180fb41db18bc40136e9bcffe59d51acd32c",
+        "engine_info": "引擎 0.9.4 | 协议 1.0 | 平台 windows-x64 | 请求 opencl / 实际 opencl | 可用 cpu,opencl | 设备: NVIDIA GeForce GTX 970 (OpenCL 3.0 CUDA | NVIDIA CUDA, 4095 MB)",
+        "samples": 16,
+        "stable_all": true,
+        "gpu_used_values": [
+          true
+        ],
+        "backend_values": [
+          "opencl"
+        ],
+        "step_ms_median": 12.7424,
+        "step_ms_mean": 12.3097,
+        "collision_ms_median": 9.0773,
+        "collision_ms_mean": 8.4437,
+        "constraint_ms_median": 2.8338,
+        "collisions_median": 242.0,
+        "self_collisions_median": 772.5,
+        "final_stats": {
+          "step_ms": 13.4464,
+          "collisions": 210,
+          "constraint_max_error": 0.0429148627346775,
+          "stretch_max_ratio": 2.91313465871346,
+          "collision_max_depth": 0.0370885423614491,
+          "stable": true,
+          "quality_level": 0,
+          "gpu_used": true,
+          "backend": "opencl"
+        },
+        "final_engine_frame": 129
+      },
+      "derived": {
+        "step_ms_median_change_percent": -35.88,
+        "step_ms_mean_change_percent": -35.12,
+        "collision_ms_median_change_percent": -40.89
+      }
+    }
+  }
+}

@@ -54,7 +54,10 @@ def run_once(engine: str, frames: int):
         try:
             c.create_scene("diag", rest_pos, tris, pins=pins)
             c.set_simulation("diag", cfg)
-            c.start()
+            # Manual stepping gives exactly `frames` simulated steps regardless
+            # of engine wall-clock speed (free-running sampling could overshoot
+            # by several frames on a faster binary and break determinism).
+            c.step(frames)
             pkt = None
             deadline = time.time() + 8.0
             while time.time() < deadline:
@@ -64,6 +67,7 @@ def run_once(engine: str, frames: int):
                     break
                 time.sleep(0.004)
             assert pkt is not None, "timeout waiting for frames"
+            assert pkt.frame_index == frames, (pkt.frame_index, frames)
             return list(pkt.positions), dict(pkt.stats or {})
         finally:
             c.close(graceful=True)

@@ -110,7 +110,7 @@ def launch(engine: str, backend: str) -> EngineClient:
     client = EngineClient(engine, log_dir=tempfile.mkdtemp(prefix="csp_fallback_log_"),
                           backend=backend, blender_version="5.2.0-test")
     caps = client.launch(timeout=15)
-    assert caps["engine_version"] == "0.8.0", caps
+    assert caps["engine_version"] == "0.9.5", caps
     return client
 
 

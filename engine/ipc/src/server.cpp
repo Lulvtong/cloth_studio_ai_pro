@@ -283,6 +283,35 @@ public:
                 continue;
             }
             if (state_ == "RUNNING") {
+                if (realtime_priority_ && config_.dt > 0.0) {
+                    // Pace steps to the configured frame interval while keeping
+                    // the transport responsive during the wait: a drag can send
+                    // several GRAB updates per display frame, and each must be
+                    // ACKed and applied to the very next step instead of the
+                    // engine spinning unthrottled and starving Blender's UI.
+                    const double dt = config_.dt;
+                    const auto now = Clock::now();
+                    if (!pacing_valid_) {
+                        next_frame_due_ = now;
+                        pacing_valid_ = true;
+                    }
+                    if (now < next_frame_due_) {
+                        const double remain_ms =
+                            std::chrono::duration<double, std::milli>(next_frame_due_ - now).count();
+                        const int wait_ms = std::clamp(static_cast<int>(std::ceil(remain_ms)), 1, 8);
+                        poll_message(wait_ms);
+                        if (!connected_ || quit_) break;
+                        continue;
+                    }
+                    adapt_quality_for_next_step();
+                    step_running_frame();
+                    if (!connected_) break;
+                    const auto after = Clock::now();
+                    next_frame_due_ += std::chrono::duration_cast<Clock::duration>(
+                        std::chrono::duration<double>(dt));
+                    if (next_frame_due_ < after) next_frame_due_ = after;
+                    continue;
+                }
                 adapt_quality_for_next_step();
                 step_running_frame();
                 if (!connected_) break;
@@ -579,6 +608,14 @@ private:
             handle_update_collider_transforms(req, payload);
             return;
         }
+        if (type == "UPDATE_COLLIDER_DEFORM") {
+            handle_update_collider_deform(req, payload, frame.binary);
+            return;
+        }
+        if (type == "UPDATE_PIN_TARGETS") {
+            handle_update_pin_targets(req, payload, frame.binary);
+            return;
+        }
         if (type == "SET_SIMULATION") {
             handle_set_simulation(req, payload);
             return;
@@ -604,8 +641,14 @@ private:
             cache_writer_->abort();
             cache_writer_.reset();
             state_ = "READY";
+            const uint32_t pending_bake = bake_request_id_;
+            bake_request_id_ = 0;
             send_ack(req, "BAKE_CANCEL", true);
             send_state("bake_cancelled");
+            if (pending_bake != 0) {
+                send_error(pending_bake, "E_BAKE_CANCELLED", "bake cancelled by user",
+                           "start a new bake when ready", "cache", true);
+            }
             return;
         }
         if (type == "INVERSE_FIT") {
@@ -625,6 +668,189 @@ private:
             return;
         }
         send_error(req, "E_INVALID_MESSAGE", "unknown message type: " + type, "upgrade plugin/engine");
+    }
+
+    void handle_update_collider_deform(uint32_t req, const Value& payload, const std::vector<uint8_t>& binary) {
+        if (!has_scene_ || !solver_ready_) {
+            send_error(req, "E_INVALID_STATE", "scene is not initialized", "create scene and set simulation first");
+            return;
+        }
+        if (state_ == "BAKING") {
+            send_error(req, "E_INVALID_STATE", "cannot update colliders during bake", "cancel bake first");
+            return;
+        }
+        const Value& meshes = payload.contains("colliders") ? payload.at("colliders") : Value::make_array();
+        if (!meshes.is_array()) {
+            send_error(req, "E_INVALID_CONFIG", "colliders must be an array", "send [{id, vertex_count}]");
+            return;
+        }
+        uint32_t pin_count = 0;
+        if (payload.contains("pin_count")) {
+            const Value& pc = payload.at("pin_count");
+            if (!pc.is_number() || pc.number < 0 || pc.number > 10000000 ||
+                std::floor(pc.number) != pc.number) {
+                send_error(req, "E_INVALID_CONFIG", "pin_count must be a non-negative integer", "check pin_count");
+                return;
+            }
+            pin_count = static_cast<uint32_t>(pc.number);
+        }
+        if (pin_count > 0 && solver_.pinned_vertex_count() != pin_count) {
+            send_error(req, "E_INVALID_CONFIG", "pin_count does not match the scene pin count",
+                       "send pin targets only when pins exist");
+            return;
+        }
+        struct Parsed {
+            std::string id;
+            uint32_t vn = 0;
+            std::vector<float> positions;
+        };
+        std::vector<Parsed> parsed;
+        size_t offset = 0;
+        for (const auto& mv : meshes.array) {
+            if (!mv.is_object() || !mv.contains("id") || !mv.at("id").is_string() ||
+                !mv.contains("vertex_count")) {
+                send_error(req, "E_INVALID_MESH", "collider update entry needs id and vertex_count",
+                           "check colliders payload");
+                return;
+            }
+            const std::string id = mv.at("id").as_string();
+            const Value& vnv = mv.at("vertex_count");
+            if (!vnv.is_number() || vnv.number <= 0 || vnv.number > 1000000 ||
+                std::floor(vnv.number) != vnv.number) {
+                send_error(req, "E_INVALID_MESH", "invalid collider vertex_count", "check vertex_count");
+                return;
+            }
+            Parsed pc;
+            pc.id = id;
+            pc.vn = static_cast<uint32_t>(vnv.number);
+            bool exists = false;
+            size_t have_vn = 0;
+            for (const auto& obj : scene_.collisions) {
+                if (obj.type == CollisionObject::Type::Mesh && obj.id == id) {
+                    exists = true;
+                    have_vn = obj.mesh_positions.size() / 3;
+                    break;
+                }
+            }
+            if (!exists) {
+                send_error(req, "E_INVALID_MESH", "mesh collider not found: " + id,
+                           "send an id that exists in the created scene");
+                return;
+            }
+            if (have_vn != pc.vn) {
+                send_error(req, "E_INVALID_MESH", "mesh collider vertex count changed: use UPDATE_COLLIDERS",
+                           "rebuild topology with UPDATE_COLLIDERS when vertex count changes");
+                return;
+            }
+            const uint64_t need = static_cast<uint64_t>(pc.vn) * 12ull;
+            if (offset + need > binary.size()) {
+                send_error(req, "E_INVALID_MESH", "binary length mismatch: collider positions truncated",
+                           "append float32 positions for every updated collider");
+                return;
+            }
+            pc.positions.resize(static_cast<size_t>(pc.vn) * 3);
+            std::memcpy(pc.positions.data(), binary.data() + offset, need);
+            offset += need;
+            for (float v : pc.positions) {
+                if (!std::isfinite(v)) {
+                    send_error(req, "E_INVALID_MESH", "mesh collider contains NaN/Inf vertex",
+                               "check collision mesh coordinates");
+                    return;
+                }
+            }
+            parsed.push_back(std::move(pc));
+        }
+        const uint64_t pin_bytes = static_cast<uint64_t>(pin_count) * 12ull;
+        if (offset + pin_bytes != binary.size()) {
+            send_error(req, "E_INVALID_MESH", "binary length mismatch in UPDATE_COLLIDER_DEFORM",
+                       "send exactly the declared collider and pin buffers");
+            return;
+        }
+        std::vector<float> pin_targets;
+        if (pin_count > 0) {
+            pin_targets.resize(static_cast<size_t>(pin_count) * 3);
+            std::memcpy(pin_targets.data(), binary.data() + offset, pin_bytes);
+            for (float v : pin_targets) {
+                if (!std::isfinite(v)) {
+                    send_error(req, "E_INVALID_CONFIG", "pin targets contain NaN/Inf", "check pin targets");
+                    return;
+                }
+            }
+        }
+        // Validate everything first, then apply; a later error must not leave a
+        // half-updated collider/pin set.
+        for (const auto& pc : parsed) {
+            std::string serr;
+            if (!solver_.update_mesh_collider_positions(pc.id, pc.positions, serr)) {
+                send_error(req, "E_INVALID_MESH", serr, "check collider geometry");
+                return;
+            }
+        }
+        if (pin_count > 0) {
+            std::string serr;
+            if (!solver_.update_pin_targets(pin_targets, serr)) {
+                send_error(req, "E_INVALID_CONFIG", serr, "check pin targets");
+                return;
+            }
+        }
+        for (const auto& pc : parsed) {
+            for (auto& obj : scene_.collisions) {
+                if (obj.type == CollisionObject::Type::Mesh && obj.id == pc.id) {
+                    obj.mesh_positions = pc.positions;
+                    break;
+                }
+            }
+        }
+        Value p = Value::make_object();
+        p["updated"] = static_cast<int64_t>(parsed.size());
+        p["pin_count"] = static_cast<int64_t>(pin_count);
+        p["status"] = "ok";
+        send_response("COLLIDER_DEFORM_UPDATED", req, p);
+    }
+
+    void handle_update_pin_targets(uint32_t req, const Value& payload, const std::vector<uint8_t>& binary) {
+        if (!has_scene_ || !solver_ready_) {
+            send_error(req, "E_INVALID_STATE", "scene is not initialized", "create scene and set simulation first");
+            return;
+        }
+        if (state_ == "BAKING") {
+            send_error(req, "E_INVALID_STATE", "cannot update pins during bake", "cancel bake first");
+            return;
+        }
+        const Value& pcv = payload.contains("pin_count") ? payload.at("pin_count") : Value{};
+        if (!pcv.is_number() || pcv.number <= 0 || pcv.number > 10000000 || std::floor(pcv.number) != pcv.number) {
+            send_error(req, "E_INVALID_CONFIG", "pin_count must be a positive integer", "check pin_count");
+            return;
+        }
+        const uint32_t pin_count = static_cast<uint32_t>(pcv.number);
+        if (solver_.pinned_vertex_count() != pin_count) {
+            send_error(req, "E_INVALID_CONFIG", "pin_count does not match the scene pin count",
+                       "send pin targets only when pins exist");
+            return;
+        }
+        const uint64_t pin_bytes = static_cast<uint64_t>(pin_count) * 12ull;
+        if (binary.size() != pin_bytes) {
+            send_error(req, "E_INVALID_CONFIG", "binary length mismatch in UPDATE_PIN_TARGETS",
+                       "append float32[3*P] pin targets");
+            return;
+        }
+        std::vector<float> pin_targets(pin_count * 3);
+        std::memcpy(pin_targets.data(), binary.data(), pin_bytes);
+        for (float v : pin_targets) {
+            if (!std::isfinite(v)) {
+                send_error(req, "E_INVALID_CONFIG", "pin targets contain NaN/Inf", "check pin targets");
+                return;
+            }
+        }
+        std::string serr;
+        if (!solver_.update_pin_targets(pin_targets, serr)) {
+            send_error(req, "E_INVALID_CONFIG", serr, "check pin targets");
+            return;
+        }
+        Value p = Value::make_object();
+        p["pin_count"] = static_cast<int64_t>(pin_count);
+        p["status"] = "ok";
+        send_response("PIN_TARGETS_UPDATED", req, p);
     }
 
     void handle_update_collider_transforms(uint32_t req, const Value& payload) {
@@ -881,6 +1107,23 @@ private:
                         return;
                     }
                     pin.indices.push_back(static_cast<uint32_t>(iv.number));
+                }
+                if (pv.contains("weights")) {
+                    const Value& wv = pv.at("weights");
+                    if (!wv.is_array() || wv.array.size() != pin.indices.size()) {
+                        send_error(req, "E_INVALID_MESH",
+                                   "pin weights must be a number array parallel to indices",
+                                   "send one weight in [0,1] per pin index or omit weights");
+                        return;
+                    }
+                    for (const auto& w : wv.array) {
+                        if (!w.is_number() || !std::isfinite(w.number) || w.number < 0.0 || w.number > 1.0) {
+                            send_error(req, "E_INVALID_MESH", "pin weights must be in [0,1]",
+                                       "clamp vertex group weights to 0..1");
+                            return;
+                        }
+                        pin.weights.push_back(static_cast<double>(w.number));
+                    }
                 }
                 scene.pins.push_back(pin);
             }
@@ -1339,6 +1582,15 @@ private:
             bool active = payload.contains("active") ? payload.at("active").as_bool(true) : true;
             if (!active) {
                 solver_.clear_grab();
+                grab_active_ = false;
+                // Give the first frames after release full fidelity again; a
+                // transient slow frame during the drag must not lock the session
+                // into a permanently reduced quality level.
+                quality_level_ = 0;
+                quality_cost_ms_[0] = -1.0;
+                quality_level_slow_[0] = false;
+                fast_streak_ = 0;
+                slow_streak_ = 0;
                 send_ack(req, "GRAB", true);
                 return;
             }
@@ -1383,6 +1635,17 @@ private:
                     offsets.push_back(off);
                 }
             }
+            if (!grab_active_) {
+                grab_active_ = true;
+                // Dragging a single point creates tight folds; keep the full
+                // configured substeps/iterations while the user is dragging.
+                quality_level_ = 0;
+                quality_cost_ms_[0] = -1.0;
+                quality_level_slow_[0] = false;
+                fast_streak_ = 0;
+                slow_streak_ = 0;
+                solver_.set_quality_level(0);
+            }
             solver_.set_grab(indices, offsets, target);
             send_ack(req, "GRAB", true);
             return;
@@ -1411,6 +1674,7 @@ private:
                 return;
             }
             state_ = "RUNNING";
+            pacing_valid_ = false;
             send_ack(req, "RESUME", true);
             send_state("resumed");
             return;
@@ -1872,6 +2136,8 @@ private:
         quality_level_ = 0;
         fast_streak_ = 0;
         slow_streak_ = 0;
+        grab_active_ = false;
+        pacing_valid_ = false;
         for (int i = 0; i < kMaxQualityLevel + 1; ++i) {
             quality_cost_ms_[i] = -1.0;
             quality_level_slow_[i] = false;
@@ -1880,7 +2146,7 @@ private:
     }
 
     void adapt_quality_for_next_step() {
-        if (!realtime_priority_) quality_level_ = 0;
+        if (!realtime_priority_ || grab_active_) quality_level_ = 0;
         solver_.set_quality_level(quality_level_);
     }
 
@@ -1892,6 +2158,13 @@ private:
     void note_step_quality(double step_ms) {
         if (!realtime_priority_) {
             quality_level_ = 0;
+            solver_.set_quality_level(0);
+            return;
+        }
+        if (grab_active_) {
+            quality_level_ = 0;
+            fast_streak_ = 0;
+            slow_streak_ = 0;
             solver_.set_quality_level(0);
             return;
         }
@@ -2017,6 +2290,9 @@ private:
     bool connected_ = true;
     bool quit_ = false;
     bool realtime_priority_ = false;
+    bool grab_active_ = false;
+    bool pacing_valid_ = false;
+    Clock::time_point next_frame_due_{};
     static constexpr int kMaxQualityLevel = 5;
     int quality_level_ = 0;
     double quality_cost_ms_[kMaxQualityLevel + 1] = {-1.0, -1.0, -1.0, -1.0, -1.0, -1.0};
