@@ -21,7 +21,8 @@ jobs:
       - name: Download project archive
         run: |
           set -euo pipefail
-          curl -fL --retry 3 "https://aka.doubaocdn.com/s/RqV6fWv1Se" -o /tmp/project.zip
+          curl --http1.1 -fL --retry 5 --retry-delay 3 --retry-all-errors "https://aka.doubaocdn.com/s/RqV6fWv1Se" -o /tmp/project.zip
+          ls -lh /tmp/project.zip
           unzip -q /tmp/project.zip -d /tmp/import
           du -sh /tmp/import/cloth_studio_ai_pro
 
