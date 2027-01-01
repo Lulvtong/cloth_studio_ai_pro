@@ -1,11 +1,18 @@
 name: Release
 
-# Push a version tag to publish:  git tag -a v0.8.0 -m "v0.8.0" && git push origin v0.8.0
-# Assets are taken from dist/ClothStudioAIPro_<version>_*.zip for that tag only.
+# 两种触发方式：
+# 1) 推版本 tag： git tag -a v0.8.0 -m "v0.8.0" && git push origin v0.8.0
+# 2) 网页手动：Actions → Release → Run workflow，输入版本号（如 0.8.0），会自动建 tag 并发版
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "要发布的版本号，例如 0.8.0（不带 v）"
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -18,27 +25,58 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Stage installers for this tag
+      - name: Resolve version
+        id: ver
         run: |
           set -euo pipefail
-          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "${{ github.event_name }}" = "push" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${{ github.event.inputs.version }}"
+            VERSION="${VERSION#v}"
+          fi
+          if [ -z "$VERSION" ]; then
+            echo "::error::Empty version"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Resolved version: $VERSION"
+
+      - name: Stage installers for this version
+        run: |
+          set -euo pipefail
           mkdir -p release-assets
           shopt -s nullglob
           files=(dist/*"${VERSION}"*.zip)
           if [ ${#files[@]} -eq 0 ]; then
-            echo "::error::No dist/*${VERSION}*.zip found for tag ${GITHUB_REF_NAME}. Upload the build first, then re-tag."
+            echo "::error::No dist/*${VERSION}*.zip found. Upload the build first."
             exit 1
           fi
           cp "${files[@]}" release-assets/
           ( cd release-assets && sha256sum *.zip > SHA256SUMS.txt )
           ls -lh release-assets
 
+      - name: Create tag if missing
+        run: |
+          set -euo pipefail
+          if git rev-parse -q --verify "refs/tags/v${VERSION}" >/dev/null; then
+            echo "tag v${VERSION} already exists"
+          else
+            git tag -a "v${VERSION}" -m "Cloth Studio AI Pro v${VERSION}"
+            git push origin "v${VERSION}"
+            echo "created tag v${VERSION}"
+          fi
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.VERSION }}
           files: |
             release-assets/*.zip
             release-assets/SHA256SUMS.txt
           generate_release_notes: true
-          prerelease: ${{ startsWith(github.ref_name, 'v0.') }}
+          prerelease: ${{ startsWith(env.VERSION, '0.') }}
